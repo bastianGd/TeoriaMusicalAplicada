@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonos y semitonos — Teoría musical, lección 1</title>
+<style>
+  :root{
+    --bg:#15120f; --panel:#1e1915; --panel2:#251e19; --line:#3a2f26;
+    --ink:#f3ebe0; --ink-dim:#bdb2a5; --ink-soft:#948878;
+    --wood-a:#4a3425; --wood-b:#2b1d14; --fret:#b9a187;
+    --uno:#d9543f; --dos:#6fa8a0; --terc:#e0a63e; --neutro:#c9bdb0;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --kw:38px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.55; -webkit-text-size-adjust:100%}
+  .wrap{max-width:860px; margin:0 auto; padding:22px 16px 60px}
+
+  .kicker{font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 7px; font-weight:500}
+  h1{font-family:var(--serif); font-size:1.85rem; margin:0 0 10px; font-weight:600; letter-spacing:-.01em}
+  .squiggle{display:block; width:150px; height:7px; margin:-4px 0 14px 2px; opacity:.55}
+  .intro{color:var(--ink-dim); font-size:1rem; max-width:54ch; margin:0}
+  .intro b{color:var(--ink); font-weight:600}
+
+  nav{display:flex; gap:6px; flex-wrap:wrap; margin:26px 0 14px}
+  .tab{font-size:.86rem; color:var(--ink-dim); background:transparent; border:1px solid var(--line);
+       border-radius:999px; padding:7px 15px; cursor:pointer; transition:.15s; font-family:inherit}
+  .tab:hover{color:var(--ink); border-color:#5a4a3c}
+  .tab[aria-selected="true"]{background:var(--ink); color:#1a1511; border-color:var(--ink); font-weight:600}
+
+  .say{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--uno);
+       padding:12px 15px; border-radius:3px; margin:0 0 6px; font-size:.93rem; min-height:46px}
+  .say .big{font-family:var(--serif); font-size:1.18rem; color:var(--ink); margin-right:4px}
+  .say .note{color:var(--ink-dim); font-size:.9rem}
+  .pista{font-size:.78rem; color:var(--ink-soft); margin:0 0 18px; padding-left:3px}
+
+  .rotulo{display:flex; align-items:baseline; gap:9px; margin:22px 0 7px}
+  .rotulo h2{font-family:var(--serif); font-size:1.05rem; margin:0; font-weight:600; color:var(--ink)}
+  .rotulo span{font-size:.78rem; color:var(--ink-soft)}
+
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -16px; padding:0 16px 6px}
+
+  /* ---------- teclado ---------- */
+  .kb-box{min-width:calc(var(--kw) * 15 + 2px); position:relative}
+  .tiras{height:20px; position:relative; margin-bottom:5px}
+  .tira{position:absolute; top:0; height:18px; display:flex; align-items:center; justify-content:center;
+        font-size:.63rem; letter-spacing:.08em; border-radius:2px; color:#15120f; font-weight:700;
+        opacity:0; transition:opacity .18s}
+  .tiras.on .tira{opacity:1}
+  .tira.t{background:#8f8578}
+  .tira.s{background:var(--uno)}
+  .kb{position:relative; height:138px; display:flex; user-select:none}
+  .wk{width:var(--kw); flex:0 0 var(--kw); position:relative; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#fbf5ea,#e3d8c8); border-right:1px solid #a89982;
+      border-radius:0 0 5px 5px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+  .wk:first-child{border-left:1px solid #a89982}
+  .wk:hover{background:linear-gradient(#fffdf7,#ebe1d2)}
+  .wk .nm{position:absolute; bottom:7px; left:0; right:0; text-align:center; font-size:.66rem; color:#8b7c66; font-weight:600}
+  .bk{position:absolute; top:0; height:60%; z-index:3; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#3a322b,#120f0c); border-radius:0 0 4px 4px;
+      box-shadow:0 3px 5px rgba(0,0,0,.5)}
+  .bk:hover{background:linear-gradient(#4d4238,#1b1612)}
+  .bk .nm{position:absolute; bottom:5px; left:0; right:0; text-align:center; font-size:.58rem; color:#cdbfa8; opacity:0}
+  .bk.on .nm, .bk.ghost .nm{opacity:1}
+  .marca{position:absolute; left:50%; transform:translateX(-50%); z-index:4;
+         width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+         font-size:.64rem; font-weight:700; color:#15120f; opacity:0; transition:.14s}
+  .wk .marca{bottom:26px}
+  .bk .marca{bottom:24px; width:19px; height:19px; font-size:.58rem}
+  .on .marca{opacity:1}
+  .ghost .marca{opacity:.5; transform:translateX(-50%) scale(.84)}
+
+  /* ---------- mástil ---------- */
+  .neck-box{min-width:620px}
+  .fretnums{display:grid; grid-template-columns:44px repeat(12,1fr); margin-bottom:4px}
+  .fretnums span{text-align:center; font-size:.71rem; color:#998c7c; font-variant-numeric:tabular-nums}
+  .fretnums span.mark{color:#c3b19a; font-weight:600}
+  .neck{display:grid; grid-template-columns:44px repeat(12,1fr);
+        background:linear-gradient(177deg,var(--wood-a),var(--wood-b));
+        border-radius:4px 7px 7px 4px; overflow:hidden;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.45)}
+  .cell{position:relative; height:42px; border:0; background:transparent; cursor:pointer; padding:0;
+        display:flex; align-items:center; justify-content:center; border-right:1px solid rgba(185,161,135,.38)}
+  .cell[data-f="0"]{background:rgba(0,0,0,.28); border-right:4px solid #cfc3b0}
+  .cell:nth-child(13n){border-right:0}
+  .cell::before{content:""; position:absolute; left:0; right:0; top:50%; height:var(--th,2px);
+        background:linear-gradient(#ded5c7,#8c8176); transform:translateY(-50%); opacity:.75; pointer-events:none}
+  .cell.r0{--th:1.4px}
+  .dot{position:relative; z-index:2; width:26px; height:26px; border-radius:50%;
+       display:flex; align-items:center; justify-content:center; font-size:.63rem; font-weight:700;
+       color:#15120f; opacity:0; transform:scale(.6); transition:.13s; line-height:1}
+  .cell.on .dot{opacity:1; transform:scale(1)}
+  .cell.ghost .dot{opacity:.5; transform:scale(.8)}
+  .cell:hover .dot{opacity:.85; transform:scale(.92)}
+
+  .c-uno{background:var(--uno)} .c-dos{background:var(--dos)}
+  .c-terc{background:var(--terc)} .c-neutro{background:var(--neutro)}
+
+  .hint{font-size:.76rem; color:var(--ink-soft); margin:7px 0 0}
+
+  /* ---------- ficha ---------- */
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:4px;
+        padding:16px 17px; margin-top:22px; transform:rotate(-.3deg)}
+  .card h3{font-family:var(--serif); font-size:1.3rem; margin:0 0 3px; font-weight:600}
+  .card .sub{font-size:.78rem; color:var(--ink-dim); letter-spacing:.06em; text-transform:uppercase; margin:0 0 11px}
+  .card p{margin:0 0 9px; font-size:.93rem}
+  .card p:last-child{margin-bottom:0}
+  .card .nota-pie{border-top:1px dashed var(--line); padding-top:11px; margin-top:12px; color:#d8cbb8; font-size:.92rem}
+  .row{display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin:16px 0 0}
+  .btn{font-size:.84rem; background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+       border-radius:4px; padding:8px 13px; cursor:pointer; font-family:inherit}
+  .btn:hover{border-color:#6a5949}
+  .btn[aria-pressed="true"]{background:var(--ink); color:#1a1511; font-weight:600; border-color:var(--ink)}
+  .ruta{margin-top:40px; border-top:1px solid var(--line); padding-top:18px}
+  .ruta h4{font-family:var(--serif); font-size:1rem; margin:0 0 10px; font-weight:600}
+  .ruta ol{margin:0; padding-left:20px; font-size:.88rem; color:var(--ink-dim)}
+  .ruta li{margin-bottom:5px}
+  .ruta li b{color:var(--ink)}
+  .ruta li.hoy{color:var(--ink)}
+  footer{margin-top:34px; font-size:.78rem; color:var(--ink-soft)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <p class="kicker">Nivel 1 · Teoría musical · Lección 1</p>
+    <h1>Tonos y semitonos</h1>
+    <svg class="squiggle" viewBox="0 0 150 7" fill="none" aria-hidden="true">
+      <path d="M1 4.3c15-3.5 26 1.7 41-.6 14-2.2 23 2.3 37 .8 15-1.6 24 2.1 36-.3 6-1.2 10 .5 34 1.2"
+            stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <p class="intro">La música occidental opera sobre el <b>temperamento igual</b> (equal temperament): la octava dividida en doce partes idénticas. Toda la teoría posterior consiste en medir distancias dentro de esas doce. Aquí cada distancia se ejecuta primero y se nombra después.</p>
+  </header>
+
+  <nav role="tablist">
+    <button class="tab" role="tab" data-paso="libre" aria-selected="true">Explorar</button>
+    <button class="tab" role="tab" data-paso="semitono" aria-selected="false">El salto más chico</button>
+    <button class="tab" role="tab" data-paso="tono" aria-selected="false">El salto doble</button>
+    <button class="tab" role="tab" data-paso="doce" aria-selected="false">Por qué son doce</button>
+    <button class="tab" role="tab" data-paso="rarezas" aria-selected="false">Mi–Fa y Si–Do</button>
+  </nav>
+
+  <p class="say" id="say"></p>
+  <p class="pista" id="pista"></p>
+
+  <div class="rotulo">
+    <h2>Teclado</h2>
+    <span>aquí se miden las distancias</span>
+  </div>
+  <div class="scroll">
+    <div class="kb-box">
+      <div class="tiras" id="tiras"></div>
+      <div class="kb" id="kb"></div>
+    </div>
+  </div>
+  <p class="hint" id="hint-kb">Dos octavas, de Do a Do. Las teclas alteradas (las negras) hacen visible la ubicación de los semitonos; por eso el teclado sirve de regla.</p>
+
+  <div class="rotulo">
+    <h2>Bajo</h2>
+    <span>aquí se aplican</span>
+  </div>
+  <div class="scroll">
+    <div class="neck-box">
+      <div class="fretnums" id="fretnums"></div>
+      <div class="neck" id="neck"></div>
+    </div>
+  </div>
+  <p class="hint">Cada traste del bajo es exactamente un semitono. Toca un punto para ver qué nota es y dónde más vive.</p>
+
+  <div class="row">
+    <button class="btn" id="tgl-sonido" aria-pressed="true">Sonido</button>
+    <button class="btn" id="btn-limpiar">Limpiar</button>
+  </div>
+
+  <div id="card-slot"></div>
+
+  <div class="ruta">
+    <h4>Por dónde va el curso</h4>
+    <ol>
+      <li class="hoy"><b>Nivel 1 · Teoría musical</b> — con teclado y bajo a la vez. Tonos y semitonos <b>(estás aquí)</b>, los nombres de las notas, la escala mayor, la menor, la pentatónica, los intervalos, las tríadas, el círculo de quintas, el pentagrama y las figuras.</li>
+      <li><b>Nivel 2 · Aplicado al bajo</b> — el mástil como mapa, las formas que se repiten, construir líneas sobre una progresión.</li>
+      <li><b>Nivel 3 · Otros instrumentos</b> — la misma teoría puesta en guitarra y en lo que venga. El nivel 1 no se repite: se reutiliza.</li>
+    </ol>
+  </div>
+
+  <footer>Bajo en afinación estándar: Mi–La–Re–Sol. Teclado de Do2 a Do4.</footer>
+</div>
+
+<script>
+/* ===== datos ===== */
+const NOM   = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const LET   = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const BLANCAS_PC = [0,2,4,5,7,9,11];
+const KB_BASE = 36;                 // Do2
+const N_BLANCAS = 15;               // dos octavas + el Do final
+const STRINGS = [
+  {name:'Sol', letra:'G', midi:43},
+  {name:'Re',  letra:'D', midi:38},
+  {name:'La',  letra:'A', midi:33},
+  {name:'Mi',  letra:'E', midi:28},
+];
+const FRETS = 12, INLAYS = [3,5,7,9,12];
+const KW = 38, BKW = 24;
+
+const pc     = m => ((m%12)+12)%12;
+const nombre = m => NOM[pc(m)];
+const letra  = m => LET[pc(m)];
+const midiOf = (s,f) => STRINGS[s].midi + f;
+const esNegra = m => [1,3,6,8,10].includes(pc(m));
+
+/* ===== estado ===== */
+let paso = 'libre';
+let sel = [];           // teclas elegidas (midi) en el teclado
+let conSonido = true;
+
+/* ===== sonido: modelo de cuerda (Karplus–Strong) ===== */
+let actx = null, masterBus = null;
+/* Registro de lo que está sonando, para cortarlo antes de lanzar algo nuevo
+   y que nunca se superpongan dos reproducciones. */
+let vivos = [];
+function registrar(nodo, gain){ vivos.push({nodo,gain}); if(vivos.length>120) vivos=vivos.slice(-120); }
+function pararTodo(){
+  if(!actx) return;
+  const t = actx.currentTime;
+  vivos.forEach(({nodo,gain})=>{
+    try{ gain.gain.cancelScheduledValues(t); }catch(e){}
+    try{ gain.gain.setTargetAtTime(0, t, .012); }catch(e){}
+    try{ nodo.stop(t + .07); }catch(e){}
+  });
+  vivos = [];
+}
+function ac(){ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); return actx; }
+function freq(m){ return 440*Math.pow(2,(m-69)/12); }
+function bus(){
+  const a = ac();
+  if(masterBus) return masterBus;
+  const sh = a.createWaveShaper(), c = new Float32Array(1024);
+  for(let i=0;i<1024;i++){ const x=(i/1023)*2-1; c[i]=Math.tanh(x*1.12)/Math.tanh(1.12); }
+  sh.curve=c; sh.oversample='2x';
+  const hp=a.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=34; hp.Q.value=.7;
+  const bd=a.createBiquadFilter(); bd.type='peaking'; bd.frequency.value=190; bd.Q.value=1.1; bd.gain.value=2;
+  const tn=a.createBiquadFilter(); tn.type='lowpass'; tn.frequency.value=2600; tn.Q.value=.6;
+  const out=a.createGain(); out.gain.value=.85;
+  sh.connect(hp); hp.connect(bd); bd.connect(tn); tn.connect(out); out.connect(a.destination);
+  masterBus = sh; return masterBus;
+}
+/* Dos timbres distintos, porque son dos mecanismos distintos: la cuerda del
+   bajo se pulsa (plucked) y la del piano se percute (struck). La percutida
+   arranca con más armónicos y se apaga antes. */
+const TIMBRE = {
+  bajo:  {kBucle:15, maxBucle:3200, kExc:3.6, maxExc:1500, perd:0.9994, cuerpo:190, cuerpoG:2,  techo:2600},
+  tecla: {kBucle:26, maxBucle:5200, kExc:7.5, maxExc:3600, perd:0.9986, cuerpo:420, cuerpoG:1.5, techo:4800},
+};
+function cuerda(midi, dur, tipo){
+  const T=TIMBRE[tipo]||TIMBRE.bajo;
+  const a=ac(), sr=a.sampleRate, f=freq(midi);
+  const fcB=Math.min(T.maxBucle, T.kBucle*f), b=Math.exp(-2*Math.PI*fcB/sr);
+  const P=Math.max(4, sr/f - b/(1-b)), N=Math.floor(P), frac=P-N;
+  const len=Math.ceil(sr*dur), buf=a.createBuffer(1,len,sr), y=buf.getChannelData(0);
+  const exc=N+2, fcE=Math.min(T.maxExc, Math.max(110, T.kExc*f)), ae=Math.exp(-2*Math.PI*fcE/sr);
+  let n1=0, suma=0;
+  for(let i=0;i<exc;i++){ n1=ae*n1+(1-ae)*(Math.random()*2-1); y[i]=n1; suma+=n1; }
+  const media=suma/exc;
+  for(let i=0;i<exc;i++){ y[i]=(y[i]-media)*(0.5-0.5*Math.cos(2*Math.PI*i/Math.max(1,exc-1))); }
+  const perd=T.perd-Math.min(0.0018,f/150000);
+  let s=0;
+  for(let i=exc;i<len;i++){ const x0=y[i-N], x1=y[i-N-1]; s=b*s+(1-b)*(x0+frac*(x1-x0)); y[i]=perd*s; }
+  let mx=0; for(let i=0;i<len;i++) if(Math.abs(y[i])>mx) mx=Math.abs(y[i]);
+  if(mx>0){ const k=0.92/mx; for(let i=0;i<len;i++) y[i]*=k; }
+  return buf;
+}
+function toca(midi, delay=0, dur=1.4, vol=.45, tipo='bajo'){
+  if(!conSonido) return;
+  const a=ac(), t0=a.currentTime+delay, src=a.createBufferSource();
+  src.buffer=cuerda(midi, Math.max(dur,1.2), tipo);
+  const T=TIMBRE[tipo]||TIMBRE.bajo;
+  const fu=a.createBiquadFilter(); fu.type='peaking'; fu.frequency.value=freq(midi); fu.Q.value=1.2; fu.gain.value=3;
+  const cu=a.createBiquadFilter(); cu.type='peaking'; cu.frequency.value=T.cuerpo; cu.Q.value=1.1; cu.gain.value=T.cuerpoG;
+  const tn=a.createBiquadFilter(); tn.type='lowpass'; tn.frequency.value=T.techo; tn.Q.value=.6;
+  const g=a.createGain();
+  g.gain.setValueAtTime(vol,t0);
+  g.gain.setValueAtTime(vol,t0+dur*.8);
+  g.gain.exponentialRampToValueAtTime(.0008,t0+dur);
+  src.connect(fu); fu.connect(cu); cu.connect(tn); tn.connect(g); g.connect(bus());
+  src.start(t0); src.stop(t0+dur+.1);
+  registrar(src, g);
+}
+
+/* ===== construir teclado ===== */
+function blancaMidi(i){ return KB_BASE + Math.floor(i/7)*12 + BLANCAS_PC[i%7]; }
+function buildKB(){
+  const kb = document.getElementById('kb');
+  kb.innerHTML = '';
+  for(let i=0;i<N_BLANCAS;i++){
+    const m = blancaMidi(i);
+    const b = document.createElement('button');
+    b.className='wk'; b.dataset.m=m; b.dataset.tipo='blanca';
+    b.setAttribute('aria-label', nombre(m)+' del teclado');
+    b.innerHTML = `<span class="marca"></span><span class="nm">${nombre(m)}</span>`;
+    b.addEventListener('click', ()=> clicTecla(m));
+    kb.appendChild(b);
+  }
+  for(let i=0;i<N_BLANCAS-1;i++){
+    if(![0,1,3,4,5].includes(i%7)) continue;
+    const m = blancaMidi(i)+1;
+    const b = document.createElement('button');
+    b.className='bk'; b.dataset.m=m; b.dataset.tipo='negra';
+    b.style.left = ((i+1)*KW - BKW/2) + 'px';
+    b.style.width = BKW+'px';
+    b.setAttribute('aria-label', nombre(m)+' del teclado');
+    b.innerHTML = `<span class="marca"></span><span class="nm">${nombre(m).replace('♯','#')}</span>`;
+    b.addEventListener('click', ()=> clicTecla(m));
+    kb.appendChild(b);
+  }
+}
+
+/* ===== construir mástil ===== */
+function buildNeck(){
+  document.getElementById('fretnums').innerHTML =
+    '<span>aire</span>' + Array.from({length:FRETS},(_,i)=>{
+      const f=i+1; return `<span class="${INLAYS.includes(f)?'mark':''}">${f}</span>`;
+    }).join('');
+  const neck = document.getElementById('neck');
+  neck.innerHTML='';
+  STRINGS.forEach((st,s)=>{
+    for(let f=0; f<=FRETS; f++){
+      const b=document.createElement('button');
+      b.className='cell'+(s===0?' r0':'');
+      b.dataset.s=s; b.dataset.f=f;
+      b.setAttribute('aria-label', `${nombre(midiOf(s,f))}, cuerda ${st.name}, traste ${f}`);
+      b.innerHTML='<span class="dot"></span>';
+      b.addEventListener('click', ()=> clicMastil(s,f));
+      neck.appendChild(b);
+    }
+  });
+}
+
+/* ===== pintar ===== */
+function teclas(){ return Array.from(document.querySelectorAll('.wk,.bk')); }
+function celdas(){ return Array.from(document.querySelectorAll('.cell')); }
+function limpiar(){
+  teclas().forEach(t=>{ t.classList.remove('on','ghost'); t.querySelector('.marca').textContent=''; t.querySelector('.marca').className='marca'; });
+  celdas().forEach(c=>{ c.classList.remove('on','ghost'); const d=c.querySelector('.dot'); d.textContent=''; d.className='dot'; });
+  document.getElementById('tiras').classList.remove('on');
+}
+function marcarTecla(midi, txt, col, ghost){
+  const t = teclas().find(x=> +x.dataset.m === midi);
+  if(!t) return;
+  const m = t.querySelector('.marca');
+  m.textContent = txt; m.className = 'marca ' + col;
+  t.classList.remove('on','ghost'); t.classList.add(ghost?'ghost':'on');
+}
+function marcarMastilPC(p, txt, col, ghost){
+  celdas().forEach(c=>{
+    if(pc(midiOf(+c.dataset.s,+c.dataset.f)) !== p) return;
+    const d=c.querySelector('.dot');
+    d.textContent = txt; d.className = 'dot '+col;
+    c.classList.remove('on','ghost'); c.classList.add(ghost?'ghost':'on');
+  });
+}
+
+/* ===== textos ===== */
+function say(h){ document.getElementById('say').innerHTML = h; }
+function pista(t){ document.getElementById('pista').textContent = t || ''; }
+function card(h){ document.getElementById('card-slot').innerHTML = h ? `<div class="card">${h}</div>` : ''; }
+
+/* ===== pasos ===== */
+const PASOS = {
+  libre:{
+    say:'<span class="big">Ejecuta libremente en ambos instrumentos.</span> <span class="note">Sin consigna todavía: observa la correspondencia entre uno y otro.</span>',
+    pista:'Cada tecla se enciende también en el mástil, en todas las posiciones de esa misma clase de altura.'
+  },
+  semitono:{
+    say:'<span class="big">Toca dos teclas que estén pegadas, sin dejar ninguna en medio.</span> <span class="note">Cualquier par vecino sirve, blanca o negra.</span>',
+    pista:'Si te saltas una tecla no cuenta. Pegadas de verdad.'
+  },
+  tono:{
+    say:'<span class="big">Ahora toca dos teclas dejando exactamente una en medio.</span> <span class="note">Esa que queda en medio cuenta, aunque sea negra.</span>',
+    pista:'Do y Re, por ejemplo: entre las dos está el Do♯.'
+  },
+  doce:{
+    say:'<span class="big">Toca un Do y después el Do siguiente.</span> <span class="note">Cuenta cuántas teclas hay entre uno y otro, contando las negras.</span>',
+    pista:'Son los dos Do blancos que están más a la izquierda del teclado.'
+  },
+  rarezas:{
+    say:'<span class="big">Mira el teclado: entre Mi y Fa no hay tecla negra. Tampoco entre Si y Do.</span> <span class="note">No es un error de fábrica: son los dos únicos lugares donde dos teclas blancas están a un semitono.</span>',
+    pista:'La tira de arriba marca la distancia entre cada par de teclas blancas vecinas.'
+  }
+};
+
+function setPaso(p){
+  pararTodo();
+  paso = p; sel = [];
+  document.querySelectorAll('.tab').forEach(t=> t.setAttribute('aria-selected', String(t.dataset.paso===p)));
+  limpiar(); card('');
+  say(PASOS[p].say); pista(PASOS[p].pista);
+  if(p==='rarezas') pintarRarezas();
+}
+
+/* ===== interacción: teclado = medir ===== */
+function clicTecla(midi){
+  pararTodo();
+  toca(midi, 0, 1.1, .45, 'tecla');
+  if(paso==='libre' || paso==='rarezas'){
+    limpiar();
+    if(paso==='rarezas') pintarRarezas();
+    marcarTecla(midi, '', 'c-uno');
+    marcarMastilPC(pc(midi), nombre(midi), 'c-uno', true);
+    card(`<h3>${nombre(midi)} <span style="color:var(--ink-dim);font-size:1rem">(${letra(midi)})</span></h3>
+      <p class="sub">${esNegra(midi)?'nota alterada':'nota natural'}</p>
+      <p>Arriba, la tecla ejecutada. Abajo, todas las posiciones del bajo que corresponden a esa <b>clase de altura</b> (pitch class). El teclado presenta cada clase una sola vez por octava; el mástil la repite en varias cuerdas, de modo que la digitación pasa a ser una decisión del intérprete.</p>`);
+    return;
+  }
+  // pasos de medición: dos teclas
+  if(sel.length >= 2) sel = [];
+  sel.push(midi);
+  limpiar();
+  sel.forEach((m,i)=> marcarTecla(m, String(i+1), i===0?'c-uno':'c-dos'));
+  if(sel.length === 1){ pista('Ahora la segunda.'); return; }
+
+  const [a,b] = sel;
+  const d = Math.abs(b-a);
+  const enMedio = d - 1;
+  marcarMastilPC(pc(a), nombre(a), 'c-uno', true);
+  marcarMastilPC(pc(b), nombre(b), 'c-dos', true);
+  toca(a, 0, 1.1, .45, 'tecla'); toca(b, .42, 1.1, .45, 'tecla');
+  pista('');
+  evaluar(a, b, d, enMedio);
+}
+
+function evaluar(a, b, d, enMedio){
+  const par = `${nombre(a)} → ${nombre(b)}`;
+
+  if(paso === 'semitono'){
+    if(d === 1){
+      say(`<span class="big">Eso es un semitono.</span> <span class="note">${par}: no hay ninguna tecla en medio.</span>`);
+      card(`<h3>Semitono <span style="color:var(--ink-dim);font-size:1rem">half step · semitone</span></h3>
+        <p class="sub">unidad mínima del temperamento igual</p>
+        <p>Lo acabas de ejecutar antes de conocer su nombre: dos teclas contiguas, sin ninguna intermedia. Esa distancia es el <b>semitono</b> y constituye la unidad de medida de todo el sistema; cualquier otro intervalo se expresa como una suma de semitonos.</p>
+        <p>En el bajo la correspondencia es directa y sin excepciones: <b>un traste equivale a un semitono</b>, en cualquier cuerda. No hay que distinguir notas naturales de alteradas, como sí ocurre en el teclado.</p>
+        <p class="nota-pie">Las dos alturas suenan próximas hasta el roce. Esa disonancia explica su función: el semitono opera como nota de paso o como conducción de voces (voice leading), rara vez como salto melódico.</p>`);
+    }else{
+      say(`<span class="big">Todavía no.</span> <span class="note">${par} tiene ${enMedio} tecla${enMedio===1?'':'s'} en medio. Busca dos pegadas.</span>`);
+      card('');
+    }
+    return;
+  }
+
+  if(paso === 'tono'){
+    if(d === 2){
+      say(`<span class="big">Eso es un tono.</span> <span class="note">${par}: una sola tecla en medio.</span>`);
+      card(`<h3>Tono <span style="color:var(--ink-dim);font-size:1rem">whole step · whole tone</span></h3>
+        <p class="sub">dos semitonos consecutivos</p>
+        <p>El tono no introduce nada nuevo: equivale a <b>dos semitonos sumados</b>. El sistema entero se construye por acumulación de la unidad mínima, del mismo modo que cualquier longitud se expresa en centímetros.</p>
+        <p>En el bajo, un tono son <b>dos trastes</b>, invariablemente.</p>
+        <p class="nota-pie">Tono y semitono son los únicos dos materiales que se necesitan: toda escala diatónica es una secuencia determinada de ambos. Ese es el contenido de la próxima lección.</p>`);
+    }else if(d === 1){
+      say(`<span class="big">Ese es un semitono.</span> <span class="note">${par} no tiene nada en medio. Deja una tecla entremedio.</span>`);
+      card('');
+    }else{
+      say(`<span class="big">Te pasaste.</span> <span class="note">${par} tiene ${enMedio} teclas en medio. Necesitas exactamente una.</span>`);
+      card('');
+    }
+    return;
+  }
+
+  if(paso === 'doce'){
+    if(d === 12){
+      say(`<span class="big">Doce semitonos, y vuelve a empezar.</span> <span class="note">${par}: misma nota, más aguda.</span>`);
+      card(`<h3>La octava <span style="color:var(--ink-dim);font-size:1rem">octave</span></h3>
+        <p class="sub">12 semitonos · 7 naturales + 5 alteradas</p>
+        <p>Contaste doce semitonos y reapareció un Do. No es convención arbitraria sino un hecho acústico: al <b>duplicarse la frecuencia</b>, el oído identifica ambas alturas como la misma clase de nota (pitch class), y por eso comparten nombre.</p>
+        <p>Ese espacio se dividió en doce partes iguales —el temperamento igual— y cada parte es un semitono. Siete recibieron nombre propio y se llaman <b>notas naturales</b>; las cinco restantes son <b>alteradas</b> y se designan por referencia a una vecina mediante el sostenido (♯) o el bemol (♭).</p>
+        <p class="nota-pie">En el bajo la misma relación es visible: del traste 0 al 12 de una cuerda hay doce semitonos, y en el traste 12 vuelve a sonar la altura de la cuerda al aire. Es por eso que el traste 12 lleva doble marca.</p>`);
+    }else if(pc(a)===pc(b)){
+      say(`<span class="big">Son la misma nota, pero no vecinas.</span> <span class="note">${par}: hay ${d} semitonos. Busca dos Do seguidos.</span>`);
+      card('');
+    }else{
+      say(`<span class="big">Esas son notas distintas.</span> <span class="note">${par}. Busca dos Do, uno y el siguiente.</span>`);
+      card('');
+    }
+    return;
+  }
+}
+
+/* ===== paso de las rarezas ===== */
+function pintarRarezas(){
+  const tiras = document.getElementById('tiras');
+  tiras.innerHTML = '';
+  for(let i=0;i<N_BLANCAS-1;i++){
+    const d = blancaMidi(i+1) - blancaMidi(i);
+    const el = document.createElement('div');
+    el.className = 'tira ' + (d===1 ? 's' : 't');
+    el.style.left = (i*KW + KW*0.18) + 'px';
+    el.style.width = (KW*1.64) + 'px';
+    el.textContent = d===1 ? 'S' : 'T';
+    el.title = d===1 ? 'semitono' : 'tono';
+    tiras.appendChild(el);
+  }
+  tiras.classList.add('on');
+  // las dos parejas de blancas a semitono
+  [[4,5],[11,0]].forEach(([x,y])=>{
+    teclas().filter(t=> [x,y].includes(pc(+t.dataset.m)) && t.dataset.tipo==='blanca')
+      .forEach(t=>{ marcarTecla(+t.dataset.m, '', 'c-uno', true); });
+  });
+  card(`<h3>El patrón interválico de las naturales</h3>
+    <p class="sub">Mi–Fa y Si–Do · los dos semitonos diatónicos</p>
+    <p>La franja superior indica la distancia entre cada par de notas naturales contiguas: <b>T</b> para tono, <b>S</b> para semitono. El resultado no es uniforme: <b>T T S T T T S</b>.</p>
+    <p>Esa irregularidad aparente es, de hecho, la definición de la <b>escala diatónica mayor</b> (major scale). El teclado no está mal diseñado: está construido de modo que las notas naturales, de Do a Do, ya constituyan una escala mayor. Mi–Fa y Si–Do son precisamente los dos grados donde el intervalo se reduce a un semitono.</p>
+    <p class="nota-pie">En el bajo no existe esa irregularidad visual: todos los trastes son equidistantes. El teclado entrega la escala resuelta de antemano; el bajo exige construirla, pero a cambio la misma digitación sirve en las doce tonalidades. Cada instrumento facilita lo que el otro oculta.</p>`);
+}
+
+/* ===== eventos ===== */
+document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=> setPaso(t.dataset.paso)));
+document.getElementById('btn-limpiar').addEventListener('click', ()=>{
+  sel=[]; limpiar(); card('');
+  if(paso==='rarezas') pintarRarezas();
+  say(PASOS[paso].say); pista(PASOS[paso].pista);
+});
+document.getElementById('tgl-sonido').addEventListener('click', e=>{
+  conSonido = !conSonido;
+  e.currentTarget.setAttribute('aria-pressed', String(conSonido));
+});
+
+function clicMastil(s,f){
+  pararTodo();
+  const midi = midiOf(s,f);
+  toca(midi, 0, 1.5, .45, 'bajo');
+  limpiar();
+  if(paso==='rarezas') pintarRarezas();
+  marcarMastilPC(pc(midi), nombre(midi), 'c-terc', true);
+  const c = document.querySelector(`.cell[data-s="${s}"][data-f="${f}"]`);
+  const d = c.querySelector('.dot');
+  d.textContent = nombre(midi); d.className='dot c-uno';
+  c.classList.remove('ghost'); c.classList.add('on');
+  marcarTecla(blancaOrNegraMidi(pc(midi)), '', 'c-uno', true);
+  card(`<h3>${nombre(midi)} <span style="color:var(--ink-dim);font-size:1rem">(${letra(midi)})</span></h3>
+    <p class="sub">cuerda ${STRINGS[s].name} · traste ${f===0?'al aire':f}</p>
+    <p>En el teclado corresponde a la tecla señalada arriba: ${esNegra(midi)?'una <b>nota alterada</b>, designada con sostenido o bemol':'una <b>nota natural</b>, de las siete con nombre propio'}. En el mástil aparece en todas las posiciones encendidas.</p>
+    <p class="nota-pie">El teclado informa <b>qué</b> altura es y a qué distancia está de las demás. El mástil informa <b>dónde</b> ejecutarla. Por eso el nivel 1 trabaja con ambos.</p>`);
+}
+/* busca en la primera octava del teclado la tecla de esa clase de nota */
+function blancaOrNegraMidi(p){
+  for(let m=KB_BASE; m<KB_BASE+12; m++) if(pc(m)===p) return m;
+  return KB_BASE;
+}
+
+buildKB();
+buildNeck();
+setPaso('libre');
+</script>
+</body>
+</html>
