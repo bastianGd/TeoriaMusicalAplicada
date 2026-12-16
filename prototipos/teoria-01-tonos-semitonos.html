@@ -199,6 +199,7 @@
   <div class="ruta">
     <h4>Por dónde va el curso</h4>
     <ol id="ruta"></ol>
+    <p style="margin:14px 0 0;font-size:.9rem"><a id="lecc-siguiente" href="teoria-02-escala-mayor.html" style="color:var(--ink);text-decoration:underline;text-underline-offset:3px">Siguiente: Lección 2 · La escala mayor →</a></p>
   </div>
 
   <footer id="pie"></footer>
@@ -639,6 +640,8 @@ if(INSTR){
   document.getElementById('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
   document.getElementById('pie').textContent = CONF.pie;
   document.getElementById('ruta').innerHTML = rutaCurso();
+  { const q = new URLSearchParams(location.search).get('instrumento');
+    if(Instrumento.valido(q)) document.getElementById('lecc-siguiente').href = 'teoria-02-escala-mayor.html?instrumento=' + q; }
   if(MODO==='teclado'){
     document.getElementById('sec-teclado').hidden = false;
     buildKB();
