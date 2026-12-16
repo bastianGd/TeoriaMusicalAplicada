@@ -24,18 +24,18 @@ Al cierre de cada nivel hay un **Taller del instrumento**: el contenido se aplic
 
 | Unidad | Para qué sirve | Temas | Requerimientos |
 | --- | --- | --- | --- |
-| 1 · Leer y escribir la música | Entender los signos básicos para leer y escribir | Sonido y sus propiedades, pentagrama, notas, claves, compás, figuras, ligadura y puntillo | R13, R7, R8 |
-| 2 · Ordenar la música | Organizar el tiempo y la altura | Compases simples y compuestos, tiempos fuertes y débiles, síncopa, contratiempo, tresillo, tonos, semitonos y alteraciones | R12, R1 |
+| 1 · Leer y escribir la música | Entender los signos básicos para leer y escribir | Sonido y sus propiedades, pentagrama, notas, claves, compás, figuras, silencios, ligadura y puntillo | R13, R7, R8, R12 (puntos 1 y 2) |
+| 2 · Ordenar la música | Organizar el tiempo y la altura | Compases simples y compuestos, tiempos fuertes y débiles, síncopa, contratiempo, tresillo, tonos, semitonos y alteraciones | R12 (puntos 3 a 6), R1 |
 | 3 · Signos de repetición y expresión | Leer una partitura completa sin recorrerla toda | Repeticiones, dinámica, tempo, adornos básicos | R14 |
 | 4 · Escalas | Base para pensar en armonía | Mayores con sostenidos y con bemoles (círculo de quintas), menores natural, armónica y melódica, relativas, pentatónica, cromática | R2, R9, R5, R6 |
-| 5 · Intervalos y acordes | Primer escalón de la armonía | Intervalos, tríadas, séptimas, inversiones, cifrado, arpegios, enarmonía | R3, R4, módulo opcional de la cuerda |
+| 5 · Intervalos y acordes | Primer escalón de la armonía | Intervalos, tríadas, séptimas, inversiones, cifrado, arpegios, enarmonía | R3, R4, R18, módulo opcional de la cuerda |
 | 6 · Campo armónico mayor | Saber qué acordes pertenecen a una tonalidad mayor | Acordes diatónicos, funciones, cadencias | R10, R15 |
 | 7 · Campo armónico menor | Lo mismo en tonalidad menor | Acordes diatónicos, funciones, cadencias | R10, R15 |
 | 8 · Armonía enriquecida | Acordes de fuera de la tonalidad | Dominantes secundarios, sustitución tritonal, acordes disminuidos de paso | R16 |
 | 9 · Modos e improvisación | Elegir escala sobre cada acorde | Modos, escalas sobre acordes, intercambio modal | R11 |
 | 10 · Arreglo | Adaptar y transformar temas | Transporte, pedal, modulación, rearmonización | R17 |
 
-**Lo que cambia respecto de la versión anterior.** (1) La lectura (R7, R8) va antes de las escalas, no al final del Nivel 1. (2) R1 pasa a la Unidad 2, con las alteraciones. (3) R5 incluye la menor armónica y la melódica; R6 incluye la escala cromática; R4 incluye séptimas, inversiones, cifrado y arpegios. (4) R11 (modos) pasa a la Unidad 9. (5) La enarmonía completa se enseña con los intervalos, en la Unidad 5.
+**Lo que cambia respecto de la versión anterior.** (1) La lectura (R7, R8) va antes de las escalas, no al final del Nivel 1. (2) R1 pasa a la Unidad 2, con las alteraciones. (3) R5 incluye la menor armónica y la melódica; R6 incluye la escala cromática; R4 se queda en las tríadas y su arpegio, y las séptimas, inversiones y cifrado pasan a R18. (4) R11 (modos) pasa a la Unidad 9. (5) La enarmonía completa se enseña con los intervalos, en la Unidad 5.
 
 **Formato de cada unidad.**
 
@@ -143,7 +143,7 @@ Quiero que el alumno distinga el **número** de un intervalo (cuántos nombres d
 - Entiende por qué segunda, tercera, sexta y séptima pueden ser mayores o menores, y cuarta, quinta y octava son justas.
 - Reconoce la forma de cada intervalo en el mástil y verifica que se repite en cualquier posición, porque las cuerdas del bajo están afinadas por cuartas.
 - Identifica el tritono (*tritone*) como el intervalo de seis semitonos, la mitad exacta de la octava.
-- Fuera de alcance: intervalos compuestos (mayores que la octava) e inversiones.
+- Fuera de alcance: intervalos compuestos (mayores que la octava) e inversiones. Van en R18.
 
 ### R4 · Tríadas
 
@@ -151,7 +151,8 @@ Quiero que el alumno construya tríadas (*triads*) apilando terceras y entienda 
 
 - Construye la mayor (4 + 3 semitonos), la menor (3 + 4), la disminuida (3 + 3) y la aumentada (4 + 4), nombrando fundamental, tercera y quinta.
 - Cambia un solo grado y oye el efecto: bajar la tercera de una mayor da una menor.
-- Despliega la tríada como arpegio (*arpeggio*) en el bajo, con los puntos del mástil en los colores de función.
+- Despliega la tríada como arpegio (*arpeggio*) en el instrumento elegido, con los puntos en los colores de función.
+- Fuera de alcance: séptimas, inversiones y cifrado. Van en R18.
 - Si cursa el módulo opcional de la serie armónica, ve por qué la tríada mayor es la más estable; si no, el módulo principal lo describe sin depender de él.
 
 ### R5 · Escala menor natural y tonalidades relativas
@@ -161,7 +162,7 @@ Quiero que el alumno descubra que la menor natural (T S T T S T T) es la mayor e
 - Parte de Do mayor, empieza en La y obtiene La menor con las mismas siete notas.
 - Ve la misma figura del mástil con dos tónicas distintas, marcada en rojo en cada una.
 - Compara la tercera mayor y la menor: ese único semitono cambia el carácter de la escala.
-- Fuera de alcance: menor armónica y menor melódica.
+- Al final, después de la natural, la menor armónica (*harmonic minor*) y la melódica (*melodic minor*). La armónica es la natural con el séptimo grado elevado; la melódica es la natural con el sexto y el séptimo elevados al subir. Cada una se compara con la natural cambiando una sola nota.
 
 ### R6 · Escala pentatónica
 
@@ -189,7 +190,7 @@ Quiero que el alumno entienda la duración de las figuras y el compás de 4/4 so
 - Ve redonda (4 tiempos), blanca (2), negra (1) y corchea (medio tiempo) dentro del mismo compás, y comprueba que cada figura vale la mitad de la anterior.
 - Aprende que el numerador indica cuántos tiempos hay y el denominador qué figura vale un tiempo.
 - Al cambiar de figura se corta lo que sonaba; nunca se superponen dos reproducciones.
-- Los silencios (*rests*) y el puntillo (*dotted note*) van en una ficha aparte, después de esta.
+- Los silencios (*rests*), el puntillo (*dotted note*) y la ligadura (*tie*) van justo después, en la Unidad 1: son los puntos 1 y 2 de R12.
 
 ### R9 · Armaduras y círculo de quintas
 
@@ -262,7 +263,7 @@ Quiero que el alumno construya el círculo de quintas (*circle of fifths*) avanz
 
 **Como profesor, quiero** ampliar R8 con las figuras y recursos que el alumno encuentra en canciones reales, siempre enseñados solo con metrónomo, sin instrumento, y con el acento claro en el primer tiempo.
 
-**Contenido, en este orden:**
+**Contenido, en este orden.** Los puntos 1 y 2 (silencios, puntillo y ligadura) van en la Unidad 1, justo después de R8. Los puntos 3 a 6 van en la Unidad 2.
 
 1. **Silencios** (*rests*): redonda, blanca, negra y corchea. El alumno cuenta en silencio y oye el metrónomo seguir.
 2. **Puntillo y ligadura** (*dotted note*, *tie*): una blanca con puntillo dura tres tiempos. Se muestra sumando duraciones.
@@ -314,6 +315,14 @@ Quiero que el alumno construya el círculo de quintas (*circle of fifths*) avanz
 **Como profesor, quiero** que el alumno adapte un tema: transporte a otra tonalidad, pedal, modulación y rearmonización.
 
 **Estado.** Ficha breve para el Nivel 3: el PO la detalla antes de pasarla al Dev.
+
+### R18 · Séptimas, inversiones, cifrado e intervalos compuestos
+
+**Como profesor, quiero** completar los acordes y los intervalos después de las tríadas: acordes de séptima, inversiones, cifrado, e intervalos compuestos con su inversión (lo que R3 dejaba fuera).
+
+**Ubicación.** Unidad 5, después de R4 y antes de R10.
+
+**Estado.** Ficha breve: el PO la detalla antes de pasarla al Dev.
 
 ## Módulo opcional: de la vibración de la cuerda a la teoría
 
