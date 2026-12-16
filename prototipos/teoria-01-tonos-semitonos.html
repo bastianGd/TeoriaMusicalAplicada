@@ -217,7 +217,7 @@ const MODO  = INSTR === 'teclado' ? 'teclado' : 'mastil';
 const NOM   = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
 const LET   = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const BLANCAS_PC = [0,2,4,5,7,9,11];
-const KB_BASE = 36;                 // Do2
+const KB_BASE = 48;                 // Do3: el registro del Do central, para que el teclado no suene en la zona del bajo
 const N_BLANCAS = 15;               // dos octavas + el Do final
 /* Cuerdas de arriba abajo, como en la tablatura: la más aguda arriba.
    th = grosor dibujado de la cuerda, en píxeles. */
@@ -249,7 +249,7 @@ const INSTRUMENTOS = {
   teclado: {
     nombre:'Teclado', articulo:'el teclado', aplicado:'Aplicado al teclado', timbre:'tecla',
     cuerdas:[],
-    pie:'Teclado de Do2 a Do4.',
+    pie:'Teclado de Do3 a Do5 (el Do central es el Do4).',
     nivel2:'el mapa del teclado, los acordes y sus inversiones, y el acompañamiento con la mano izquierda',
   },
 };

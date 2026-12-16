@@ -294,7 +294,7 @@ function deletrear(t){
 const pc = m => ((m%12)+12)%12;
 
 /* ===== instrumentos ===== */
-const KB_BASE = 36;                 // Do2
+const KB_BASE = 48;                 // Do3: el registro del Do central, para que el teclado no suene en la zona del bajo
 const N_BLANCAS = 15;
 const INSTRUMENTOS = {
   bajo: {
@@ -312,7 +312,7 @@ const INSTRUMENTOS = {
   },
   teclado: {
     nombre:'Teclado', articulo:'el teclado', aplicado:'Aplicado al teclado', cuerdas:[],
-    pie:'Teclado de Do2 a Do4.',
+    pie:'Teclado de Do3 a Do5 (el Do central es el Do4).',
     nivel2:'el mapa del teclado, los acordes y sus inversiones, y el acompañamiento con la mano izquierda',
   },
 };
