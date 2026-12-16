@@ -23,7 +23,34 @@
   let actx = null, masterBus = null, timbre = 'bajo';
   let vivos = [];
 
+  /* iPhone y iPad: con el interruptor lateral en silencio, Safari calla la
+     Web Audio API. Se avisa al sistema de que la página es de reproducción
+     (audioSession, Safari 16.4 o superior) y, como respaldo para versiones
+     anteriores, se reproduce en bucle un audio mudo de un elemento <audio>,
+     que sí se considera reproducción multimedia. Debe ocurrir en un gesto del
+     usuario, por eso se llama desde ac(), que se invoca al tocar una nota. */
+  let sesionLista = false;
+  function sesionDeReproduccion(){
+    if(sesionLista) return;
+    sesionLista = true;
+    try{ if(navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+    try{
+      const n = 800, b = new Uint8Array(44 + n);               // WAV mudo, 8 bits, 8 kHz
+      const w = (o,t)=>{ for(let i=0;i<t.length;i++) b[o+i]=t.charCodeAt(i); };
+      const d = new DataView(b.buffer);
+      w(0,'RIFF'); d.setUint32(4,36+n,true); w(8,'WAVEfmt ');
+      d.setUint32(16,16,true); d.setUint16(20,1,true); d.setUint16(22,1,true);
+      d.setUint32(24,8000,true); d.setUint32(28,8000,true); d.setUint16(32,1,true); d.setUint16(34,8,true);
+      w(36,'data'); d.setUint32(40,n,true); b.fill(128,44);
+      const url = URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+      const el = document.createElement('audio');
+      el.src = url; el.loop = true; el.setAttribute('playsinline','');
+      el.volume = 0.01; el.preload = 'auto';
+      const pr = el.play(); if(pr && pr.catch) pr.catch(()=>{ sesionLista = false; });
+    }catch(e){}
+  }
   function ac(){
+    sesionDeReproduccion();
     if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)();
     if(actx.state==='suspended') actx.resume();
     return actx;
