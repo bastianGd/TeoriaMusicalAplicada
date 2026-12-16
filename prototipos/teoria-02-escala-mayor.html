@@ -243,7 +243,7 @@
     <ol id="ruta"></ol>
     <div class="nav-lecc">
       <a id="lecc-anterior" href="teoria-01-tonos-semitonos.html">← Lección 1 · Tonos y semitonos</a>
-      <span>Próxima: los intervalos (en preparación)</span>
+      <a id="lecc-siguiente" href="teoria-03-intervalos.html">Lección 3 · Los intervalos →</a>
     </div>
   </div>
 
@@ -767,6 +767,7 @@ if(INSTR){
   document.getElementById('instr-nombre').textContent = CONF.nombre;
   document.getElementById('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
   document.getElementById('lecc-anterior').href = conInstrumento('teoria-01-tonos-semitonos.html');
+  document.getElementById('lecc-siguiente').href = conInstrumento('teoria-03-intervalos.html');
   document.getElementById('pie').textContent = CONF.pie;
   document.getElementById('ruta').innerHTML = rutaCurso();
   if(T){

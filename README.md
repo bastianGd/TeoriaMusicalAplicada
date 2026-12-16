@@ -12,6 +12,6 @@ Curso web gratuito de teoría musical aplicada, en español. El alumno elige un 
 
 ## Estado
 
-Fase inicial. Lección 1 (`teoria-01-tonos-semitonos.html`, R1) y lección 2 (`teoria-02-escala-mayor.html`, R2) muestran solo el instrumento elegido. `mastil-bajo.html` sigue siendo solo de bajo.
+Fase inicial. Lección 1 (`teoria-01-tonos-semitonos.html`, R1), lección 2 (`teoria-02-escala-mayor.html`, R2) y lección 3 (`teoria-03-intervalos.html`, R3) muestran solo el instrumento elegido. `mastil-bajo.html` sigue siendo solo de bajo.
 
 Para probarlo, abre `index.html` en el navegador.
