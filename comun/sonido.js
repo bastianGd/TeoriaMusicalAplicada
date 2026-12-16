@@ -16,15 +16,22 @@
      se excitan con ruido suave y se apagan despacio. El piano es cuerda
      percutida (struck): un martillo golpea la cuerda en un punto, lo que da un
      ataque brillante con muchos armónicos, una caída rápida del brillo y una
-     cola más corta. La guitarra es provisoria: acero o nailon sigue sin decidir.
+     cola más corta. La guitarra imita cuerdas de acero tocadas con púa
+     (provisorio: acero o nailon sigue sin decidir): ataque seco y brillante,
+     el filtro del punto donde se pulsa, la resonancia de la caja y una cola
+     larga que sigue brillando.
+       pulsar:   dónde se pulsa la cuerda con la púa, en fracción de la cuerda
+       ruidoPua: cuánto ruido de púa se suma al pulsar
        martillo: ancho del golpe, en fracción del periodo (0 = ruido pulsado)
        punto:    dónde golpea, en fracción de la cuerda (0 = sin filtro de punto)
        puntoG:   cuánto se apagan los armónicos de ese punto (1 = del todo)
        caida:    cuánto baja el volumen en el primer tramo (piano: dos tramos)
+       presencia: realce de agudos (Hz y dB), el brillo de la cuerda de acero
        graveBus: realce de graves del bus, en dB                               */
   const TIMBRE = {
     bajo:     {kBucle:15, maxBucle:3200,  kExc:3.6, maxExc:1500, perd:0.9994, cuerpo:190, cuerpoG:2,   techo:2600, techoBus:2600, graveBus:2},
-    guitarra: {kBucle:20, maxBucle:4400,  kExc:5,   maxExc:2600, perd:0.9990, cuerpo:240, cuerpoG:1.5, techo:4200, techoBus:4000, graveBus:2},
+    guitarra: {kBucle:120, maxBucle:16000, kExc:0,  maxExc:0,   perd:0.9988, cuerpo:210, cuerpoG:3,   techo:7500, techoBus:8000, graveBus:0,
+               pulsar:0.05, ruidoPua:0.8, presencia:2800, presenciaG:8},
     tecla:    {kBucle:40, maxBucle:11000, kExc:0,   maxExc:0,    perd:0.9972, cuerpo:900, cuerpoG:2,   techo:9000, techoBus:9000, graveBus:0,
                martillo:0.14, punto:1/8, puntoG:0.4, caida:0.38, tauCaida:0.22},
   };
@@ -99,7 +106,19 @@
     const P=Math.max(4, sr/f - b/(1-b)), N=Math.floor(P), frac=P-N;
     const len=Math.ceil(sr*dur), buf=a.createBuffer(1,len,sr), y=buf.getChannelData(0);
     const exc=N+2;
-    if(T.martillo){
+    if(T.pulsar){
+      /* Cuerda pulsada con púa: la cuerda arranca con forma de triángulo, con
+         el vértice donde se pulsa (cerca del puente). Esa forma ya trae una
+         fundamental fuerte y armónicos que bajan de a poco; se apaga sola el
+         armónico de ese punto. Un poco de ruido imita el roce de la púa. */
+      const p=T.pulsar, rz=T.ruidoPua||0;
+      let suma=0;
+      for(let i=0;i<exc;i++){
+        const x=(i%N)/N, tri = x<p ? x/p : (1-x)/(1-p);
+        y[i] = tri + rz*(Math.random()*2-1); suma+=y[i];
+      }
+      const media=suma/exc; for(let i=0;i<exc;i++) y[i]-=media;
+    }else if(T.martillo){
       /* Golpe de martillo: un pulso corto (medio coseno) con un poco de ruido.
          Después se resta una copia desplazada (filtro de punto de golpe): al
          golpear a 1/8 de la cuerda se apagan los armónicos 8, 16, 24... */
@@ -137,6 +156,7 @@
     const fu=a.createBiquadFilter(); fu.type='peaking'; fu.frequency.value=freq(midi); fu.Q.value=1.2; fu.gain.value=3;
     const cu=a.createBiquadFilter(); cu.type='peaking'; cu.frequency.value=T.cuerpo; cu.Q.value=1.1; cu.gain.value=T.cuerpoG;
     const tn=a.createBiquadFilter(); tn.type='lowpass'; tn.frequency.value=T.techo; tn.Q.value=.6;
+    const pr=a.createBiquadFilter(); pr.type='peaking'; pr.frequency.value=T.presencia||3000; pr.Q.value=.8; pr.gain.value=T.presenciaG||0;
     const g=a.createGain();
     g.gain.setValueAtTime(vol,t0);
     if(T.caida){
@@ -149,7 +169,7 @@
       g.gain.setValueAtTime(vol,t0+dur*.8);
     }
     g.gain.exponentialRampToValueAtTime(.0008,t0+dur);
-    src.connect(fu); fu.connect(cu); cu.connect(tn); tn.connect(g); g.connect(bus(tipo));
+    src.connect(fu); fu.connect(cu); cu.connect(pr); pr.connect(tn); tn.connect(g); g.connect(bus(tipo));
     src.start(t0); src.stop(t0+dur+.1);
     registrar(src, g);
   }
