@@ -6,7 +6,9 @@
 
    Uso:
      Sonido.configurar(instrumento)   // 'bajo' | 'guitarra' | 'teclado'
-     Sonido.toca(midi, retraso, duracion, volumen)
+     Sonido.toca(midi, retraso, duracion, volumen[, timbre])
+     Sonido.golpe(retraso, 'acento' | 'pulso' | 'figura')   // metrónomo
+     Sonido.ruido(retraso, duracion, volumen)
      Sonido.pararTodo()
      Sonido.activo = false            // interruptor de sonido */
 (function(){
@@ -28,7 +30,8 @@
   };
   const DE_INSTRUMENTO = {bajo:'bajo', guitarra:'guitarra', teclado:'tecla'};
 
-  let actx = null, masterBus = null, timbre = 'bajo';
+  let actx = null, timbre = 'bajo';
+  const buses = {};               // un bus por timbre: cada uno con su propio techo de agudos
   let vivos = [];
 
   /* iPhone y iPad: con el interruptor lateral en silencio, Safari calla la
@@ -75,18 +78,19 @@
     });
     vivos = [];
   }
-  function bus(){
+  function bus(tipo=timbre){
     const a = ac();
-    if(masterBus) return masterBus;
+    if(buses[tipo]) return buses[tipo];
+    const T = TIMBRE[tipo] || TIMBRE.bajo;
     const sh = a.createWaveShaper(), c = new Float32Array(1024);
     for(let i=0;i<1024;i++){ const x=(i/1023)*2-1; c[i]=Math.tanh(x*1.12)/Math.tanh(1.12); }
     sh.curve=c; sh.oversample='2x';
     const hp=a.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=34; hp.Q.value=.7;
-    const bd=a.createBiquadFilter(); bd.type='peaking'; bd.frequency.value=190; bd.Q.value=1.1; bd.gain.value=TIMBRE[timbre].graveBus;
-    const tn=a.createBiquadFilter(); tn.type='lowpass'; tn.frequency.value=TIMBRE[timbre].techoBus; tn.Q.value=.6;
+    const bd=a.createBiquadFilter(); bd.type='peaking'; bd.frequency.value=190; bd.Q.value=1.1; bd.gain.value=T.graveBus;
+    const tn=a.createBiquadFilter(); tn.type='lowpass'; tn.frequency.value=T.techoBus; tn.Q.value=.6;
     const out=a.createGain(); out.gain.value=.85;
     sh.connect(hp); hp.connect(bd); bd.connect(tn); tn.connect(out); out.connect(a.destination);
-    masterBus = sh; return masterBus;
+    buses[tipo] = sh; return sh;
   }
   function cuerda(midi, dur, tipo){
     const T=TIMBRE[tipo]||TIMBRE.bajo;
@@ -145,8 +149,45 @@
       g.gain.setValueAtTime(vol,t0+dur*.8);
     }
     g.gain.exponentialRampToValueAtTime(.0008,t0+dur);
-    src.connect(fu); fu.connect(cu); cu.connect(tn); tn.connect(g); g.connect(bus());
+    src.connect(fu); fu.connect(cu); cu.connect(tn); tn.connect(g); g.connect(bus(tipo));
     src.start(t0); src.stop(t0+dur+.1);
+    registrar(src, g);
+  }
+  /* Percusión sin altura, para el metrónomo y el ritmo: un golpe corto de
+     ruido filtrado. 'acento' marca el tiempo 1, 'pulso' los demás tiempos y
+     'figura' el ataque de cada figura. */
+  const PERC = {
+    pulso: {f: 850, q:2.2, g:.10, d:.040},
+    acento:{f:1550, q:2.0, g:.22, d:.055},
+    figura:{f:2600, q:1.4, g:.15, d:.030},
+  };
+  function golpe(delay=0, tipo='pulso', vol=1){
+    if(!api.activo) return;
+    const a = ac(), t0 = a.currentTime + delay, cfg = PERC[tipo] || PERC.pulso;
+    const len = Math.ceil(a.sampleRate*cfg.d);
+    const buf = a.createBuffer(1, len, a.sampleRate), y = buf.getChannelData(0);
+    for(let i=0;i<len;i++) y[i] = (Math.random()*2-1) * Math.pow(1 - i/len, 2.5);
+    const src = a.createBufferSource(); src.buffer = buf;
+    const bp = a.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=cfg.f; bp.Q.value=cfg.q;
+    const g = a.createGain(); g.gain.value = cfg.g * vol;
+    src.connect(bp); bp.connect(g); g.connect(a.destination);
+    src.start(t0); src.stop(t0 + cfg.d + .05);
+    registrar(src, g);
+  }
+  /* Ruido: muchas frecuencias a la vez, sin ninguna que domine. Sirve para
+     comparar con un sonido de altura definida. */
+  function ruido(delay=0, dur=1, vol=.3){
+    if(!api.activo) return;
+    const a = ac(), t0 = a.currentTime + delay, len = Math.ceil(a.sampleRate*dur);
+    const buf = a.createBuffer(1, len, a.sampleRate), y = buf.getChannelData(0);
+    for(let i=0;i<len;i++) y[i] = Math.random()*2-1;
+    const src = a.createBufferSource(); src.buffer = buf;
+    const lp = a.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=5000; lp.Q.value=.5;
+    const g = a.createGain();
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0+.01);
+    g.gain.setValueAtTime(vol, t0+dur*.7); g.gain.exponentialRampToValueAtTime(.0008, t0+dur);
+    src.connect(lp); lp.connect(g); g.connect(a.destination);
+    src.start(t0); src.stop(t0+dur+.05);
     registrar(src, g);
   }
   function configurar(instrumento){ timbre = DE_INSTRUMENTO[instrumento] || 'bajo'; }
@@ -154,6 +195,6 @@
   /* Al salir de la página (cambiar de lección) se corta lo que suena. */
   window.addEventListener('pagehide', pararTodo);
 
-  const api = {activo:true, configurar, toca, pararTodo, freq, cuerda, TIMBRE};
+  const api = {activo:true, configurar, toca, golpe, ruido, pararTodo, freq, cuerda, TIMBRE, DE_INSTRUMENTO};
   window.Sonido = api;
 })();
