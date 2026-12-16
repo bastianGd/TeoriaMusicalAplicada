@@ -81,7 +81,7 @@
         background:linear-gradient(177deg,var(--wood-a),var(--wood-b));
         border-radius:4px 7px 7px 4px; overflow:hidden;
         box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.45)}
-  .cell{position:relative; height:42px; border:0; background:transparent; cursor:pointer; padding:0;
+  .cell{position:relative; height:var(--ch,42px); border:0; background:transparent; cursor:pointer; padding:0;
         display:flex; align-items:center; justify-content:center; border-right:1px solid rgba(185,161,135,.38)}
   .cell[data-f="0"]{background:rgba(0,0,0,.28); border-right:4px solid #cfc3b0}
   .cell:nth-child(13n){border-right:0}
@@ -120,10 +120,23 @@
   .ruta li b{color:var(--ink)}
   .ruta li.hoy{color:var(--ink)}
   footer{margin-top:34px; font-size:.78rem; color:var(--ink-soft)}
+
+  /* ---------- instrumento elegido (R0) ---------- */
+  .instr-bar{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;
+             font-size:.82rem; color:var(--ink-soft); margin:0 0 20px; padding-bottom:10px; border-bottom:1px dashed var(--line)}
+  .instr-bar b{color:var(--ink); font-weight:600}
+  .instr-bar a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px; padding:6px 2px}
+  .instr-bar a:hover{color:var(--ink)}
+  .tiras-m{height:20px; position:relative; margin-top:5px}
+  .tiras-m.on .tira{opacity:1}
+  .guitarra .neck{--ch:36px}
+  .guitarra .dot{width:24px; height:24px}
 </style>
 </head>
 <body>
 <div class="wrap">
+
+  <p class="instr-bar"><span>Instrumento: <b id="instr-nombre"></b></span> <a id="instr-cambiar" href="../index.html">Cambiar instrumento</a></p>
 
   <header>
     <p class="kicker">Nivel 1 · Teoría musical · Lección 1</p>
@@ -146,29 +159,35 @@
   <p class="say" id="say"></p>
   <p class="pista" id="pista"></p>
 
-  <div class="rotulo">
-    <h2>Teclado</h2>
-    <span>aquí se miden las distancias</span>
-  </div>
-  <div class="scroll">
-    <div class="kb-box">
-      <div class="tiras" id="tiras"></div>
-      <div class="kb" id="kb"></div>
+  <!-- Solo se muestra una de las dos secciones: la del instrumento elegido. -->
+  <section id="sec-teclado" hidden>
+    <div class="rotulo">
+      <h2>Teclado</h2>
+      <span>aquí se miden las distancias</span>
     </div>
-  </div>
-  <p class="hint" id="hint-kb">Dos octavas, de Do a Do. Las teclas alteradas (las negras) hacen visible la ubicación de los semitonos; por eso el teclado sirve de regla.</p>
+    <div class="scroll">
+      <div class="kb-box">
+        <div class="tiras" id="tiras"></div>
+        <div class="kb" id="kb"></div>
+      </div>
+    </div>
+    <p class="hint">Dos octavas, de Do a Do. Las teclas alteradas (las negras) hacen visible la ubicación de los semitonos; por eso el teclado sirve de regla.</p>
+  </section>
 
-  <div class="rotulo">
-    <h2>Bajo</h2>
-    <span>aquí se aplican</span>
-  </div>
-  <div class="scroll">
-    <div class="neck-box">
-      <div class="fretnums" id="fretnums"></div>
-      <div class="neck" id="neck"></div>
+  <section id="sec-mastil" hidden>
+    <div class="rotulo">
+      <h2 id="mastil-titulo"></h2>
+      <span>aquí se miden las distancias</span>
     </div>
-  </div>
-  <p class="hint">Cada traste del bajo es exactamente un semitono. Toca un punto para ver qué nota es y dónde más vive.</p>
+    <div class="scroll">
+      <div class="neck-box">
+        <div class="fretnums" id="fretnums"></div>
+        <div class="neck" id="neck"></div>
+        <div class="tiras-m" id="tiras-m"></div>
+      </div>
+    </div>
+    <p class="hint" id="hint-mastil"></p>
+  </section>
 
   <div class="row">
     <button class="btn" id="tgl-sonido" aria-pressed="true">Sonido</button>
@@ -179,29 +198,62 @@
 
   <div class="ruta">
     <h4>Por dónde va el curso</h4>
-    <ol>
-      <li class="hoy"><b>Nivel 1 · Teoría musical</b> — con teclado y bajo a la vez. Tonos y semitonos <b>(estás aquí)</b>, los nombres de las notas, la escala mayor, la menor, la pentatónica, los intervalos, las tríadas, el círculo de quintas, el pentagrama y las figuras.</li>
-      <li><b>Nivel 2 · Aplicado al bajo</b> — el mástil como mapa, las formas que se repiten, construir líneas sobre una progresión.</li>
-      <li><b>Nivel 3 · Otros instrumentos</b> — la misma teoría puesta en guitarra y en lo que venga. El nivel 1 no se repite: se reutiliza.</li>
-    </ol>
+    <ol id="ruta"></ol>
   </div>
 
-  <footer>Bajo en afinación estándar: Mi–La–Re–Sol. Teclado de Do2 a Do4.</footer>
+  <footer id="pie"></footer>
 </div>
 
+<script src="../comun/instrumento.js"></script>
 <script>
+/* ===== instrumento elegido (R0) ===== */
+const AQUI = 'prototipos/teoria-01-tonos-semitonos.html';
+const INSTR = Instrumento.exigir('../', AQUI);        // si no hay, lleva a elegir
+const MODO  = INSTR === 'teclado' ? 'teclado' : 'mastil';
+
 /* ===== datos ===== */
 const NOM   = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
 const LET   = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const BLANCAS_PC = [0,2,4,5,7,9,11];
 const KB_BASE = 36;                 // Do2
 const N_BLANCAS = 15;               // dos octavas + el Do final
-const STRINGS = [
-  {name:'Sol', letra:'G', midi:43},
-  {name:'Re',  letra:'D', midi:38},
-  {name:'La',  letra:'A', midi:33},
-  {name:'Mi',  letra:'E', midi:28},
-];
+/* Cuerdas de arriba abajo, como en la tablatura: la más aguda arriba.
+   th = grosor dibujado de la cuerda, en píxeles. */
+const INSTRUMENTOS = {
+  bajo: {
+    nombre:'Bajo', articulo:'el bajo', aplicado:'Aplicado al bajo', timbre:'bajo',
+    cuerdas:[
+      {name:'Sol', midi:43, th:1.4},
+      {name:'Re',  midi:38, th:2},
+      {name:'La',  midi:33, th:2.4},
+      {name:'Mi',  midi:28, th:2.8},
+    ],
+    pie:'Bajo en afinación estándar: Mi–La–Re–Sol, de la cuerda más grave a la más aguda.',
+    nivel2:'el mapa del mástil y cómo construir líneas de bajo sobre una progresión',
+  },
+  guitarra: {
+    nombre:'Guitarra', articulo:'la guitarra', aplicado:'Aplicado a la guitarra', timbre:'guitarra',
+    cuerdas:[
+      {name:'Mi aguda', midi:64, th:1},
+      {name:'Si',       midi:59, th:1.2},
+      {name:'Sol',      midi:55, th:1.5},
+      {name:'Re',       midi:50, th:1.8},
+      {name:'La',       midi:45, th:2.2},
+      {name:'Mi grave', midi:40, th:2.6},
+    ],
+    pie:'Guitarra en afinación estándar: Mi–La–Re–Sol–Si–Mi, de la cuerda más grave a la más aguda.',
+    nivel2:'el mapa del mástil, las formas de acordes y arpegios, y un riff sobre una progresión',
+  },
+  teclado: {
+    nombre:'Teclado', articulo:'el teclado', aplicado:'Aplicado al teclado', timbre:'tecla',
+    cuerdas:[],
+    pie:'Teclado de Do2 a Do4.',
+    nivel2:'el mapa del teclado, los acordes y sus inversiones, y el acompañamiento con la mano izquierda',
+  },
+};
+const CONF = INSTRUMENTOS[INSTR] || INSTRUMENTOS.bajo;
+const STRINGS = CONF.cuerdas;
+const GRAVE = STRINGS.length - 1;   // índice de la cuerda más grave
 const FRETS = 12, INLAYS = [3,5,7,9,12];
 const KW = 38, BKW = 24;
 
@@ -213,7 +265,7 @@ const esNegra = m => [1,3,6,8,10].includes(pc(m));
 
 /* ===== estado ===== */
 let paso = 'libre';
-let sel = [];           // teclas elegidas (midi) en el teclado
+let sel = [];           // teclado: midi elegidos · mástil: {s,f,m}
 let conSonido = true;
 
 /* ===== sonido: modelo de cuerda (Karplus–Strong) ===== */
@@ -242,17 +294,18 @@ function bus(){
   sh.curve=c; sh.oversample='2x';
   const hp=a.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=34; hp.Q.value=.7;
   const bd=a.createBiquadFilter(); bd.type='peaking'; bd.frequency.value=190; bd.Q.value=1.1; bd.gain.value=2;
-  const tn=a.createBiquadFilter(); tn.type='lowpass'; tn.frequency.value=2600; tn.Q.value=.6;
+  const tn=a.createBiquadFilter(); tn.type='lowpass'; tn.frequency.value=INSTR==='guitarra'?4000:2600; tn.Q.value=.6;
   const out=a.createGain(); out.gain.value=.85;
   sh.connect(hp); hp.connect(bd); bd.connect(tn); tn.connect(out); out.connect(a.destination);
   masterBus = sh; return masterBus;
 }
-/* Dos timbres distintos, porque son dos mecanismos distintos: la cuerda del
-   bajo se pulsa (plucked) y la del piano se percute (struck). La percutida
-   arranca con más armónicos y se apaga antes. */
+/* Un timbre por instrumento. Bajo y guitarra son cuerda pulsada (plucked);
+   el piano es cuerda percutida (struck), que arranca con más armónicos y se
+   apaga antes. La guitarra es provisoria: acero o nailon sigue sin decidir. */
 const TIMBRE = {
-  bajo:  {kBucle:15, maxBucle:3200, kExc:3.6, maxExc:1500, perd:0.9994, cuerpo:190, cuerpoG:2,  techo:2600},
-  tecla: {kBucle:26, maxBucle:5200, kExc:7.5, maxExc:3600, perd:0.9986, cuerpo:420, cuerpoG:1.5, techo:4800},
+  bajo:     {kBucle:15, maxBucle:3200, kExc:3.6, maxExc:1500, perd:0.9994, cuerpo:190, cuerpoG:2,   techo:2600},
+  guitarra: {kBucle:20, maxBucle:4400, kExc:5,   maxExc:2600, perd:0.9990, cuerpo:240, cuerpoG:1.5, techo:4200},
+  tecla:    {kBucle:26, maxBucle:5200, kExc:7.5, maxExc:3600, perd:0.9986, cuerpo:420, cuerpoG:1.5, techo:4800},
 };
 function cuerda(midi, dur, tipo){
   const T=TIMBRE[tipo]||TIMBRE.bajo;
@@ -272,7 +325,7 @@ function cuerda(midi, dur, tipo){
   if(mx>0){ const k=0.92/mx; for(let i=0;i<len;i++) y[i]*=k; }
   return buf;
 }
-function toca(midi, delay=0, dur=1.4, vol=.45, tipo='bajo'){
+function toca(midi, delay=0, dur=1.4, vol=.45, tipo=CONF.timbre){
   if(!conSonido) return;
   const a=ac(), t0=a.currentTime+delay, src=a.createBufferSource();
   src.buffer=cuerda(midi, Math.max(dur,1.2), tipo);
@@ -328,9 +381,10 @@ function buildNeck(){
   STRINGS.forEach((st,s)=>{
     for(let f=0; f<=FRETS; f++){
       const b=document.createElement('button');
-      b.className='cell'+(s===0?' r0':'');
+      b.className='cell';
+      b.style.setProperty('--th', st.th+'px');
       b.dataset.s=s; b.dataset.f=f;
-      b.setAttribute('aria-label', `${nombre(midiOf(s,f))}, cuerda ${st.name}, traste ${f}`);
+      b.setAttribute('aria-label', `${nombre(midiOf(s,f))}, cuerda ${st.name}, ${f===0?'al aire':'traste '+f}`);
       b.innerHTML='<span class="dot"></span>';
       b.addEventListener('click', ()=> clicMastil(s,f));
       neck.appendChild(b);
@@ -341,10 +395,12 @@ function buildNeck(){
 /* ===== pintar ===== */
 function teclas(){ return Array.from(document.querySelectorAll('.wk,.bk')); }
 function celdas(){ return Array.from(document.querySelectorAll('.cell')); }
+function celda(s,f){ return document.querySelector(`.cell[data-s="${s}"][data-f="${f}"]`); }
 function limpiar(){
   teclas().forEach(t=>{ t.classList.remove('on','ghost'); t.querySelector('.marca').textContent=''; t.querySelector('.marca').className='marca'; });
   celdas().forEach(c=>{ c.classList.remove('on','ghost'); const d=c.querySelector('.dot'); d.textContent=''; d.className='dot'; });
   document.getElementById('tiras').classList.remove('on');
+  document.getElementById('tiras-m').classList.remove('on');
 }
 function marcarTecla(midi, txt, col, ghost){
   const t = teclas().find(x=> +x.dataset.m === midi);
@@ -353,12 +409,15 @@ function marcarTecla(midi, txt, col, ghost){
   m.textContent = txt; m.className = 'marca ' + col;
   t.classList.remove('on','ghost'); t.classList.add(ghost?'ghost':'on');
 }
+function marcarCelda(c, txt, col, ghost){
+  if(!c) return;
+  const d=c.querySelector('.dot');
+  d.textContent = txt; d.className = 'dot '+col;
+  c.classList.remove('on','ghost'); c.classList.add(ghost?'ghost':'on');
+}
 function marcarMastilPC(p, txt, col, ghost){
   celdas().forEach(c=>{
-    if(pc(midiOf(+c.dataset.s,+c.dataset.f)) !== p) return;
-    const d=c.querySelector('.dot');
-    d.textContent = txt; d.className = 'dot '+col;
-    c.classList.remove('on','ghost'); c.classList.add(ghost?'ghost':'on');
+    if(pc(midiOf(+c.dataset.s,+c.dataset.f)) === p) marcarCelda(c, txt, col, ghost);
   });
 }
 
@@ -366,28 +425,54 @@ function marcarMastilPC(p, txt, col, ghost){
 function say(h){ document.getElementById('say').innerHTML = h; }
 function pista(t){ document.getElementById('pista').textContent = t || ''; }
 function card(h){ document.getElementById('card-slot').innerHTML = h ? `<div class="card">${h}</div>` : ''; }
+const art = CONF.articulo;                       // «el bajo», «la guitarra»
+const Art = art.charAt(0).toUpperCase()+art.slice(1);
 
-/* ===== pasos ===== */
+/* ===== pasos: consigna según el instrumento ===== */
 const PASOS = {
-  libre:{
-    say:'<span class="big">Ejecuta libremente en ambos instrumentos.</span> <span class="note">Sin consigna todavía: observa la correspondencia entre uno y otro.</span>',
-    pista:'Cada tecla se enciende también en el mástil, en todas las posiciones de esa misma clase de altura.'
+  teclado:{
+    libre:{
+      say:'<span class="big">Toca libremente.</span> <span class="note">Sin consigna todavía: observa dónde se repite cada nota.</span>',
+      pista:'Cada tecla que toques enciende también las otras teclas que llevan su mismo nombre.'
+    },
+    semitono:{
+      say:'<span class="big">Toca dos teclas que estén pegadas, sin dejar ninguna en medio.</span> <span class="note">Cualquier par vecino sirve, blanca o negra.</span>',
+      pista:'Si te saltas una tecla no cuenta. Pegadas de verdad.'
+    },
+    tono:{
+      say:'<span class="big">Ahora toca dos teclas dejando exactamente una en medio.</span> <span class="note">Esa que queda en medio cuenta, aunque sea negra.</span>',
+      pista:'Do y Re, por ejemplo: entre las dos está el Do♯.'
+    },
+    doce:{
+      say:'<span class="big">Toca un Do y después el Do siguiente.</span> <span class="note">Cuenta cuántas teclas hay entre uno y otro, contando las negras.</span>',
+      pista:'Son los dos Do blancos que están más a la izquierda del teclado.'
+    },
+    rarezas:{
+      say:'<span class="big">Mira el teclado: entre Mi y Fa no hay tecla negra. Tampoco entre Si y Do.</span> <span class="note">No es un error de fábrica: son los dos únicos lugares donde dos teclas blancas están a un semitono.</span>',
+      pista:'La tira de arriba marca la distancia entre cada par de teclas blancas vecinas.'
+    }
   },
-  semitono:{
-    say:'<span class="big">Toca dos teclas que estén pegadas, sin dejar ninguna en medio.</span> <span class="note">Cualquier par vecino sirve, blanca o negra.</span>',
-    pista:'Si te saltas una tecla no cuenta. Pegadas de verdad.'
-  },
-  tono:{
-    say:'<span class="big">Ahora toca dos teclas dejando exactamente una en medio.</span> <span class="note">Esa que queda en medio cuenta, aunque sea negra.</span>',
-    pista:'Do y Re, por ejemplo: entre las dos está el Do♯.'
-  },
-  doce:{
-    say:'<span class="big">Toca un Do y después el Do siguiente.</span> <span class="note">Cuenta cuántas teclas hay entre uno y otro, contando las negras.</span>',
-    pista:'Son los dos Do blancos que están más a la izquierda del teclado.'
-  },
-  rarezas:{
-    say:'<span class="big">Mira el teclado: entre Mi y Fa no hay tecla negra. Tampoco entre Si y Do.</span> <span class="note">No es un error de fábrica: son los dos únicos lugares donde dos teclas blancas están a un semitono.</span>',
-    pista:'La tira de arriba marca la distancia entre cada par de teclas blancas vecinas.'
+  mastil:{
+    libre:{
+      say:'<span class="big">Toca libremente en el mástil.</span> <span class="note">Sin consigna todavía: observa dónde se repite cada nota.</span>',
+      pista:'Cada punto que toques enciende todas las posiciones del mástil donde suena esa misma nota.'
+    },
+    semitono:{
+      say:'<span class="big">Toca dos trastes pegados en la misma cuerda, sin dejar ninguno en medio.</span> <span class="note">Cualquier cuerda sirve.</span>',
+      pista:'Si te saltas un traste no cuenta. Pegados de verdad.'
+    },
+    tono:{
+      say:'<span class="big">Ahora toca dos trastes de la misma cuerda dejando exactamente uno en medio.</span> <span class="note">Ese traste que queda en medio cuenta.</span>',
+      pista:'El traste 3 y el 5 de una misma cuerda, por ejemplo: entre los dos está el 4.'
+    },
+    doce:{
+      say:'<span class="big">Toca una cuerda al aire y después el traste 12 de esa misma cuerda.</span> <span class="note">Cuenta cuántos trastes hay entre uno y otro.</span>',
+      pista:'«Aire» es la primera columna: la cuerda suena sin pisar ningún traste.'
+    },
+    rarezas:{
+      say:`<span class="big">Mira las notas naturales del mástil: entre Mi y Fa no queda ningún traste libre. Tampoco entre Si y Do.</span> <span class="note">Son los dos únicos lugares donde dos notas naturales están a un semitono.</span>`,
+      pista:'La tira de abajo marca la distancia entre cada par de notas naturales vecinas en la cuerda más grave, la de Mi.'
+    }
   }
 };
 
@@ -396,22 +481,23 @@ function setPaso(p){
   paso = p; sel = [];
   document.querySelectorAll('.tab').forEach(t=> t.setAttribute('aria-selected', String(t.dataset.paso===p)));
   limpiar(); card('');
-  say(PASOS[p].say); pista(PASOS[p].pista);
+  say(PASOS[MODO][p].say); pista(PASOS[MODO][p].pista);
   if(p==='rarezas') pintarRarezas();
 }
 
-/* ===== interacción: teclado = medir ===== */
+/* ===== interacción: teclado ===== */
 function clicTecla(midi){
   pararTodo();
-  toca(midi, 0, 1.1, .45, 'tecla');
+  toca(midi, 0, 1.1, .45);
   if(paso==='libre' || paso==='rarezas'){
     limpiar();
     if(paso==='rarezas') pintarRarezas();
+    teclas().forEach(t=>{ const m=+t.dataset.m; if(m!==midi && pc(m)===pc(midi)) marcarTecla(m, '', 'c-uno', true); });
     marcarTecla(midi, '', 'c-uno');
-    marcarMastilPC(pc(midi), nombre(midi), 'c-uno', true);
+    if(paso==='rarezas') return;
     card(`<h3>${nombre(midi)} <span style="color:var(--ink-dim);font-size:1rem">(${letra(midi)})</span></h3>
       <p class="sub">${esNegra(midi)?'nota alterada':'nota natural'}</p>
-      <p>Arriba, la tecla ejecutada. Abajo, todas las posiciones del bajo que corresponden a esa <b>clase de altura</b> (pitch class). El teclado presenta cada clase una sola vez por octava; el mástil la repite en varias cuerdas, de modo que la digitación pasa a ser una decisión del intérprete.</p>`);
+      <p>La tecla que tocaste y las otras señaladas llevan el mismo nombre: son la misma <b>clase de altura</b> (pitch class) en otra octava. El teclado presenta cada clase una sola vez por octava, siempre en el mismo lugar del dibujo que forman las teclas negras.</p>`);
     return;
   }
   // pasos de medición: dos teclas
@@ -420,30 +506,73 @@ function clicTecla(midi){
   limpiar();
   sel.forEach((m,i)=> marcarTecla(m, String(i+1), i===0?'c-uno':'c-dos'));
   if(sel.length === 1){ pista('Ahora la segunda.'); return; }
-
   const [a,b] = sel;
-  const d = Math.abs(b-a);
-  const enMedio = d - 1;
-  marcarMastilPC(pc(a), nombre(a), 'c-uno', true);
-  marcarMastilPC(pc(b), nombre(b), 'c-dos', true);
-  toca(a, 0, 1.1, .45, 'tecla'); toca(b, .42, 1.1, .45, 'tecla');
+  toca(a, 0, 1.1, .45); toca(b, .42, 1.1, .45);
   pista('');
-  evaluar(a, b, d, enMedio);
+  const d = Math.abs(b-a);
+  evaluar(a, b, d, d-1);
 }
 
-function evaluar(a, b, d, enMedio){
+/* ===== interacción: mástil ===== */
+function clicMastil(s,f){
+  pararTodo();
+  const midi = midiOf(s,f);
+  toca(midi, 0, 1.5, .45);
+  if(paso==='libre' || paso==='rarezas'){
+    limpiar();
+    if(paso==='rarezas') pintarRarezas();
+    marcarMastilPC(pc(midi), nombre(midi), 'c-terc', true);
+    marcarCelda(celda(s,f), nombre(midi), 'c-uno', false);
+    if(paso==='rarezas') return;
+    card(`<h3>${nombre(midi)} <span style="color:var(--ink-dim);font-size:1rem">(${letra(midi)})</span></h3>
+      <p class="sub">cuerda ${STRINGS[s].name} · ${f===0?'al aire':'traste '+f} · ${esNegra(midi)?'nota alterada':'nota natural'}</p>
+      <p>En rojo, el punto que tocaste. En ámbar, todas las otras posiciones donde suena esa misma <b>clase de altura</b> (pitch class). El mástil la repite en varias cuerdas, de modo que dónde tocarla pasa a ser una decisión del intérprete.</p>`);
+    return;
+  }
+  if(sel.length >= 2) sel = [];
+  sel.push({s,f,m:midi});
+  limpiar();
+  sel.forEach((p,i)=> marcarCelda(celda(p.s,p.f), String(i+1), i===0?'c-uno':'c-dos', false));
+  if(sel.length === 1){ pista('Ahora el segundo.'); return; }
+  const [A,B] = sel;
+  toca(A.m, 0, 1.3, .45); toca(B.m, .42, 1.3, .45);
+  pista('');
+  const d = Math.abs(B.m - A.m);
+  // trastes en medio solo tiene sentido en la misma cuerda
+  const enMedio = A.s===B.s ? Math.abs(B.f-A.f)-1 : null;
+  evaluar(A.m, B.m, d, enMedio, A, B);
+}
+
+/* Describe la distancia con lo que el alumno ve en su instrumento. */
+function distancia(d, enMedio){
+  if(MODO==='teclado') return `tiene ${enMedio} tecla${enMedio===1?'':'s'} en medio`;
+  if(enMedio===null) return `está en cuerdas distintas, a ${d} semitono${d===1?'':'s'}`;
+  return enMedio===0 ? 'no tiene ningún traste en medio' : `tiene ${enMedio} traste${enMedio===1?'':'s'} en medio`;
+}
+
+function evaluar(a, b, d, enMedio, A, B){
   const par = `${nombre(a)} → ${nombre(b)}`;
+  const T = MODO==='teclado';
+  const otraCuerda = !T && enMedio===null;   // dos cuerdas distintas
+
+  if(d === 0){
+    say(`<span class="big">Es la misma nota dos veces.</span> <span class="note">${par}: no hay distancia entre ellas. Busca otra.</span>`);
+    card(''); return;
+  }
 
   if(paso === 'semitono'){
     if(d === 1){
-      say(`<span class="big">Eso es un semitono.</span> <span class="note">${par}: no hay ninguna tecla en medio.</span>`);
+      say(`<span class="big">Eso es un semitono.</span> <span class="note">${par}: ${T?'no hay ninguna tecla en medio':otraCuerda?'en cuerdas distintas, pero a la distancia más chica posible':'no hay ningún traste en medio'}.</span>`);
       card(`<h3>Semitono <span style="color:var(--ink-dim);font-size:1rem">half step · semitone</span></h3>
         <p class="sub">unidad mínima del temperamento igual</p>
-        <p>Lo acabas de ejecutar antes de conocer su nombre: dos teclas contiguas, sin ninguna intermedia. Esa distancia es el <b>semitono</b> y constituye la unidad de medida de todo el sistema; cualquier otro intervalo se expresa como una suma de semitonos.</p>
-        <p>En el bajo la correspondencia es directa y sin excepciones: <b>un traste equivale a un semitono</b>, en cualquier cuerda. No hay que distinguir notas naturales de alteradas, como sí ocurre en el teclado.</p>
+        ${T
+          ? `<p>Lo acabas de ejecutar antes de conocer su nombre: dos teclas contiguas, sin ninguna intermedia. Esa distancia es el <b>semitono</b> y constituye la unidad de medida de todo el sistema; cualquier otro intervalo se expresa como una suma de semitonos.</p>
+             <p>En el teclado vale para cualquier par de teclas vecinas: blanca con negra, o blanca con blanca donde no hay negra en medio.</p>`
+          : `<p>Lo acabas de ejecutar antes de conocer su nombre: dos trastes contiguos, sin ninguno intermedio. Esa distancia es el <b>semitono</b> y constituye la unidad de medida de todo el sistema; cualquier otro intervalo se expresa como una suma de semitonos.</p>
+             <p>En ${art} la correspondencia es directa y sin excepciones: <b>un traste equivale a un semitono</b>, en cualquier cuerda.</p>`}
         <p class="nota-pie">Las dos alturas suenan próximas hasta el roce. Esa disonancia explica su función: el semitono opera como nota de paso o como conducción de voces (voice leading), rara vez como salto melódico.</p>`);
     }else{
-      say(`<span class="big">Todavía no.</span> <span class="note">${par} tiene ${enMedio} tecla${enMedio===1?'':'s'} en medio. Busca dos pegadas.</span>`);
+      say(`<span class="big">Todavía no.</span> <span class="note">${par} ${distancia(d,enMedio)}. Busca ${T?'dos pegadas':'dos trastes pegados en la misma cuerda'}.</span>`);
       card('');
     }
     return;
@@ -451,17 +580,17 @@ function evaluar(a, b, d, enMedio){
 
   if(paso === 'tono'){
     if(d === 2){
-      say(`<span class="big">Eso es un tono.</span> <span class="note">${par}: una sola tecla en medio.</span>`);
+      say(`<span class="big">Eso es un tono.</span> <span class="note">${par}: ${T?'una sola tecla en medio':otraCuerda?'en cuerdas distintas, a dos semitonos':'un solo traste en medio'}.</span>`);
       card(`<h3>Tono <span style="color:var(--ink-dim);font-size:1rem">whole step · whole tone</span></h3>
         <p class="sub">dos semitonos consecutivos</p>
         <p>El tono no introduce nada nuevo: equivale a <b>dos semitonos sumados</b>. El sistema entero se construye por acumulación de la unidad mínima, del mismo modo que cualquier longitud se expresa en centímetros.</p>
-        <p>En el bajo, un tono son <b>dos trastes</b>, invariablemente.</p>
+        <p>${T?'En el teclado, un tono es <b>dejar una tecla en medio</b>, sea blanca o negra.':`En ${art}, un tono son <b>dos trastes</b>, invariablemente.`}</p>
         <p class="nota-pie">Tono y semitono son los únicos dos materiales que se necesitan: toda escala diatónica es una secuencia determinada de ambos. Ese es el contenido de la próxima lección.</p>`);
     }else if(d === 1){
-      say(`<span class="big">Ese es un semitono.</span> <span class="note">${par} no tiene nada en medio. Deja una tecla entremedio.</span>`);
+      say(`<span class="big">Ese es un semitono.</span> <span class="note">${par} ${T?'no tiene nada en medio. Deja una tecla entremedio':'está a un solo semitono. Deja un traste entremedio'}.</span>`);
       card('');
     }else{
-      say(`<span class="big">Te pasaste.</span> <span class="note">${par} tiene ${enMedio} teclas en medio. Necesitas exactamente una.</span>`);
+      say(`<span class="big">Te pasaste.</span> <span class="note">${par} ${distancia(d,enMedio)}. Necesitas exactamente ${T?'una tecla':'un traste'} en medio.</span>`);
       card('');
     }
     return;
@@ -472,14 +601,16 @@ function evaluar(a, b, d, enMedio){
       say(`<span class="big">Doce semitonos, y vuelve a empezar.</span> <span class="note">${par}: misma nota, más aguda.</span>`);
       card(`<h3>La octava <span style="color:var(--ink-dim);font-size:1rem">octave</span></h3>
         <p class="sub">12 semitonos · 7 naturales + 5 alteradas</p>
-        <p>Contaste doce semitonos y reapareció un Do. No es convención arbitraria sino un hecho acústico: al <b>duplicarse la frecuencia</b>, el oído identifica ambas alturas como la misma clase de nota (pitch class), y por eso comparten nombre.</p>
+        <p>${T?'Contaste doce semitonos y reapareció un Do.':'Contaste doce trastes y reapareció la misma nota que suena al aire.'} No es convención arbitraria sino un hecho acústico: al <b>duplicarse la frecuencia</b>, el oído identifica ambas alturas como la misma clase de nota (pitch class), y por eso comparten nombre.</p>
         <p>Ese espacio se dividió en doce partes iguales —el temperamento igual— y cada parte es un semitono. Siete recibieron nombre propio y se llaman <b>notas naturales</b>; las cinco restantes son <b>alteradas</b> y se designan por referencia a una vecina mediante el sostenido (♯) o el bemol (♭).</p>
-        <p class="nota-pie">En el bajo la misma relación es visible: del traste 0 al 12 de una cuerda hay doce semitonos, y en el traste 12 vuelve a sonar la altura de la cuerda al aire. Es por eso que el traste 12 lleva doble marca.</p>`);
+        <p class="nota-pie">${T
+          ? 'En el teclado se ve en el dibujo: el grupo de dos teclas negras y el de tres se repiten idénticos cada doce teclas.'
+          : 'Es por eso que el traste 12 lleva una marca especial: ahí la cuerda vuelve a sonar su misma nota, una octava más aguda.'}</p>`);
     }else if(pc(a)===pc(b)){
-      say(`<span class="big">Son la misma nota, pero no vecinas.</span> <span class="note">${par}: hay ${d} semitonos. Busca dos Do seguidos.</span>`);
+      say(`<span class="big">Son la misma nota, pero no ${T?'vecinas':'a doce trastes'}.</span> <span class="note">${par}: hay ${d} semitonos. ${T?'Busca dos Do seguidos.':'Toca una cuerda al aire y su traste 12.'}</span>`);
       card('');
     }else{
-      say(`<span class="big">Esas son notas distintas.</span> <span class="note">${par}. Busca dos Do, uno y el siguiente.</span>`);
+      say(`<span class="big">Esas son notas distintas.</span> <span class="note">${par}. ${T?'Busca dos Do, uno y el siguiente.':'Toca una cuerda al aire y después el traste 12 de esa misma cuerda.'}</span>`);
       card('');
     }
     return;
@@ -488,6 +619,10 @@ function evaluar(a, b, d, enMedio){
 
 /* ===== paso de las rarezas ===== */
 function pintarRarezas(){
+  if(MODO==='teclado') return pintarRarezasTeclado();
+  return pintarRarezasMastil();
+}
+function pintarRarezasTeclado(){
   const tiras = document.getElementById('tiras');
   tiras.innerHTML = '';
   for(let i=0;i<N_BLANCAS-1;i++){
@@ -510,7 +645,42 @@ function pintarRarezas(){
     <p class="sub">Mi–Fa y Si–Do · los dos semitonos diatónicos</p>
     <p>La franja superior indica la distancia entre cada par de notas naturales contiguas: <b>T</b> para tono, <b>S</b> para semitono. El resultado no es uniforme: <b>T T S T T T S</b>.</p>
     <p>Esa irregularidad aparente es, de hecho, la definición de la <b>escala diatónica mayor</b> (major scale). El teclado no está mal diseñado: está construido de modo que las notas naturales, de Do a Do, ya constituyan una escala mayor. Mi–Fa y Si–Do son precisamente los dos grados donde el intervalo se reduce a un semitono.</p>
-    <p class="nota-pie">En el bajo no existe esa irregularidad visual: todos los trastes son equidistantes. El teclado entrega la escala resuelta de antemano; el bajo exige construirla, pero a cambio la misma digitación sirve en las doce tonalidades. Cada instrumento facilita lo que el otro oculta.</p>`);
+    <p class="nota-pie">El teclado entrega la escala resuelta de antemano: basta tocar las teclas blancas de un Do al siguiente.</p>`);
+}
+/* Centro horizontal de la columna de un traste, en la cuadrícula del mástil
+   (44 px para «aire» y doce columnas iguales). */
+function centro(f){ return f===0 ? '22px' : `calc(44px + (100% - 44px) * ${(f-0.5)/12})`; }
+function pintarRarezasMastil(){
+  const tiras = document.getElementById('tiras-m');
+  tiras.innerHTML = '';
+  // notas naturales de la cuerda más grave, del aire al traste 12
+  const nat = [];
+  for(let f=0; f<=FRETS; f++) if(!esNegra(midiOf(GRAVE,f))) nat.push(f);
+  for(let i=0;i<nat.length-1;i++){
+    const a=nat[i], b=nat[i+1], d=b-a;
+    const el = document.createElement('div');
+    el.className = 'tira ' + (d===1 ? 's' : 't');
+    el.style.left  = `calc(${centro(a)} + 3px)`;
+    el.style.width = `calc(${centro(b)} - ${centro(a)} - 6px)`;
+    el.textContent = d===1 ? 'S' : 'T';
+    el.title = d===1 ? 'semitono' : 'tono';
+    tiras.appendChild(el);
+  }
+  tiras.classList.add('on');
+  // todas las naturales del mástil; Mi, Fa, Si y Do resaltadas
+  celdas().forEach(c=>{
+    const s=+c.dataset.s, f=+c.dataset.f, m=midiOf(s,f);
+    if(esNegra(m)) return;
+    const raro = [4,5,11,0].includes(pc(m));
+    marcarCelda(c, nombre(m), raro?'c-uno':'c-neutro', false);
+  });
+  card(`<h3>El patrón interválico de las naturales</h3>
+    <p class="sub">Mi–Fa y Si–Do · los dos semitonos diatónicos</p>
+    <p>En el mástil están encendidas solo las notas naturales. La franja de abajo indica la distancia entre cada par de naturales vecinas en la cuerda Mi grave, la última: <b>T</b> para tono (dos trastes), <b>S</b> para semitono (un traste). Mi–Fa y Si–Do son los dos únicos pares que quedan pegados.</p>
+    <p>Ordenadas desde Do, esas distancias dan <b>T T S T T T S</b>. Esa irregularidad aparente es, de hecho, la definición de la <b>escala diatónica mayor</b> (major scale).</p>
+    <p class="nota-pie">${INSTR==='bajo'
+      ? 'En el bajo no existe esa irregularidad visual: todos los trastes son equidistantes. El bajo exige construir la escala, pero a cambio la misma digitación sirve en las doce tonalidades.'
+      : 'En la guitarra todos los trastes son equidistantes: nada distingue a simple vista una nota natural de una alterada. Por eso la escala hay que construirla contando trastes.'}</p>`);
 }
 
 /* ===== eventos ===== */
@@ -518,39 +688,38 @@ document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=> s
 document.getElementById('btn-limpiar').addEventListener('click', ()=>{
   sel=[]; limpiar(); card('');
   if(paso==='rarezas') pintarRarezas();
-  say(PASOS[paso].say); pista(PASOS[paso].pista);
+  say(PASOS[MODO][paso].say); pista(PASOS[MODO][paso].pista);
 });
 document.getElementById('tgl-sonido').addEventListener('click', e=>{
   conSonido = !conSonido;
+  if(!conSonido) pararTodo();
   e.currentTarget.setAttribute('aria-pressed', String(conSonido));
 });
 
-function clicMastil(s,f){
-  pararTodo();
-  const midi = midiOf(s,f);
-  toca(midi, 0, 1.5, .45, 'bajo');
-  limpiar();
-  if(paso==='rarezas') pintarRarezas();
-  marcarMastilPC(pc(midi), nombre(midi), 'c-terc', true);
-  const c = document.querySelector(`.cell[data-s="${s}"][data-f="${f}"]`);
-  const d = c.querySelector('.dot');
-  d.textContent = nombre(midi); d.className='dot c-uno';
-  c.classList.remove('ghost'); c.classList.add('on');
-  marcarTecla(blancaOrNegraMidi(pc(midi)), '', 'c-uno', true);
-  card(`<h3>${nombre(midi)} <span style="color:var(--ink-dim);font-size:1rem">(${letra(midi)})</span></h3>
-    <p class="sub">cuerda ${STRINGS[s].name} · traste ${f===0?'al aire':f}</p>
-    <p>En el teclado corresponde a la tecla señalada arriba: ${esNegra(midi)?'una <b>nota alterada</b>, designada con sostenido o bemol':'una <b>nota natural</b>, de las siete con nombre propio'}. En el mástil aparece en todas las posiciones encendidas.</p>
-    <p class="nota-pie">El teclado informa <b>qué</b> altura es y a qué distancia está de las demás. El mástil informa <b>dónde</b> ejecutarla. Por eso el nivel 1 trabaja con ambos.</p>`);
+/* ===== arranque: solo el instrumento elegido ===== */
+function rutaCurso(){
+  return `<li class="hoy"><b>Nivel 1 · Teoría musical</b>, en ${art}. Tonos y semitonos <b>(estás aquí)</b>, los nombres de las notas, la escala mayor, la menor, la pentatónica, los intervalos, las tríadas, el círculo de quintas, el pentagrama y las figuras.</li>
+    <li><b>Nivel 2 · ${CONF.aplicado}</b>: ${CONF.nivel2}.</li>
+    <li><b>Nivel 3 · Avanzado</b>: armonía y composición en el mismo instrumento. Puedes cambiar de instrumento cuando quieras: la teoría es la misma.</li>`;
 }
-/* busca en la primera octava del teclado la tecla de esa clase de nota */
-function blancaOrNegraMidi(p){
-  for(let m=KB_BASE; m<KB_BASE+12; m++) if(pc(m)===p) return m;
-  return KB_BASE;
+if(INSTR){
+  document.body.classList.add(INSTR);
+  document.getElementById('instr-nombre').textContent = CONF.nombre;
+  document.getElementById('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
+  document.getElementById('pie').textContent = CONF.pie;
+  document.getElementById('ruta').innerHTML = rutaCurso();
+  if(MODO==='teclado'){
+    document.getElementById('sec-teclado').hidden = false;
+    buildKB();
+  }else{
+    document.getElementById('sec-mastil').hidden = false;
+    document.getElementById('mastil-titulo').textContent = CONF.nombre;
+    document.getElementById('hint-mastil').textContent =
+      `Cada traste de ${art} es exactamente un semitono. Toca un punto para ver qué nota es y dónde más vive.`;
+    buildNeck();
+  }
+  setPaso('libre');
 }
-
-buildKB();
-buildNeck();
-setPaso('libre');
 </script>
 </body>
 </html>
