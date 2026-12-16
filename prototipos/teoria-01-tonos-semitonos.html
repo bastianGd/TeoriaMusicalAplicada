@@ -199,12 +199,14 @@
   <div class="ruta">
     <h4>Por dónde va el curso</h4>
     <ol id="ruta"></ol>
+    <p style="margin:14px 0 0;font-size:.9rem"><a id="lecc-siguiente" href="teoria-02-escala-mayor.html" style="color:var(--ink);text-decoration:underline;text-underline-offset:3px">Siguiente: Lección 2 · La escala mayor →</a></p>
   </div>
 
   <footer id="pie"></footer>
 </div>
 
 <script src="../comun/instrumento.js"></script>
+<script src="../comun/sonido.js"></script>
 <script>
 /* ===== instrumento elegido (R0) ===== */
 const AQUI = 'prototipos/teoria-01-tonos-semitonos.html';
@@ -266,81 +268,11 @@ const esNegra = m => [1,3,6,8,10].includes(pc(m));
 /* ===== estado ===== */
 let paso = 'libre';
 let sel = [];           // teclado: midi elegidos · mástil: {s,f,m}
-let conSonido = true;
 
-/* ===== sonido: modelo de cuerda (Karplus–Strong) ===== */
-let actx = null, masterBus = null;
-/* Registro de lo que está sonando, para cortarlo antes de lanzar algo nuevo
-   y que nunca se superpongan dos reproducciones. */
-let vivos = [];
-function registrar(nodo, gain){ vivos.push({nodo,gain}); if(vivos.length>120) vivos=vivos.slice(-120); }
-function pararTodo(){
-  if(!actx) return;
-  const t = actx.currentTime;
-  vivos.forEach(({nodo,gain})=>{
-    try{ gain.gain.cancelScheduledValues(t); }catch(e){}
-    try{ gain.gain.setTargetAtTime(0, t, .012); }catch(e){}
-    try{ nodo.stop(t + .07); }catch(e){}
-  });
-  vivos = [];
-}
-function ac(){ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==='suspended') actx.resume(); return actx; }
-function freq(m){ return 440*Math.pow(2,(m-69)/12); }
-function bus(){
-  const a = ac();
-  if(masterBus) return masterBus;
-  const sh = a.createWaveShaper(), c = new Float32Array(1024);
-  for(let i=0;i<1024;i++){ const x=(i/1023)*2-1; c[i]=Math.tanh(x*1.12)/Math.tanh(1.12); }
-  sh.curve=c; sh.oversample='2x';
-  const hp=a.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=34; hp.Q.value=.7;
-  const bd=a.createBiquadFilter(); bd.type='peaking'; bd.frequency.value=190; bd.Q.value=1.1; bd.gain.value=2;
-  const tn=a.createBiquadFilter(); tn.type='lowpass'; tn.frequency.value=INSTR==='guitarra'?4000:2600; tn.Q.value=.6;
-  const out=a.createGain(); out.gain.value=.85;
-  sh.connect(hp); hp.connect(bd); bd.connect(tn); tn.connect(out); out.connect(a.destination);
-  masterBus = sh; return masterBus;
-}
-/* Un timbre por instrumento. Bajo y guitarra son cuerda pulsada (plucked);
-   el piano es cuerda percutida (struck), que arranca con más armónicos y se
-   apaga antes. La guitarra es provisoria: acero o nailon sigue sin decidir. */
-const TIMBRE = {
-  bajo:     {kBucle:15, maxBucle:3200, kExc:3.6, maxExc:1500, perd:0.9994, cuerpo:190, cuerpoG:2,   techo:2600},
-  guitarra: {kBucle:20, maxBucle:4400, kExc:5,   maxExc:2600, perd:0.9990, cuerpo:240, cuerpoG:1.5, techo:4200},
-  tecla:    {kBucle:26, maxBucle:5200, kExc:7.5, maxExc:3600, perd:0.9986, cuerpo:420, cuerpoG:1.5, techo:4800},
-};
-function cuerda(midi, dur, tipo){
-  const T=TIMBRE[tipo]||TIMBRE.bajo;
-  const a=ac(), sr=a.sampleRate, f=freq(midi);
-  const fcB=Math.min(T.maxBucle, T.kBucle*f), b=Math.exp(-2*Math.PI*fcB/sr);
-  const P=Math.max(4, sr/f - b/(1-b)), N=Math.floor(P), frac=P-N;
-  const len=Math.ceil(sr*dur), buf=a.createBuffer(1,len,sr), y=buf.getChannelData(0);
-  const exc=N+2, fcE=Math.min(T.maxExc, Math.max(110, T.kExc*f)), ae=Math.exp(-2*Math.PI*fcE/sr);
-  let n1=0, suma=0;
-  for(let i=0;i<exc;i++){ n1=ae*n1+(1-ae)*(Math.random()*2-1); y[i]=n1; suma+=n1; }
-  const media=suma/exc;
-  for(let i=0;i<exc;i++){ y[i]=(y[i]-media)*(0.5-0.5*Math.cos(2*Math.PI*i/Math.max(1,exc-1))); }
-  const perd=T.perd-Math.min(0.0018,f/150000);
-  let s=0;
-  for(let i=exc;i<len;i++){ const x0=y[i-N], x1=y[i-N-1]; s=b*s+(1-b)*(x0+frac*(x1-x0)); y[i]=perd*s; }
-  let mx=0; for(let i=0;i<len;i++) if(Math.abs(y[i])>mx) mx=Math.abs(y[i]);
-  if(mx>0){ const k=0.92/mx; for(let i=0;i<len;i++) y[i]*=k; }
-  return buf;
-}
-function toca(midi, delay=0, dur=1.4, vol=.45, tipo=CONF.timbre){
-  if(!conSonido) return;
-  const a=ac(), t0=a.currentTime+delay, src=a.createBufferSource();
-  src.buffer=cuerda(midi, Math.max(dur,1.2), tipo);
-  const T=TIMBRE[tipo]||TIMBRE.bajo;
-  const fu=a.createBiquadFilter(); fu.type='peaking'; fu.frequency.value=freq(midi); fu.Q.value=1.2; fu.gain.value=3;
-  const cu=a.createBiquadFilter(); cu.type='peaking'; cu.frequency.value=T.cuerpo; cu.Q.value=1.1; cu.gain.value=T.cuerpoG;
-  const tn=a.createBiquadFilter(); tn.type='lowpass'; tn.frequency.value=T.techo; tn.Q.value=.6;
-  const g=a.createGain();
-  g.gain.setValueAtTime(vol,t0);
-  g.gain.setValueAtTime(vol,t0+dur*.8);
-  g.gain.exponentialRampToValueAtTime(.0008,t0+dur);
-  src.connect(fu); fu.connect(cu); cu.connect(tn); tn.connect(g); g.connect(bus());
-  src.start(t0); src.stop(t0+dur+.1);
-  registrar(src, g);
-}
+/* ===== sonido: compartido en comun/sonido.js ===== */
+Sonido.configurar(INSTR);
+const pararTodo = Sonido.pararTodo;
+const toca = (midi, delay=0, dur=1.4, vol=.45) => Sonido.toca(midi, delay, dur, vol);
 
 /* ===== construir teclado ===== */
 function blancaMidi(i){ return KB_BASE + Math.floor(i/7)*12 + BLANCAS_PC[i%7]; }
@@ -691,9 +623,9 @@ document.getElementById('btn-limpiar').addEventListener('click', ()=>{
   say(PASOS[MODO][paso].say); pista(PASOS[MODO][paso].pista);
 });
 document.getElementById('tgl-sonido').addEventListener('click', e=>{
-  conSonido = !conSonido;
-  if(!conSonido) pararTodo();
-  e.currentTarget.setAttribute('aria-pressed', String(conSonido));
+  Sonido.activo = !Sonido.activo;
+  if(!Sonido.activo) pararTodo();
+  e.currentTarget.setAttribute('aria-pressed', String(Sonido.activo));
 });
 
 /* ===== arranque: solo el instrumento elegido ===== */
@@ -708,6 +640,8 @@ if(INSTR){
   document.getElementById('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
   document.getElementById('pie').textContent = CONF.pie;
   document.getElementById('ruta').innerHTML = rutaCurso();
+  { const q = new URLSearchParams(location.search).get('instrumento');
+    if(Instrumento.valido(q)) document.getElementById('lecc-siguiente').href = 'teoria-02-escala-mayor.html?instrumento=' + q; }
   if(MODO==='teclado'){
     document.getElementById('sec-teclado').hidden = false;
     buildKB();
