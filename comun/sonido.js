@@ -10,13 +10,21 @@
      Sonido.pararTodo()
      Sonido.activo = false            // interruptor de sonido */
 (function(){
-  /* Un timbre por instrumento. Bajo y guitarra son cuerda pulsada (plucked);
-     el piano es cuerda percutida (struck), que arranca con más armónicos y se
-     apaga antes. La guitarra es provisoria: acero o nailon sigue sin decidir. */
+  /* Un timbre por instrumento. Bajo y guitarra son cuerda pulsada (plucked):
+     se excitan con ruido suave y se apagan despacio. El piano es cuerda
+     percutida (struck): un martillo golpea la cuerda en un punto, lo que da un
+     ataque brillante con muchos armónicos, una caída rápida del brillo y una
+     cola más corta. La guitarra es provisoria: acero o nailon sigue sin decidir.
+       martillo: ancho del golpe, en fracción del periodo (0 = ruido pulsado)
+       punto:    dónde golpea, en fracción de la cuerda (0 = sin filtro de punto)
+       puntoG:   cuánto se apagan los armónicos de ese punto (1 = del todo)
+       caida:    cuánto baja el volumen en el primer tramo (piano: dos tramos)
+       graveBus: realce de graves del bus, en dB                               */
   const TIMBRE = {
-    bajo:     {kBucle:15, maxBucle:3200, kExc:3.6, maxExc:1500, perd:0.9994, cuerpo:190, cuerpoG:2,   techo:2600, techoBus:2600},
-    guitarra: {kBucle:20, maxBucle:4400, kExc:5,   maxExc:2600, perd:0.9990, cuerpo:240, cuerpoG:1.5, techo:4200, techoBus:4000},
-    tecla:    {kBucle:26, maxBucle:5200, kExc:7.5, maxExc:3600, perd:0.9986, cuerpo:420, cuerpoG:1.5, techo:4800, techoBus:2600},
+    bajo:     {kBucle:15, maxBucle:3200,  kExc:3.6, maxExc:1500, perd:0.9994, cuerpo:190, cuerpoG:2,   techo:2600, techoBus:2600, graveBus:2},
+    guitarra: {kBucle:20, maxBucle:4400,  kExc:5,   maxExc:2600, perd:0.9990, cuerpo:240, cuerpoG:1.5, techo:4200, techoBus:4000, graveBus:2},
+    tecla:    {kBucle:40, maxBucle:11000, kExc:0,   maxExc:0,    perd:0.9972, cuerpo:900, cuerpoG:2,   techo:9000, techoBus:9000, graveBus:0,
+               martillo:0.14, punto:1/8, puntoG:0.4, caida:0.38, tauCaida:0.22},
   };
   const DE_INSTRUMENTO = {bajo:'bajo', guitarra:'guitarra', teclado:'tecla'};
 
@@ -74,7 +82,7 @@
     for(let i=0;i<1024;i++){ const x=(i/1023)*2-1; c[i]=Math.tanh(x*1.12)/Math.tanh(1.12); }
     sh.curve=c; sh.oversample='2x';
     const hp=a.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=34; hp.Q.value=.7;
-    const bd=a.createBiquadFilter(); bd.type='peaking'; bd.frequency.value=190; bd.Q.value=1.1; bd.gain.value=2;
+    const bd=a.createBiquadFilter(); bd.type='peaking'; bd.frequency.value=190; bd.Q.value=1.1; bd.gain.value=TIMBRE[timbre].graveBus;
     const tn=a.createBiquadFilter(); tn.type='lowpass'; tn.frequency.value=TIMBRE[timbre].techoBus; tn.Q.value=.6;
     const out=a.createGain(); out.gain.value=.85;
     sh.connect(hp); hp.connect(bd); bd.connect(tn); tn.connect(out); out.connect(a.destination);
@@ -86,11 +94,30 @@
     const fcB=Math.min(T.maxBucle, T.kBucle*f), b=Math.exp(-2*Math.PI*fcB/sr);
     const P=Math.max(4, sr/f - b/(1-b)), N=Math.floor(P), frac=P-N;
     const len=Math.ceil(sr*dur), buf=a.createBuffer(1,len,sr), y=buf.getChannelData(0);
-    const exc=N+2, fcE=Math.min(T.maxExc, Math.max(110, T.kExc*f)), ae=Math.exp(-2*Math.PI*fcE/sr);
-    let n1=0, suma=0;
-    for(let i=0;i<exc;i++){ n1=ae*n1+(1-ae)*(Math.random()*2-1); y[i]=n1; suma+=n1; }
-    const media=suma/exc;
-    for(let i=0;i<exc;i++){ y[i]=(y[i]-media)*(0.5-0.5*Math.cos(2*Math.PI*i/Math.max(1,exc-1))); }
+    const exc=N+2;
+    if(T.martillo){
+      /* Golpe de martillo: un pulso corto (medio coseno) con un poco de ruido.
+         Después se resta una copia desplazada (filtro de punto de golpe): al
+         golpear a 1/8 de la cuerda se apagan los armónicos 8, 16, 24... */
+      const w=Math.max(4, Math.round(N*T.martillo));
+      for(let i=0;i<exc;i++){
+        const p = i<w ? 0.5-0.5*Math.cos(2*Math.PI*i/w) : 0;
+        y[i] = p + 0.06*(Math.random()*2-1)*(i<w*2?1:0);
+      }
+      if(T.punto){
+        const d=Math.max(1, Math.round(N*T.punto)), x=y.slice(0,exc);
+        const gp=T.puntoG==null?1:T.puntoG;
+        for(let i=0;i<exc;i++) y[i] = x[i] - gp*(i>=d ? x[i-d] : 0);
+      }
+      let suma=0; for(let i=0;i<exc;i++) suma+=y[i];
+      const media=suma/exc; for(let i=0;i<exc;i++) y[i]-=media;
+    }else{
+      const fcE=Math.min(T.maxExc, Math.max(110, T.kExc*f)), ae=Math.exp(-2*Math.PI*fcE/sr);
+      let n1=0, suma=0;
+      for(let i=0;i<exc;i++){ n1=ae*n1+(1-ae)*(Math.random()*2-1); y[i]=n1; suma+=n1; }
+      const media=suma/exc;
+      for(let i=0;i<exc;i++){ y[i]=(y[i]-media)*(0.5-0.5*Math.cos(2*Math.PI*i/Math.max(1,exc-1))); }
+    }
     const perd=T.perd-Math.min(0.0018,f/150000);
     let s=0;
     for(let i=exc;i<len;i++){ const x0=y[i-N], x1=y[i-N-1]; s=b*s+(1-b)*(x0+frac*(x1-x0)); y[i]=perd*s; }
@@ -108,7 +135,15 @@
     const tn=a.createBiquadFilter(); tn.type='lowpass'; tn.frequency.value=T.techo; tn.Q.value=.6;
     const g=a.createGain();
     g.gain.setValueAtTime(vol,t0);
-    g.gain.setValueAtTime(vol,t0+dur*.8);
+    if(T.caida){
+      /* Piano: el volumen cae rápido justo después del golpe y luego queda
+         una cola más suave, que es lo que más lo distingue de una cuerda pulsada. */
+      g.gain.setTargetAtTime(vol*T.caida, t0+.02, T.tauCaida);
+      const tq=Math.max(.03, dur*.8);
+      g.gain.setValueAtTime(vol*T.caida + vol*(1-T.caida)*Math.exp(-(tq-.02)/T.tauCaida), t0+tq);
+    }else{
+      g.gain.setValueAtTime(vol,t0+dur*.8);
+    }
     g.gain.exponentialRampToValueAtTime(.0008,t0+dur);
     src.connect(fu); fu.connect(cu); cu.connect(tn); tn.connect(g); g.connect(bus());
     src.start(t0); src.stop(t0+dur+.1);
