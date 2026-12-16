@@ -10,9 +10,41 @@ Se construye un curso web gratuito, en español, de teoría musical aplicada al 
 
 El alumno elige **un instrumento** al comenzar (guitarra, bajo o teclado) y todo el curso se le muestra en ese instrumento. La teoría es la misma para los tres; lo que cambia es cómo se ve, cómo se escribe y cómo suena. El curso tiene tres niveles:
 
-1. **Nivel 1 · Teoría musical.** Núcleo común a los tres instrumentos (tonos y semitonos, escalas, intervalos, tríadas, lectura, compás), mostrado únicamente en el instrumento elegido.
-2. **Nivel 2 · Aplicado al instrumento elegido.** Mapa del instrumento (mástil o teclado), formas que se repiten y construcción de líneas o acompañamientos sobre una progresión. Su contenido exacto depende del instrumento (ver «Adaptación por instrumento»).
-3. **Nivel 3 · Avanzado.** Armonía y composición sobre el mismo instrumento. El alumno puede cambiar de instrumento en cualquier momento sin perder su avance en el núcleo común.
+1. **Nivel 1 · Fundamentos (Unidades 1 a 4).** Leer y escribir la música, ordenarla en el tiempo y construir las escalas. Núcleo común a los tres instrumentos, mostrado únicamente en el instrumento elegido.
+2. **Nivel 2 · Armonía (Unidades 5 a 7).** Intervalos, acordes y campo armónico mayor y menor: qué notas y acordes pertenecen a una tonalidad.
+3. **Nivel 3 · Armonía avanzada y arreglo (Unidades 8 a 10).** Armonía enriquecida, modos e improvisación, y herramientas de arreglo.
+
+Al cierre de cada nivel hay un **Taller del instrumento**: el contenido se aplica al instrumento elegido (mapa del mástil o del teclado, formas que se repiten, líneas o acompañamientos). Donde el documento diga «Nivel 2 aplicado al instrumento», léase «Taller del instrumento». El alumno puede cambiar de instrumento en cualquier momento sin perder su avance.
+
+## Estructura del curso por unidades
+
+**Referencia de orden.** La secuencia de unidades toma como modelo de organización un curso completo de teoría de la música de otra autora (diez niveles, de la notación a la armonía y el arreglo). Se toma solo el orden y el formato; el contenido, los textos, los ejercicios y los ejemplos son propios. Es una orientación de estructura, no una validación: sigue pendiente la opinión de profesores.
+
+**Regla de precedencia.** Donde el orden de R1 a R12 contradiga esta tabla, manda esta tabla. Los identificadores R1 a R12 no cambian; solo cambia en qué unidad se enseñan.
+
+| Unidad | Para qué sirve | Temas | Requerimientos |
+| --- | --- | --- | --- |
+| 1 · Leer y escribir la música | Entender los signos básicos para leer y escribir | Sonido y sus propiedades, pentagrama, notas, claves, compás, figuras, ligadura y puntillo | R13, R7, R8 |
+| 2 · Ordenar la música | Organizar el tiempo y la altura | Compases simples y compuestos, tiempos fuertes y débiles, síncopa, contratiempo, tresillo, tonos, semitonos y alteraciones | R12, R1 |
+| 3 · Signos de repetición y expresión | Leer una partitura completa sin recorrerla toda | Repeticiones, dinámica, tempo, adornos básicos | R14 |
+| 4 · Escalas | Base para pensar en armonía | Mayores con sostenidos y con bemoles (círculo de quintas), menores natural, armónica y melódica, relativas, pentatónica, cromática | R2, R9, R5, R6 |
+| 5 · Intervalos y acordes | Primer escalón de la armonía | Intervalos, tríadas, séptimas, inversiones, cifrado, arpegios, enarmonía | R3, R4, módulo opcional de la cuerda |
+| 6 · Campo armónico mayor | Saber qué acordes pertenecen a una tonalidad mayor | Acordes diatónicos, funciones, cadencias | R10, R15 |
+| 7 · Campo armónico menor | Lo mismo en tonalidad menor | Acordes diatónicos, funciones, cadencias | R10, R15 |
+| 8 · Armonía enriquecida | Acordes de fuera de la tonalidad | Dominantes secundarios, sustitución tritonal, acordes disminuidos de paso | R16 |
+| 9 · Modos e improvisación | Elegir escala sobre cada acorde | Modos, escalas sobre acordes, intercambio modal | R11 |
+| 10 · Arreglo | Adaptar y transformar temas | Transporte, pedal, modulación, rearmonización | R17 |
+
+**Lo que cambia respecto de la versión anterior.** (1) La lectura (R7, R8) va antes de las escalas, no al final del Nivel 1. (2) R1 pasa a la Unidad 2, con las alteraciones. (3) R5 incluye la menor armónica y la melódica; R6 incluye la escala cromática; R4 incluye séptimas, inversiones, cifrado y arpegios. (4) R11 (modos) pasa a la Unidad 9. (5) La enarmonía completa se enseña con los intervalos, en la Unidad 5.
+
+**Formato de cada unidad.**
+
+1. Una línea de propósito («para qué sirve esta unidad»), visible al abrirla.
+2. Lista corta de temas, cada uno una pantalla.
+3. Conexión con lo anterior a partir de la Unidad 4: cada tema se apoya en el anterior, de modo que el alumno reconstruya la regla en vez de memorizarla.
+4. Práctica primero. Cada tema empieza con una acción en el instrumento elegido; el nombre técnico llega después.
+5. Ejemplos propios. Las progresiones y melodías de ejemplo se escriben para el curso. No se usan canciones conocidas (derechos de autor y originalidad).
+6. Cierre con aplicación: un ejercicio breve que usa lo aprendido, y al final del nivel el Taller del instrumento.
 
 ## Elección de instrumento y adaptación por instrumento
 
@@ -203,7 +235,7 @@ Quiero que el alumno construya el círculo de quintas (*circle of fifths*) avanz
 
 ### R11 · Modos (*modes*)
 
-**Como profesor, quiero** que el alumno conozca los modos solo después de dominar la escala mayor, la menor natural y los acordes diatónicos (R2, R5, R10), y solo los que aportan sonido propio y uso real.
+**Como profesor, quiero** que el alumno conozca los modos solo en la Unidad 9, después de dominar las escalas, los acordes diatónicos y las cadencias (R2, R5, R10, R15), y solo los que aportan sonido propio y uso real.
 
 **Idea central.** Un modo es una escala de siete notas con un sonido característico. Se obtiene de dos maneras equivalentes: empezando la escala mayor desde otro grado, o tomando una escala mayor o menor y alterando una sola nota. Jonio es la escala mayor y eólico es la menor natural, así que esos dos ya están aprendidos.
 
@@ -222,7 +254,7 @@ Quiero que el alumno construya el círculo de quintas (*circle of fifths*) avanz
 - Con un bordón (*drone*) sobre la tónica, para que el modo suene como centro y no como una escala cualquiera.
 - Instrumento: en bajo y guitarra se ve que la forma en el mástil es la misma que la mayor, desplazada de lugar; en teclado se ven las teclas alteradas respecto de Do mayor.
 
-**Límites que el curso debe decir.** (1) El carácter de un modo depende de la armonía y de la tónica que se sienta, no solo de las notas. (2) Tocar las mismas notas de Do mayor sobre un acorde de La menor no es «modo eólico» por arte de magia: depende de dónde descansa el oído. (3) La descripción «luminoso» u «oscuro» es una ayuda de escucha, no una definición. (4) Validar con profesores si el módulo va en Nivel 1 o en Nivel 2.
+**Límites que el curso debe decir.** (1) El carácter de un modo depende de la armonía y de la tónica que se sienta, no solo de las notas. (2) Tocar las mismas notas de Do mayor sobre un acorde de La menor no es «modo eólico» por arte de magia: depende de dónde descansa el oído. (3) La descripción «luminoso» u «oscuro» es una ayuda de escucha, no una definición. (4) Validar con profesores si los modos van en la Unidad 9 o antes.
 
 **Criterios de aceptación.** Para cualquier tónica, la app muestra las siete notas del modo y la nota alterada respecto de mayor o menor; no muestra locrio como modo recomendado; cada modo se oye sobre un bordón antes de ver su nombre.
 
@@ -242,6 +274,46 @@ Quiero que el alumno construya el círculo de quintas (*circle of fifths*) avanz
 **Reglas.** Cada figura se ejecuta antes de nombrarse. La notación rítmica se muestra siempre en pentagrama; en bajo y guitarra también en tablatura. Todo ejercicio aislado de ritmo se oye con percusión de metrónomo, nunca con una nota de instrumento, y al cambiar de figura el sonido anterior se corta de inmediato.
 
 **Criterios de aceptación.** Cada figura suma correctamente en el compás mostrado, el metrónomo marca distinto el primer tiempo en 4/4, 3/4 y 6/8, y el cambio entre figuras no produce sonidos superpuestos.
+
+### R13 · Sonido y elementos de la música
+
+**Como profesor, quiero** abrir el curso con lo que es un sonido y sus propiedades, para que el alumno oiga la diferencia antes de leer ningún signo.
+
+**Contenido.** Sonido y ruido; las cuatro propiedades del sonido: altura (*pitch*), duración (*duration*), intensidad (*intensity*) y timbre (*timbre*); los elementos de la música: ritmo, melodía y armonía.
+
+**Práctica primero.** El alumno cambia una sola propiedad a la vez y oye el resultado: más agudo o más grave, más largo o más corto, más fuerte o más suave. En timbre oye la misma nota en los tres instrumentos.
+
+**Criterios de aceptación.** Cada control altera solo una propiedad; el sonido anterior se corta antes del nuevo; no hay texto técnico antes de la acción.
+
+### R14 · Signos de repetición y expresión
+
+**Como profesor, quiero** que el alumno lea los signos que indican cómo recorrer y cómo interpretar una partitura.
+
+**Contenido.** Signos de repetición y de salto; dinámica (de piano a forte, crescendo y diminuendo); tempo en palabras y en pulsos por minuto, con metrónomo; los adornos más usados, solo los básicos.
+
+**Criterios de aceptación.** Una partitura corta, escrita para el curso, se recorre en el orden correcto al seguir los signos; el metrónomo respeta los pulsos por minuto indicados.
+
+### R15 · Funciones armónicas y cadencias
+
+**Como profesor, quiero** ampliar R10 con el papel de cada acorde de la tonalidad.
+
+**Contenido.** Tres funciones: tónica (reposo), subdominante (alejamiento) y dominante (tensión). Las cadencias más usadas (perfecta, plagal, semicadencia y rota), en mayor y en menor.
+
+**Práctica primero.** El alumno oye una progresión que termina en tensión y otra que termina en reposo, y después le pone nombre.
+
+**Estado.** Ficha breve: el PO la detalla antes de pasarla al Dev.
+
+### R16 · Armonía enriquecida
+
+**Como profesor, quiero** que el alumno entienda los acordes que se pueden usar fuera de la tonalidad: dominantes secundarios, sustitución tritonal y acordes disminuidos de paso.
+
+**Estado.** Ficha breve para el Nivel 3: el PO la detalla antes de pasarla al Dev, con ejemplos propios del curso.
+
+### R17 · Herramientas de arreglo
+
+**Como profesor, quiero** que el alumno adapte un tema: transporte a otra tonalidad, pedal, modulación y rearmonización.
+
+**Estado.** Ficha breve para el Nivel 3: el PO la detalla antes de pasarla al Dev.
 
 ## Módulo opcional: de la vibración de la cuerda a la teoría
 
@@ -395,7 +467,7 @@ Nueve decisiones siguen abiertas; mientras no haya respuesta, el PO trabaja con 
 | 2 | ¿La pentatónica va al principio, por ser fácil de tocar, o al final, como recorte de una escala? | Cambia si se enseña como atajo o como consecuencia | Después de la menor natural (R6) | Profesor |
 | 3 | ¿El círculo de quintas va antes o después del pentagrama? | Las armaduras solo se entienden sobre el pentagrama | Después de R7 | Profesor |
 | 4 | ¿Las notas se nombran Do–Re–Mi, con cifrado americano (C–D–E) o con ambos? | Ambos sistemas conviven en el mundo hispanohablante | Ambos, el solfeo como principal | Profesor |
-| 5 | ¿Cuándo se introduce la enarmonía (Fa♯ y Sol♭ como la misma tecla)? | Es una fuente fuerte de confusión | En R2 solo la regla de las letras; la enarmonía completa en R9 | Profesor |
+| 5 | ¿Cuándo se introduce la enarmonía (Fa♯ y Sol♭ como la misma tecla)? | Es una fuente fuerte de confusión | Enarmonía completa en la Unidad 5, con los intervalos | Profesor |
 | 6 | ¿Cómo se presenta el modo menor sin decir que sale de la serie armónica? | Es un tema discutido entre teóricos | R5 sin explicación acústica; el módulo opcional dice que el origen es discutido | Profesor |
 | 7 | ¿El módulo opcional de la cuerda va después de R3 o al final del Nivel 1? | Cambia cuánto apoya a R4 | Después de R3 | Profesor |
 | 8 | ¿El repositorio es público o privado? | GitHub Pages sobre un repositorio privado depende del plan del usuario | Se decide al verificar el plan | Usuario |
