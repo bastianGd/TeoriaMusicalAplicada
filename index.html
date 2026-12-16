@@ -66,7 +66,7 @@
 
   <ul class="cards">
     <li>
-      <a class="inst" data-inst="guitarra" href="prototipos/teoria-01-tonos-semitonos.html?instrumento=guitarra">
+      <a class="inst" data-inst="guitarra" href="prototipos/u1-sonido.html?instrumento=guitarra">
         <svg class="dibujo" viewBox="0 0 200 86" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a3425"/><stop offset="1" stop-color="#2b1d14"/></linearGradient></defs>
           <rect width="200" height="86" fill="url(#mg)"/>
@@ -84,7 +84,7 @@
       </a>
     </li>
     <li>
-      <a class="inst" data-inst="bajo" href="prototipos/teoria-01-tonos-semitonos.html?instrumento=bajo">
+      <a class="inst" data-inst="bajo" href="prototipos/u1-sonido.html?instrumento=bajo">
         <svg class="dibujo" viewBox="0 0 200 86" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <rect width="200" height="86" fill="url(#mg)"/>
           <rect x="0" y="0" width="14" height="86" fill="#cfc3b0" opacity=".85"/>
@@ -101,7 +101,7 @@
       </a>
     </li>
     <li>
-      <a class="inst" data-inst="teclado" href="prototipos/teoria-01-tonos-semitonos.html?instrumento=teclado">
+      <a class="inst" data-inst="teclado" href="prototipos/u1-sonido.html?instrumento=teclado">
         <svg class="dibujo" viewBox="0 0 200 86" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <rect width="200" height="86" fill="#1e1915"/>
           <g fill="#f3ebe0" stroke="#a89982" stroke-width="1">
@@ -124,7 +124,7 @@
 
 <script src="comun/instrumento.js"></script>
 <script>
-  const DESTINO_POR_DEFECTO = 'prototipos/teoria-01-tonos-semitonos.html';
+  const DESTINO_POR_DEFECTO = 'prototipos/u1-sonido.html';
   const volver = Instrumento.rutaSegura(new URLSearchParams(location.search).get('volver')) || DESTINO_POR_DEFECTO;
   const botones = Array.from(document.querySelectorAll('.inst'));
 

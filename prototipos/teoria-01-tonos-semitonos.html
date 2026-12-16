@@ -132,6 +132,7 @@
   .guitarra .neck{--ch:36px}
   .guitarra .dot{width:24px; height:24px}
 </style>
+<link rel="stylesheet" href="../comun/curso.css">
 </head>
 <body>
 <div class="wrap">
@@ -139,13 +140,14 @@
   <p class="instr-bar"><span>Instrumento: <b id="instr-nombre"></b></span> <a id="instr-cambiar" href="../index.html">Cambiar instrumento</a></p>
 
   <header>
-    <p class="kicker">Nivel 1 · Teoría musical · Lección 1</p>
+    <p class="kicker" id="kicker"></p>
     <h1>Tonos y semitonos</h1>
     <svg class="squiggle" viewBox="0 0 150 7" fill="none" aria-hidden="true">
       <path d="M1 4.3c15-3.5 26 1.7 41-.6 14-2.2 23 2.3 37 .8 15-1.6 24 2.1 36-.3 6-1.2 10 .5 34 1.2"
             stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
     </svg>
     <p class="intro">La música occidental opera sobre el <b>temperamento igual</b> (equal temperament): la octava dividida en doce partes idénticas. Toda la teoría posterior consiste en medir distancias dentro de esas doce. Aquí cada distancia se ejecuta primero y se nombra después.</p>
+    <p class="proposito" id="proposito"></p>
   </header>
 
   <nav role="tablist">
@@ -199,7 +201,7 @@
   <div class="ruta">
     <h4>Por dónde va el curso</h4>
     <ol id="ruta"></ol>
-    <p style="margin:14px 0 0;font-size:.9rem"><a id="lecc-siguiente" href="teoria-02-escala-mayor.html" style="color:var(--ink);text-decoration:underline;text-underline-offset:3px">Siguiente: Lección 2 · La escala mayor →</a></p>
+    <div class="nav-lecc" id="nav-lecc"></div>
   </div>
 
   <footer id="pie"></footer>
@@ -207,6 +209,7 @@
 
 <script src="../comun/instrumento.js"></script>
 <script src="../comun/sonido.js"></script>
+<script src="../comun/curso.js"></script>
 <script>
 /* ===== instrumento elegido (R0) ===== */
 const AQUI = 'prototipos/teoria-01-tonos-semitonos.html';
@@ -517,7 +520,7 @@ function evaluar(a, b, d, enMedio, A, B){
         <p class="sub">dos semitonos consecutivos</p>
         <p>El tono no introduce nada nuevo: equivale a <b>dos semitonos sumados</b>. El sistema entero se construye por acumulación de la unidad mínima, del mismo modo que cualquier longitud se expresa en centímetros.</p>
         <p>${T?'En el teclado, un tono es <b>dejar una tecla en medio</b>, sea blanca o negra.':`En ${art}, un tono son <b>dos trastes</b>, invariablemente.`}</p>
-        <p class="nota-pie">Tono y semitono son los únicos dos materiales que se necesitan: toda escala diatónica es una secuencia determinada de ambos. Ese es el contenido de la próxima lección.</p>`);
+        <p class="nota-pie">Tono y semitono son los únicos dos materiales que se necesitan: toda escala diatónica es una secuencia determinada de ambos. Ese es el contenido de la Unidad 4, la de las escalas.</p>`);
     }else if(d === 1){
       say(`<span class="big">Ese es un semitono.</span> <span class="note">${par} ${T?'no tiene nada en medio. Deja una tecla entremedio':'está a un solo semitono. Deja un traste entremedio'}.</span>`);
       card('');
@@ -629,19 +632,12 @@ document.getElementById('tgl-sonido').addEventListener('click', e=>{
 });
 
 /* ===== arranque: solo el instrumento elegido ===== */
-function rutaCurso(){
-  return `<li class="hoy"><b>Nivel 1 · Teoría musical</b>, en ${art}. Tonos y semitonos <b>(estás aquí)</b>, los nombres de las notas, la escala mayor, la menor, la pentatónica, los intervalos, las tríadas, el círculo de quintas, el pentagrama y las figuras.</li>
-    <li><b>Nivel 2 · ${CONF.aplicado}</b>: ${CONF.nivel2}.</li>
-    <li><b>Nivel 3 · Avanzado</b>: armonía y composición en el mismo instrumento. Puedes cambiar de instrumento cuando quieras: la teoría es la misma.</li>`;
-}
 if(INSTR){
   document.body.classList.add(INSTR);
   document.getElementById('instr-nombre').textContent = CONF.nombre;
   document.getElementById('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
   document.getElementById('pie').textContent = CONF.pie;
-  document.getElementById('ruta').innerHTML = rutaCurso();
-  { const q = new URLSearchParams(location.search).get('instrumento');
-    if(Instrumento.valido(q)) document.getElementById('lecc-siguiente').href = 'teoria-02-escala-mayor.html?instrumento=' + q; }
+  Curso.montar('R1', INSTR, art);
   if(MODO==='teclado'){
     document.getElementById('sec-teclado').hidden = false;
     buildKB();

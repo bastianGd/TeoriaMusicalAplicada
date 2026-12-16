@@ -1,0 +1,14 @@
+/* Ruta del curso y rótulos compartidos (comun/curso.js). */
+.proposito{font-size:.86rem; color:var(--ink-dim); margin:12px 0 0; padding:8px 11px; border:1px dashed var(--line); border-radius:3px; max-width:56ch}
+.proposito b{color:var(--ink); font-weight:600}
+.ruta > ol{list-style:none; padding-left:0}
+.ruta > ol > li{margin-bottom:12px}
+.ruta-u{list-style:none; padding-left:12px; margin:6px 0 0; border-left:1px solid var(--line)}
+.ruta-u li{margin-bottom:5px; font-size:.86rem; color:var(--ink-dim)}
+.ruta-u .u{color:var(--ink-soft)}
+.ruta-u .pend{color:var(--ink-soft)}
+.ruta-u a{color:var(--ink); text-decoration:underline; text-underline-offset:3px}
+.ruta-u li.taller{color:var(--ink-soft); font-style:normal}
+.nav-lecc{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:14px; font-size:.88rem}
+.nav-lecc a{color:var(--ink); text-decoration:underline; text-underline-offset:3px; padding:6px 0}
+.nav-lecc span{color:var(--ink-soft); padding:6px 0}

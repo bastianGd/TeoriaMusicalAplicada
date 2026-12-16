@@ -186,6 +186,7 @@
   .chips .btn{padding:7px 10px; min-width:44px}
   .chips-rot{font-size:.8rem; color:var(--ink-soft); margin:16px 0 4px}
 </style>
+<link rel="stylesheet" href="../comun/curso.css">
 </head>
 <body>
 <div class="wrap">
@@ -193,13 +194,14 @@
   <p class="instr-bar"><span>Instrumento: <b id="instr-nombre"></b></span> <a id="instr-cambiar" href="../index.html">Cambiar instrumento</a></p>
 
   <header>
-    <p class="kicker">Nivel 1 · Teoría musical · Lección 3</p>
+    <p class="kicker" id="kicker"></p>
     <h1>Los intervalos</h1>
     <svg class="squiggle" viewBox="0 0 150 7" fill="none" aria-hidden="true">
       <path d="M1 4c13-2.8 24 2 39-.4 16-2.4 25 1.6 39 .5 14-1.1 23 2.4 37 0 9-1.5 19 .6 33 1.1"
             stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
     </svg>
     <p class="intro">Entre dos notas hay dos maneras de medir: <b>cuántos nombres de nota abarcan</b> y <b>cuántos semitonos hay</b>. Se parecen, pero no son lo mismo, y confundirlas es el error más común. Aquí las mides por separado.</p>
+    <p class="proposito" id="proposito"></p>
   </header>
 
   <nav role="tablist">
@@ -207,7 +209,7 @@
     <button class="tab" role="tab" data-paso="tamanos" aria-selected="false">Dos tamaños o uno</button>
     <button class="tab" role="tab" data-paso="calidad" aria-selected="false">Número y calidad</button>
     <button class="tab" role="tab" data-paso="forma" aria-selected="false">La forma</button>
-    <button class="tab" role="tab" data-paso="tritono" aria-selected="false">El tritono</button>
+    <button class="tab" role="tab" data-paso="tritono" aria-selected="false">El tritono y la enarmonía</button>
   </nav>
 
   <p class="say" id="say"></p>
@@ -246,10 +248,7 @@
   <div class="ruta">
     <h4>Por dónde va el curso</h4>
     <ol id="ruta"></ol>
-    <div class="nav-lecc">
-      <a id="lecc-anterior" href="teoria-02-escala-mayor.html">← Lección 2 · La escala mayor</a>
-      <span>Próxima: las tríadas (en preparación)</span>
-    </div>
+    <div class="nav-lecc" id="nav-lecc"></div>
   </div>
 
   <footer id="pie"></footer>
@@ -257,6 +256,7 @@
 
 <script src="../comun/instrumento.js"></script>
 <script src="../comun/sonido.js"></script>
+<script src="../comun/curso.js"></script>
 <script>
 /* ===== instrumento elegido (R0) ===== */
 const AQUI = 'prototipos/teoria-03-intervalos.html';
@@ -721,7 +721,83 @@ function tritonoClic(m, s, f){
     <p class="sub">6 semitonos · la mitad exacta de la octava</p>
     <p>El intervalo de <b>6 semitonos</b> se llama <b>tritono</b>: mide tres tonos (3 × 2 = 6 semitonos). Es la mitad exacta de la octava: desde cualquier nota, dos tritonos seguidos llegan a la misma nota una octava más arriba.</p>
     <p>${T ? 'Por eso el tritono parte las doce teclas de una octava en dos mitades iguales.' : `En ${art} son 6 trastes en una misma cuerda: justo la mitad del camino entre la cuerda al aire y el traste 12.`}</p>
-    <p class="nota-pie">Entre las notas naturales aparece una sola vez: Fa–Si, la <b>cuarta aumentada</b> que viste en «Dos tamaños o uno». Al revés, Si–Fa también mide 6 semitonos y se escribe como <b>quinta disminuida</b>. Mismo tamaño, distinto número: depende de cuántos nombres abarca.</p>`);
+    <p class="nota-pie">Entre las notas naturales aparece una sola vez: Fa–Si, la <b>cuarta aumentada</b> que viste en «Dos tamaños o uno». Pero el tritono se puede escribir de dos maneras. Compruébalo.</p>
+    <div class="row"><button class="btn" id="btn-enarm">¿Cuarta o quinta?</button></div>`);
+  document.getElementById('btn-enarm').addEventListener('click', empezarEnarmonia);
+}
+
+/* ===== enarmonía: el mismo tritono escrito de dos maneras ===== */
+let enarm = null;      // {etapa, do, primera}
+function doGrave(){ return MIN_MIDI + ((0 - pc(MIN_MIDI) + 12) % 12); }
+function empezarEnarmonia(){
+  pararTodo(); limpiar();
+  enarm = {etapa:'fa', do:doGrave(), primera:null};
+  const p0 = T ? null : posicionGrave(enarm.do);
+  marcarAltura(enarm.do, 'Do', 'c-uno', false, 'Do', p0);
+  say(`<span class="big">Toca el Fa♯ que está por encima de este Do.</span> <span class="note">Do–Fa♯: Do, Re, Mi, Fa son cuatro nombres.</span>`);
+  pista('');
+  card(`<p class="par">Do<span class="flecha">→</span>Fa♯</p><p class="sub">primero esta</p>`);
+}
+function enarmoniaClic(m, s, f){
+  const d = m - enarm.do;
+  if(enarm.etapa==='fa'){
+    if(pc(m)!==6 || d<=0 || d>12){ say(`<span class="big">Esa es ${NOM_SOST[pc(m)]}${d<=0?', y está por debajo del Do':''}.</span> <span class="note">Busca el Fa♯ que está por encima del Do marcado.</span>`); return; }
+    enarm.primera = {m,s,f}; enarm.etapa = 'sol';
+    marcarAltura(m, 'Fa♯', 'c-neutro', false, 'Fa♯', T?null:{s,f});
+    oirPar(enarm.do, m);
+    say(`<span class="big">Do–Fa♯: ${semis(d)}.</span> <span class="note">Ahora toca el Sol♭ que está por encima del mismo Do.</span>`);
+    pista('Sol♭ es la nota que está un semitono debajo de Sol.');
+    card(`<p class="par">Do<span class="flecha">→</span>Fa♯ <span class="medida">${semis(d)}</span></p><p class="par">Do<span class="flecha">→</span>Sol♭</p><p class="sub">ahora la segunda</p>`);
+    return;
+  }
+  if(enarm.etapa==='sol'){
+    if(pc(m)!==6 || d<=0 || d>12){ say(`<span class="big">Esa es ${NOM_SOST[pc(m)]}.</span> <span class="note">Sol♭ está un semitono debajo de Sol.</span>`); return; }
+    enarm.etapa = 'listo';
+    const igual = m === enarm.primera.m;
+    oirPar(enarm.do, m);
+    say(`<span class="big">${igual ? (T?'Es la misma tecla.':(s===enarm.primera.s && f===enarm.primera.f ? 'Es el mismo traste.' : 'Es la misma altura que el Fa♯, en otra posición.')) : 'Suena igual que el Fa♯.'}</span> <span class="note">Do–Sol♭ también mide ${semis(d)}.</span>`);
+    pista('');
+    card(`<p class="par">Do<span class="flecha">→</span>Fa♯ <span class="medida">6 semitonos</span></p>
+      <p class="par">Do<span class="flecha">→</span>Sol♭ <span class="medida">6 semitonos</span></p>
+      <h3>Enarmonía <span style="color:var(--ink-dim);font-size:1rem">enharmonic equivalence</span></h3>
+      <p class="sub">dos nombres, un mismo sonido</p>
+      <p>Fa♯ y Sol♭ suenan igual y caen en ${T?'la misma tecla':'el mismo traste'}: son <b>enarmónicas</b> (enharmonic). Cambia solo cómo se escriben.</p>
+      <p>Por eso el tritono tiene dos nombres. <b>Do–Fa♯</b> abarca cuatro nombres (Do, Re, Mi, Fa): es una <b>cuarta aumentada</b>. <b>Do–Sol♭</b> abarca cinco (Do, Re, Mi, Fa, Sol): es una <b>quinta disminuida</b>. Mismos 6 semitonos; el número lo decide la escritura.</p>
+      <p class="nota-pie">Es la regla de las letras que viste al construir la escala mayor: el número de un intervalo se cuenta con las letras, no con ${T?'las teclas':'los trastes'}.</p>
+      <div class="row"><button class="btn" id="btn-homo">Unísono y homónimo</button></div>`);
+    document.getElementById('btn-homo').addEventListener('click', pintarHomonimo);
+  }
+}
+/* Unísono (dos notas iguales) frente a homónimo (mismo nombre, distinta alteración). */
+function pintarHomonimo(){
+  pararTodo(); limpiar(); enarm = null;
+  const d0 = doGrave();
+  const p0 = T ? null : posicionGrave(d0);
+  marcarAltura(d0, 'Do', 'c-uno', false, 'Do', p0);
+  say(`<span class="big">Escucha los tres pares.</span> <span class="note">Los tres empiezan en el mismo Do.</span>`);
+  card(`<h3>Unísono y homónimo</h3><p class="sub">mismo nombre, ¿mismo sonido?</p>
+    <div class="opciones">
+      <button class="btn" data-h="0">Do – Do</button>
+      <button class="btn" data-h="1">Do – Do♯</button>
+      <button class="btn" data-h="2">Do – Re♭</button>
+    </div>
+    <div id="homo-txt"></div>`);
+  const TXT = [
+    `<p><b>Do–Do</b>: dos notas iguales, mismo nombre y misma altura, 0 semitonos. Eso es un <b>unísono</b> (unison).</p>`,
+    `<p><b>Do–Do♯</b>: el mismo nombre, Do, pero con distinta alteración, y suena un semitono más agudo. Son notas <b>homónimas</b>: mismo nombre, distinta alteración. No es un unísono, aunque las dos se llamen Do.</p>`,
+    `<p><b>Do–Re♭</b>: suena igual que Do–Do♯ (Re♭ y Do♯ son enarmónicas), pero se escribe con dos letras seguidas, Do y Re: es una <b>segunda menor</b>.</p>`,
+  ];
+  const vistos = new Set();
+  document.querySelectorAll('#card-slot [data-h]').forEach(b=> b.addEventListener('click', ()=>{
+    const h = +b.dataset.h, m2 = d0 + (h===0 ? 0 : 1);
+    pararTodo(); limpiar();
+    marcarAltura(d0, 'Do', 'c-uno', false, 'Do', p0);
+    if(h>0) marcarAltura(m2, h===1?'Do♯':'Re♭', 'c-neutro', false, h===1?'Do♯':'Re♭', T?null:posicionCercana(m2, p0));
+    toca(d0, 0, .9, .42); toca(m2, .55, .9, .42); toca(d0, 1.25, 1.4, .32); toca(m2, 1.25, 1.4, .32);
+    vistos.add(h);
+    document.getElementById('homo-txt').innerHTML = TXT[h] + (vistos.size===3
+      ? `<p class="nota-pie">Do–Do♯ y Do–Re♭ miden lo mismo, 1 semitono, y se escriben distinto. Los intervalos mayores que la octava y las inversiones vienen más adelante, con los acordes de séptima.</p>` : '');
+  }));
 }
 
 /* ===== posiciones en el mástil ===== */
@@ -750,7 +826,7 @@ function clic(m, s, f){
   toca(m, 0, 1.1, .45);
   if(paso==='calidad' && fase==='tocar') calidadTocar(m, s, f);
   else if(paso==='forma') formaClic(m, s, f);
-  else if(paso==='tritono') tritonoClic(m, s, f);
+  else if(paso==='tritono'){ if(enarm && enarm.etapa!=='listo') enarmoniaClic(m, s, f); else if(!enarm) tritonoClic(m, s, f); }
 }
 const PASOS_UI = {
   contar: {otro:true, oir:true}, tamanos:{otro:false, oir:false}, calidad:{otro:true, oir:false},
@@ -767,7 +843,7 @@ function setPaso(p){
   else if(p==='tamanos'){ prediccionHecha=false; pintarTamanos(); }
   else if(p==='calidad') nuevoCalidad();
   else if(p==='forma') pintarForma();
-  else if(p==='tritono') pintarTritono();
+  else if(p==='tritono'){ enarm = null; pintarTritono(); }
 }
 
 /* ===== eventos ===== */
@@ -781,22 +857,12 @@ document.getElementById('tgl-sonido').addEventListener('click', e=>{
 });
 
 /* ===== arranque ===== */
-function conInstrumento(ruta){
-  const q = new URLSearchParams(location.search).get('instrumento');
-  return Instrumento.valido(q) ? ruta + '?instrumento=' + q : ruta;
-}
-function rutaCurso(){
-  return `<li><b>Nivel 1 · Teoría musical</b>, en ${art}. Tonos y semitonos, la escala mayor, <b>los intervalos (estás aquí)</b>, las tríadas, la menor, la pentatónica, el pentagrama, las figuras y el círculo de quintas.</li>
-    <li><b>Nivel 2 · ${CONF.aplicado}</b>: ${CONF.nivel2}.</li>
-    <li><b>Nivel 3 · Avanzado</b>: armonía y composición en el mismo instrumento. Puedes cambiar de instrumento cuando quieras: la teoría es la misma.</li>`;
-}
 if(INSTR){
   document.body.classList.add(INSTR);
   document.getElementById('instr-nombre').textContent = CONF.nombre;
   document.getElementById('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
-  document.getElementById('lecc-anterior').href = conInstrumento('teoria-02-escala-mayor.html');
   document.getElementById('pie').textContent = CONF.pie;
-  document.getElementById('ruta').innerHTML = rutaCurso();
+  Curso.montar('R3', INSTR, art);
   if(T){ document.getElementById('sec-teclado').hidden = false; buildKB(); }
   else{
     document.getElementById('sec-mastil').hidden = false;
