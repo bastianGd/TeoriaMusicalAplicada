@@ -169,6 +169,7 @@
   .nav-lecc span{color:var(--ink-soft); padding:6px 0}
 </style>
 
+<link rel="stylesheet" href="../comun/curso.css">
 </head>
 <body>
 <div class="wrap">
@@ -176,13 +177,14 @@
   <p class="instr-bar"><span>Instrumento: <b id="instr-nombre"></b></span> <a id="instr-cambiar" href="../index.html">Cambiar instrumento</a></p>
 
   <header>
-    <p class="kicker">Nivel 1 · Teoría musical · Lección 2</p>
+    <p class="kicker" id="kicker"></p>
     <h1>La escala mayor</h1>
     <svg class="squiggle" viewBox="0 0 150 7" fill="none" aria-hidden="true">
       <path d="M1 3.6c12 2.6 27-2.1 40 .2 15 2.6 22-1.8 38-.9 13 .8 25 2.5 38 .1 9-1.6 18 .9 32 .6"
             stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
     </svg>
-    <p class="intro">En la lección anterior apareció un patrón: <b>T T S T T T S</b>. Aquí lo usas como receta: eliges una nota de partida, aplicas los siete pasos y construyes tú la escala, desde cualquiera de las doce notas.</p>
+    <p class="intro">En la lección de tonos y semitonos apareció un patrón: <b>T T S T T T S</b>. Aquí lo usas como receta: eliges una nota de partida, aplicas los siete pasos y construyes tú la escala, desde cualquiera de las doce notas.</p>
+    <p class="proposito" id="proposito"></p>
   </header>
 
   <nav role="tablist">
@@ -241,10 +243,7 @@
   <div class="ruta">
     <h4>Por dónde va el curso</h4>
     <ol id="ruta"></ol>
-    <div class="nav-lecc">
-      <a id="lecc-anterior" href="teoria-01-tonos-semitonos.html">← Lección 1 · Tonos y semitonos</a>
-      <a id="lecc-siguiente" href="teoria-03-intervalos.html">Lección 3 · Los intervalos →</a>
-    </div>
+    <div class="nav-lecc" id="nav-lecc"></div>
   </div>
 
   <footer id="pie"></footer>
@@ -252,6 +251,7 @@
 
 <script src="../comun/instrumento.js"></script>
 <script src="../comun/sonido.js"></script>
+<script src="../comun/curso.js"></script>
 <script>
 /* ===== instrumento elegido (R0) ===== */
 const AQUI = 'prototipos/teoria-02-escala-mayor.html';
@@ -270,7 +270,7 @@ const ACUM = [0,2,4,5,7,9,11,12];
 const NOMBRES_GRADO = ['tónica','supertónica','mediante','subdominante','dominante','superdominante','sensible'];
 /* Las doce notas de partida, con el nombre que se usa para la tonalidad.
    Se elige la escritura con menos alteraciones; Fa♯ y Sol♭ empatan (seis
-   cada una) y se muestra Fa♯. La enarmonía completa va en R9.          */
+   cada una) y se muestra Fa♯. La enarmonía completa va en la Unidad 5.          */
 const TONICAS = [
   {pc:0,  l:0, n:'Do'},  {pc:1,  l:1, n:'Re♭'}, {pc:2,  l:1, n:'Re'},
   {pc:3,  l:2, n:'Mi♭'}, {pc:4,  l:2, n:'Mi'},  {pc:5,  l:3, n:'Fa'},
@@ -678,7 +678,7 @@ function pintarReglaLetras(){
     <p>1. Escribe las siete letras en orden, empezando por la de la tónica. Desde Sol: Sol, La, Si, Do, Re, Mi, Fa.</p>
     <p>2. Aplica la receta T T S T T T S y agrega ♯ o ♭ donde la letra natural no da la distancia pedida. Desde Sol, solo el Fa necesita subir: Fa♯.</p>
     ${filaEscala(deletrear(TONICAS[7]), true)}
-    <p class="nota-pie">Que una misma ${unidad} tenga dos nombres (Fa♯ y Sol♭) se llama <b>enarmonía</b> (enharmonic equivalence). Aquí basta con la regla de las letras; el tema completo vuelve con el círculo de quintas.</p>
+    <p class="nota-pie">Que una misma ${unidad} tenga dos nombres (Fa♯ y Sol♭) se llama <b>enarmonía</b> (enharmonic equivalence). Aquí basta con la regla de las letras; el tema completo vuelve con los intervalos, en la Unidad 5.</p>
     <div class="row"><button class="btn" id="btn-rep-letra">Repetir los ejemplos</button></div>`);
   document.getElementById('btn-rep-letra').addEventListener('click', ()=>{ letrasEtapa=0; pintarLetras(); });
 }
@@ -753,23 +753,12 @@ document.getElementById('tgl-sonido').addEventListener('click', e=>{
 /* ===== arranque: solo el instrumento elegido ===== */
 /* Si el instrumento viaja en la dirección (navegador sin guardado), los
    enlaces entre lecciones lo llevan consigo. */
-function conInstrumento(ruta){
-  const q = new URLSearchParams(location.search).get('instrumento');
-  return Instrumento.valido(q) ? ruta + '?instrumento=' + q : ruta;
-}
-function rutaCurso(){
-  return `<li><b>Nivel 1 · Teoría musical</b>, en ${art}. Tonos y semitonos, <b>la escala mayor (estás aquí)</b>, los intervalos, las tríadas, la menor, la pentatónica, el pentagrama, las figuras y el círculo de quintas.</li>
-    <li><b>Nivel 2 · ${CONF.aplicado}</b>: ${CONF.nivel2}.</li>
-    <li><b>Nivel 3 · Avanzado</b>: armonía y composición en el mismo instrumento. Puedes cambiar de instrumento cuando quieras: la teoría es la misma.</li>`;
-}
 if(INSTR){
   document.body.classList.add(INSTR);
   document.getElementById('instr-nombre').textContent = CONF.nombre;
   document.getElementById('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
-  document.getElementById('lecc-anterior').href = conInstrumento('teoria-01-tonos-semitonos.html');
-  document.getElementById('lecc-siguiente').href = conInstrumento('teoria-03-intervalos.html');
   document.getElementById('pie').textContent = CONF.pie;
-  document.getElementById('ruta').innerHTML = rutaCurso();
+  Curso.montar('R2', INSTR, art);
   if(T){
     document.getElementById('sec-teclado').hidden = false;
     buildKB();

@@ -186,6 +186,7 @@
   .chips .btn{padding:7px 10px; min-width:44px}
   .chips-rot{font-size:.8rem; color:var(--ink-soft); margin:16px 0 4px}
 </style>
+<link rel="stylesheet" href="../comun/curso.css">
 </head>
 <body>
 <div class="wrap">
@@ -193,13 +194,14 @@
   <p class="instr-bar"><span>Instrumento: <b id="instr-nombre"></b></span> <a id="instr-cambiar" href="../index.html">Cambiar instrumento</a></p>
 
   <header>
-    <p class="kicker">Nivel 1 · Teoría musical · Lección 3</p>
+    <p class="kicker" id="kicker"></p>
     <h1>Los intervalos</h1>
     <svg class="squiggle" viewBox="0 0 150 7" fill="none" aria-hidden="true">
       <path d="M1 4c13-2.8 24 2 39-.4 16-2.4 25 1.6 39 .5 14-1.1 23 2.4 37 0 9-1.5 19 .6 33 1.1"
             stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
     </svg>
     <p class="intro">Entre dos notas hay dos maneras de medir: <b>cuántos nombres de nota abarcan</b> y <b>cuántos semitonos hay</b>. Se parecen, pero no son lo mismo, y confundirlas es el error más común. Aquí las mides por separado.</p>
+    <p class="proposito" id="proposito"></p>
   </header>
 
   <nav role="tablist">
@@ -246,10 +248,7 @@
   <div class="ruta">
     <h4>Por dónde va el curso</h4>
     <ol id="ruta"></ol>
-    <div class="nav-lecc">
-      <a id="lecc-anterior" href="teoria-02-escala-mayor.html">← Lección 2 · La escala mayor</a>
-      <span>Próxima: las tríadas (en preparación)</span>
-    </div>
+    <div class="nav-lecc" id="nav-lecc"></div>
   </div>
 
   <footer id="pie"></footer>
@@ -257,6 +256,7 @@
 
 <script src="../comun/instrumento.js"></script>
 <script src="../comun/sonido.js"></script>
+<script src="../comun/curso.js"></script>
 <script>
 /* ===== instrumento elegido (R0) ===== */
 const AQUI = 'prototipos/teoria-03-intervalos.html';
@@ -781,22 +781,12 @@ document.getElementById('tgl-sonido').addEventListener('click', e=>{
 });
 
 /* ===== arranque ===== */
-function conInstrumento(ruta){
-  const q = new URLSearchParams(location.search).get('instrumento');
-  return Instrumento.valido(q) ? ruta + '?instrumento=' + q : ruta;
-}
-function rutaCurso(){
-  return `<li><b>Nivel 1 · Teoría musical</b>, en ${art}. Tonos y semitonos, la escala mayor, <b>los intervalos (estás aquí)</b>, las tríadas, la menor, la pentatónica, el pentagrama, las figuras y el círculo de quintas.</li>
-    <li><b>Nivel 2 · ${CONF.aplicado}</b>: ${CONF.nivel2}.</li>
-    <li><b>Nivel 3 · Avanzado</b>: armonía y composición en el mismo instrumento. Puedes cambiar de instrumento cuando quieras: la teoría es la misma.</li>`;
-}
 if(INSTR){
   document.body.classList.add(INSTR);
   document.getElementById('instr-nombre').textContent = CONF.nombre;
   document.getElementById('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
-  document.getElementById('lecc-anterior').href = conInstrumento('teoria-02-escala-mayor.html');
   document.getElementById('pie').textContent = CONF.pie;
-  document.getElementById('ruta').innerHTML = rutaCurso();
+  Curso.montar('R3', INSTR, art);
   if(T){ document.getElementById('sec-teclado').hidden = false; buildKB(); }
   else{
     document.getElementById('sec-mastil').hidden = false;
