@@ -143,6 +143,8 @@ Quiero que el alumno distinga el **número** de un intervalo (cuántos nombres d
 - Entiende por qué segunda, tercera, sexta y séptima pueden ser mayores o menores, y cuarta, quinta y octava son justas.
 - Reconoce la forma de cada intervalo en el mástil y verifica que se repite en cualquier posición, porque las cuerdas del bajo están afinadas por cuartas.
 - Identifica el tritono (*tritone*) como el intervalo de seis semitonos, la mitad exacta de la octava.
+- Comprueba la enarmonía (*enharmonic equivalence*) con el tritono: el mismo intervalo se escribe como cuarta aumentada (Do–Fa♯) y como quinta disminuida (Do–Sol♭); el alumno verifica que suenan igual y caen en la misma tecla o traste, y recién ahí aparece el nombre «enarmonía». La regla de las letras ya se vio en R2 y aquí se retoma. Los acordes con enarmonía quedan para R18.
+- Distingue el unísono (dos notas iguales) del homónimo (mismo nombre, distinta alteración, como Do–Do♯).
 - Fuera de alcance: intervalos compuestos (mayores que la octava) e inversiones. Van en R18.
 
 ### R4 · Tríadas
