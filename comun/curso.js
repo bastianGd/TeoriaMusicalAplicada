@@ -10,7 +10,7 @@
   };
   const UNIDADES = [
     {n:1, nivel:1, titulo:'Leer y escribir la música', para:'Entender los signos básicos para leer y escribir.',
-     temas:[{id:'R13', titulo:'El sonido', archivo:'u1-sonido.html'}, {id:'R7', titulo:'El pentagrama y las claves', archivo:'u1-pentagrama.html'}, {id:'R8', titulo:'Figuras y compás'}, {id:'R12a', titulo:'Silencios, puntillo y ligadura'}]},
+     temas:[{id:'R13', titulo:'El sonido', archivo:'u1-sonido.html'}, {id:'R7', titulo:'El pentagrama y las claves', archivo:'u1-pentagrama.html'}, {id:'R8', titulo:'Figuras y compás', archivo:'u1-figuras.html'}, {id:'R12a', titulo:'Silencios, puntillo y ligadura'}]},
     {n:2, nivel:1, titulo:'Ordenar la música', para:'Organizar el tiempo y la altura.',
      temas:[{id:'R12b', titulo:'Corcheas, síncopa, tresillo y otros compases'}, {id:'R1', titulo:'Tonos y semitonos', archivo:'teoria-01-tonos-semitonos.html'}]},
     {n:3, nivel:1, titulo:'Signos de repetición y expresión', para:'Leer una partitura completa sin recorrerla toda.',

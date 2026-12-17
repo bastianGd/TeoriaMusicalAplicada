@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figuras y compás — Teoría musical, Unidad 1</title>
+<style>
+  :root{
+    --bg:#15120f; --panel:#1e1915; --panel2:#251e19; --line:#3a2f26;
+    --ink:#f3ebe0; --ink-dim:#bdb2a5; --ink-soft:#948878;
+    --wood-a:#4a3425; --wood-b:#2b1d14; --fret:#b9a187;
+    --uno:#d9543f; --dos:#6fa8a0; --terc:#e0a63e; --neutro:#c9bdb0;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --kw:38px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.55; -webkit-text-size-adjust:100%}
+  .wrap{max-width:860px; margin:0 auto; padding:22px 16px 60px}
+
+  .kicker{font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 7px; font-weight:500}
+  h1{font-family:var(--serif); font-size:1.85rem; margin:0 0 10px; font-weight:600; letter-spacing:-.01em}
+  .squiggle{display:block; width:150px; height:7px; margin:-4px 0 14px 2px; opacity:.55}
+  .intro{color:var(--ink-dim); font-size:1rem; max-width:54ch; margin:0}
+  .intro b{color:var(--ink); font-weight:600}
+
+  nav{display:flex; gap:6px; flex-wrap:wrap; margin:26px 0 14px}
+  .tab{font-size:.86rem; color:var(--ink-dim); background:transparent; border:1px solid var(--line);
+       border-radius:999px; padding:7px 15px; cursor:pointer; transition:.15s; font-family:inherit}
+  .tab:hover{color:var(--ink); border-color:#5a4a3c}
+  .tab[aria-selected="true"]{background:var(--ink); color:#1a1511; border-color:var(--ink); font-weight:600}
+
+  .say{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--uno);
+       padding:12px 15px; border-radius:3px; margin:0 0 6px; font-size:.93rem; min-height:46px}
+  .say .big{font-family:var(--serif); font-size:1.18rem; color:var(--ink); margin-right:4px}
+  .say .note{color:var(--ink-dim); font-size:.9rem}
+  .pista{font-size:.78rem; color:var(--ink-soft); margin:0 0 18px; padding-left:3px}
+
+  .rotulo{display:flex; align-items:baseline; gap:9px; margin:22px 0 7px}
+  .rotulo h2{font-family:var(--serif); font-size:1.05rem; margin:0; font-weight:600; color:var(--ink)}
+  .rotulo span{font-size:.78rem; color:var(--ink-soft)}
+
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -16px; padding:0 16px 6px}
+
+  /* ---------- teclado ---------- */
+  .kb-box{min-width:calc(var(--kw) * 15 + 2px); position:relative}
+  .tiras{height:20px; position:relative; margin-bottom:5px}
+  .tira{position:absolute; top:0; height:18px; display:flex; align-items:center; justify-content:center;
+        font-size:.63rem; letter-spacing:.08em; border-radius:2px; color:#15120f; font-weight:700;
+        opacity:0; transition:opacity .18s}
+  .tiras.on .tira{opacity:1}
+  .tira.t{background:#8f8578}
+  .tira.s{background:var(--uno)}
+  .kb{position:relative; height:138px; display:flex; user-select:none}
+  .wk{width:var(--kw); flex:0 0 var(--kw); position:relative; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#fbf5ea,#e3d8c8); border-right:1px solid #a89982;
+      border-radius:0 0 5px 5px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+  .wk:first-child{border-left:1px solid #a89982}
+  .wk:hover{background:linear-gradient(#fffdf7,#ebe1d2)}
+  .wk .nm{position:absolute; bottom:7px; left:0; right:0; text-align:center; font-size:.66rem; color:#8b7c66; font-weight:600}
+  .bk{position:absolute; top:0; height:60%; z-index:3; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#3a322b,#120f0c); border-radius:0 0 4px 4px;
+      box-shadow:0 3px 5px rgba(0,0,0,.5)}
+  .bk:hover{background:linear-gradient(#4d4238,#1b1612)}
+  .bk .nm{position:absolute; bottom:5px; left:0; right:0; text-align:center; font-size:.58rem; color:#cdbfa8; opacity:0}
+  .bk.on .nm, .bk.ghost .nm{opacity:1}
+  .marca{position:absolute; left:50%; transform:translateX(-50%); z-index:4;
+         width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+         font-size:.64rem; font-weight:700; color:#15120f; opacity:0; transition:.14s}
+  .wk .marca{bottom:26px}
+  .bk .marca{bottom:24px; width:19px; height:19px; font-size:.58rem}
+  .on .marca{opacity:1}
+  .ghost .marca{opacity:.5; transform:translateX(-50%) scale(.84)}
+
+  /* ---------- mástil ---------- */
+  .neck-box{min-width:620px}
+  .fretnums{display:grid; grid-template-columns:44px repeat(12,1fr); margin-bottom:4px}
+  .fretnums span{text-align:center; font-size:.71rem; color:#998c7c; font-variant-numeric:tabular-nums}
+  .fretnums span.mark{color:#c3b19a; font-weight:600}
+  .neck{display:grid; grid-template-columns:44px repeat(12,1fr);
+        background:linear-gradient(177deg,var(--wood-a),var(--wood-b));
+        border-radius:4px 7px 7px 4px; overflow:hidden;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.45)}
+  .cell{position:relative; height:var(--ch,42px); border:0; background:transparent; cursor:pointer; padding:0;
+        display:flex; align-items:center; justify-content:center; border-right:1px solid rgba(185,161,135,.38)}
+  .cell[data-f="0"]{background:rgba(0,0,0,.28); border-right:4px solid #cfc3b0}
+  .cell:nth-child(13n){border-right:0}
+  .cell::before{content:""; position:absolute; left:0; right:0; top:50%; height:var(--th,2px);
+        background:linear-gradient(#ded5c7,#8c8176); transform:translateY(-50%); opacity:.75; pointer-events:none}
+  .cell.r0{--th:1.4px}
+  .dot{position:relative; z-index:2; width:26px; height:26px; border-radius:50%;
+       display:flex; align-items:center; justify-content:center; font-size:.63rem; font-weight:700;
+       color:#15120f; opacity:0; transform:scale(.6); transition:.13s; line-height:1}
+  .cell.on .dot{opacity:1; transform:scale(1)}
+  .cell.ghost .dot{opacity:.5; transform:scale(.8)}
+  .cell:hover .dot{opacity:.85; transform:scale(.92)}
+
+  .c-uno{background:var(--uno)} .c-dos{background:var(--dos)}
+  .c-terc{background:var(--terc)} .c-neutro{background:var(--neutro)}
+
+  .hint{font-size:.76rem; color:var(--ink-soft); margin:7px 0 0}
+
+  /* ---------- ficha ---------- */
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:4px;
+        padding:16px 17px; margin-top:22px; transform:rotate(-.3deg)}
+  .card h3{font-family:var(--serif); font-size:1.3rem; margin:0 0 3px; font-weight:600}
+  .card .sub{font-size:.78rem; color:var(--ink-dim); letter-spacing:.06em; text-transform:uppercase; margin:0 0 11px}
+  .card p{margin:0 0 9px; font-size:.93rem}
+  .card p:last-child{margin-bottom:0}
+  .card .nota-pie{border-top:1px dashed var(--line); padding-top:11px; margin-top:12px; color:#d8cbb8; font-size:.92rem}
+  .row{display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin:16px 0 0}
+  .btn{font-size:.84rem; background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+       border-radius:4px; padding:8px 13px; cursor:pointer; font-family:inherit}
+  .btn:hover{border-color:#6a5949}
+  .btn[aria-pressed="true"]{background:var(--ink); color:#1a1511; font-weight:600; border-color:var(--ink)}
+  .ruta{margin-top:40px; border-top:1px solid var(--line); padding-top:18px}
+  .ruta h4{font-family:var(--serif); font-size:1rem; margin:0 0 10px; font-weight:600}
+  .ruta ol{margin:0; padding-left:20px; font-size:.88rem; color:var(--ink-dim)}
+  .ruta li{margin-bottom:5px}
+  .ruta li b{color:var(--ink)}
+  .ruta li.hoy{color:var(--ink)}
+  footer{margin-top:34px; font-size:.78rem; color:var(--ink-soft)}
+
+  /* ---------- instrumento elegido (R0) ---------- */
+  .instr-bar{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;
+             font-size:.82rem; color:var(--ink-soft); margin:0 0 20px; padding-bottom:10px; border-bottom:1px dashed var(--line)}
+  .instr-bar b{color:var(--ink); font-weight:600}
+  .instr-bar a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px; padding:6px 2px}
+  .instr-bar a:hover{color:var(--ink)}
+  .tiras-m{height:20px; position:relative; margin-top:5px}
+  .tiras-m.on .tira{opacity:1}
+  .guitarra .neck{--ch:36px}
+  .guitarra .dot{width:24px; height:24px}
+</style>
+<link rel="stylesheet" href="../comun/curso.css">
+<script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow.js" onerror="window.__noVex=true"></script>
+<style>
+  /* ---------- propio de «Figuras y compás» ---------- */
+  .partitura{background:#f4ece0; border-radius:3px; box-shadow:0 2px 10px rgba(0,0,0,.35); overflow-x:auto; transform:rotate(-.2deg); min-height:40px}
+  .partitura svg{display:block}
+  .staff-fallback{padding:14px; color:#6b5f52; font-size:.85rem; margin:0}
+  .linea{position:relative; display:flex; gap:6px; margin:16px 0 4px; user-select:none}
+  .bar{flex:1 1 0; min-width:0; background:var(--panel); border:1px solid var(--line); border-radius:4px; padding:6px 0 8px; position:relative}
+  .bar .etq{position:absolute; top:-17px; left:2px; font-size:.68rem; color:var(--ink-soft); letter-spacing:.06em}
+  .pulsos{display:grid; grid-template-columns:repeat(4,1fr)}
+  .pulsos span{display:flex; flex-direction:column; align-items:center; gap:4px; font-size:.72rem; color:var(--ink-soft)}
+  .pulsos i{width:16px; height:16px; border-radius:50%; background:#3a3029; border:1px solid #5a4a3c; transition:background .08s, transform .08s}
+  .pulsos span:first-child i{width:22px; height:22px; margin-top:-3px}
+  .pulsos span.on i{background:var(--ink); transform:scale(1.18)}
+  .pulsos span:first-child.on i{background:var(--uno)}
+  .figs{position:relative; height:22px; margin:9px 6px 0}
+  .figs b{position:absolute; top:0; height:22px; border-radius:3px; background:#4a3f35; border-left:3px solid var(--neutro); transition:background .08s}
+  .figs b.on{background:#8f8578}
+  .cabezal{position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--ink); left:0; opacity:0; pointer-events:none; border-radius:1px; box-shadow:0 0 6px rgba(243,235,224,.6)}
+  .linea.sonando .cabezal{opacity:1}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 4px}
+  .chips .btn{min-width:70px}
+  .opciones{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0}
+  .opciones .btn{min-width:54px}
+  .elige{display:grid; gap:8px; margin:12px 0 0}
+  .elige button{background:#f4ece0; border:2px solid transparent; border-radius:4px; padding:0; cursor:pointer; text-align:left}
+  .elige button:hover{border-color:#8f8578}
+  .elige button.ok{border-color:#7fbf6a}
+  .elige button.no{border-color:#d0786a; opacity:.7}
+  .elige .letra{display:block; font-size:.72rem; color:#6b5f52; padding:4px 8px 0; font-weight:700}
+  .arbol{display:grid; gap:4px; margin:12px 0 6px}
+  .arbol .fila{display:grid; gap:4px; align-items:center}
+  .arbol .fila span{min-width:0; min-height:26px; overflow:hidden; background:var(--panel2); border:1px solid var(--line); border-radius:3px; font-size:.74rem; text-align:center; padding:5px 2px; color:var(--ink-dim)}
+  .arbol .fila em{font-style:normal; font-size:.72rem; color:var(--ink-soft)}
+  .grande{font-size:1.02rem; padding:16px 20px; min-width:150px}
+  .tap{width:100%; font-size:1.05rem; padding:22px 10px; margin-top:12px; touch-action:manipulation; background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:6px; font-family:inherit}
+  .tap.golpe{background:#4a3f35}
+  .resto{font-size:.84rem; color:var(--ink-dim); margin:8px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="instr-bar"><span>Instrumento: <b id="instr-nombre"></b></span> <a id="instr-cambiar" href="../index.html">Cambiar instrumento</a></p>
+
+  <header>
+    <p class="kicker" id="kicker"></p>
+    <h1>Figuras y compás</h1>
+    <svg class="squiggle" viewBox="0 0 150 7" fill="none" aria-hidden="true">
+      <path d="M1 4.2c13-2.4 26 1.9 40-.6 15-2.5 23 1.8 38 .7 14-1 22 2.2 36-.3 11-1.8 18 .5 33 .8"
+            stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <p class="intro">Aquí no suena ninguna nota: solo el <b>metrónomo</b>. Así la duración se oye tal como es, la distancia entre un golpe y el siguiente.</p>
+    <p class="proposito" id="proposito"></p>
+  </header>
+
+  <nav role="tablist">
+    <button class="tab" role="tab" data-paso="pulso" aria-selected="true">El pulso</button>
+    <button class="tab" role="tab" data-paso="figuras" aria-selected="false">Cuánto dura cada figura</button>
+    <button class="tab" role="tab" data-paso="mezcla" aria-selected="false">Figuras juntas</button>
+    <button class="tab" role="tab" data-paso="compas" aria-selected="false">Armar un compás</button>
+  </nav>
+
+  <p class="say" id="say"></p>
+  <p class="pista" id="pista"></p>
+
+  <div id="zona-chips"></div>
+  <div class="partitura" id="partitura" hidden></div>
+  <div class="linea" id="linea"><div class="cabezal" id="cabezal"></div></div>
+
+  <div class="row" id="botones">
+    <button class="btn" id="tgl-sonido" aria-pressed="true">Sonido</button>
+    <button class="btn grande" id="btn-oir">▶ Escuchar</button>
+  </div>
+  <div id="zona-tap"></div>
+
+  <div id="card-slot"></div>
+
+  <div class="ruta">
+    <h4>Por dónde va el curso</h4>
+    <ol id="ruta"></ol>
+    <div class="nav-lecc" id="nav-lecc"></div>
+  </div>
+
+  <footer id="pie">El metrónomo marca 84 tiempos por minuto. El golpe más agudo es el tiempo 1; el más seco y brillante, el ataque de cada figura.</footer>
+</div>
+
+<script src="../comun/instrumento.js"></script>
+<script src="../comun/sonido.js"></script>
+<script src="../comun/curso.js"></script>
+<script>
+/* ===== instrumento elegido (R0) ===== */
+const AQUI = 'prototipos/u1-figuras.html';
+const INSTR = Instrumento.exigir('../', AQUI);
+const CONF = INSTR ? Instrumento.LISTA[INSTR] : Instrumento.LISTA.bajo;
+
+/* ===== figuras ===== */
+const NEGRA = 60/84;                 // 84 tiempos por minuto
+const FIG = {
+  redonda:{t:4,  vf:'w', ing:'whole note',   art:'una redonda'},
+  blanca: {t:2,  vf:'h', ing:'half note',    art:'una blanca'},
+  negra:  {t:1,  vf:'q', ing:'quarter note', art:'una negra'},
+  corchea:{t:.5, vf:'8', ing:'eighth note',  art:'una corchea'},
+};
+const ORDEN = ['redonda','blanca','negra','corchea'];
+const llena = f => Array.from({length: 4/FIG[f].t}, ()=> f);
+const tiempos = n => `${n===.5 ? 'medio' : String(n).replace('.', ',')} tiempo${n===1||n===.5 ? '' : 's'}`;
+const suma = bar => bar.reduce((s,f)=> s + FIG[f].t, 0);
+
+/* ===== estado ===== */
+let paso = 'pulso';
+let actual = null;                   // compases que se oyen con «Escuchar»
+let oidoPulso = false, pulsoRespondido = false;
+let figVista = null;                 // figura elegida en «Cuánto dura»
+let nombradas = new Set();
+let intentosFig = 0;
+let ejMezcla = null, intentosMezcla = 0;
+let armado = [];
+let compasCerrado = false;
+
+/* ===== sonido y movimiento ===== */
+Sonido.configurar(INSTR);
+let anim = null, timers = [];
+function cortar(){
+  Sonido.pararTodo();
+  if(anim) cancelAnimationFrame(anim); anim = null;
+  timers.forEach(clearTimeout); timers = [];
+  document.getElementById('linea').classList.remove('sonando');
+  document.querySelectorAll('.pulsos span.on, .figs b.on').forEach(e=> e.classList.remove('on'));
+}
+/* Toca compases de 4/4: metrónomo (acento en el 1) y un golpe distinto en el
+   ataque de cada figura. Antes corta todo lo que sonaba. */
+const MARGEN = .12;
+function reproducir(compases, opts){
+  opts = opts || {};
+  cortar();
+  pintarLinea(compases, opts.etiquetas);
+  const total = compases.length * 4 * NEGRA;
+  compases.forEach((bar, c)=>{
+    const t0 = MARGEN + c*4*NEGRA;
+    for(let i=0;i<4;i++) Sonido.golpe(t0 + i*NEGRA, i===0 ? 'acento' : 'pulso');
+    let t = 0;
+    (bar || []).forEach(f=>{ if(opts.figuras !== false) Sonido.golpe(t0 + t*NEGRA, 'figura'); t += FIG[f].t; });
+  });
+  const linea = document.getElementById('linea'), cab = document.getElementById('cabezal');
+  const inicio = performance.now() + MARGEN*1000;
+  const bars = Array.from(linea.querySelectorAll('.bar'));
+  linea.classList.add('sonando');
+  function cuadro(){
+    const s = (performance.now() - inicio)/1000;
+    if(s >= total + .15){ cortarVisual(); if(opts.alTerminar) opts.alTerminar(); return; }
+    const c = Math.max(0, Math.min(compases.length-1, Math.floor(s/(4*NEGRA))));
+    const dentro = Math.max(0, s - c*4*NEGRA) / NEGRA;          // tiempos dentro del compás
+    const b = bars[c];
+    if(b){
+      cab.style.left = (b.offsetLeft + 6 + (b.clientWidth-12) * Math.min(dentro,4)/4) + 'px';
+      b.querySelectorAll('.pulsos span').forEach((sp,i)=> sp.classList.toggle('on', s>=0 && dentro >= i && dentro < i + .22));
+      b.querySelectorAll('.figs b').forEach(fb=>{ const a = +fb.dataset.a, d = +fb.dataset.d; fb.classList.toggle('on', s>=0 && dentro >= a && dentro < a + d); });
+      bars.forEach((o,k)=>{ if(k!==c) o.querySelectorAll('.on').forEach(e=> e.classList.remove('on')); });
+    }
+    anim = requestAnimationFrame(cuadro);
+  }
+  anim = requestAnimationFrame(cuadro);
+  return inicio;
+}
+function cortarVisual(){
+  if(anim) cancelAnimationFrame(anim); anim = null;
+  document.getElementById('linea').classList.remove('sonando');
+  document.querySelectorAll('.pulsos span.on, .figs b.on').forEach(e=> e.classList.remove('on'));
+}
+
+/* ===== línea de tiempo ===== */
+function pintarLinea(compases, etiquetas){
+  const l = document.getElementById('linea');
+  l.querySelectorAll('.bar').forEach(b=> b.remove());
+  compases.forEach((bar, c)=>{
+    const d = document.createElement('div'); d.className = 'bar';
+    let figs = '', t = 0;
+    (bar || []).forEach(f=>{ figs += `<b data-a="${t}" data-d="${FIG[f].t}" style="left:${t/4*100}%; width:calc(${FIG[f].t/4*100}% - 3px)"></b>`; t += FIG[f].t; });
+    d.innerHTML = `${etiquetas && etiquetas[c] ? `<span class="etq">${etiquetas[c]}</span>` : ''}<div class="pulsos">${[1,2,3,4].map(n=>`<span><i></i>${n}</span>`).join('')}</div>${bar ? `<div class="figs">${figs}</div>` : ''}`;
+    l.appendChild(d);
+  });
+}
+
+/* ===== pentagrama rítmico (VexFlow) ===== */
+const INK = '#2b2319';
+function hayVex(){ return !window.__noVex && typeof Vex !== 'undefined' && Vex.Flow; }
+function dibujarRitmo(div, bar, opts){
+  opts = opts || {};
+  div.innerHTML = '';
+  if(!hayVex()){ div.innerHTML = '<p class="staff-fallback">No se pudo cargar el pentagrama. Revisa la conexión a internet y recarga la página.</p>'; return; }
+  const VF = Vex.Flow;
+  const ancho = Math.max(260, Math.min(div.clientWidth || 340, 560));
+  try{
+    const r = new VF.Renderer(div, VF.Renderer.Backends.SVG);
+    r.resize(ancho, opts.alto || 120);
+    const ctx = r.getContext(); ctx.setFillStyle(INK); ctx.setStrokeStyle(INK);
+    const st = new VF.Stave(8, opts.y === undefined ? 10 : opts.y, ancho - 18);
+    st.addClef('percussion');
+    if(opts.compas) st.addTimeSignature('4/4');
+    st.setContext(ctx).draw();
+    if(!bar.length) return;
+    const notas = bar.map(f=> new VF.StaveNote({keys:['b/4'], duration:FIG[f].vf, clef:'percussion', stem_direction:1}));
+    const resto = 4 - suma(bar);
+    const v = new VF.Voice({num_beats:4, beat_value:4}).setStrict(false);
+    v.addTickables(notas);
+    const vigas = VF.Beam.generateBeams(notas, {stem_direction:1});
+    new VF.Formatter().joinVoices([v]).format([v], (ancho - 18 - (st.getNoteStartX() - 8) - 20) * (suma(bar) >= 4 || !opts.parcial ? 1 : Math.max(.25, suma(bar)/4)));
+    v.draw(ctx, st);
+    vigas.forEach(b=> b.setContext(ctx).draw());
+  }catch(e){ console.warn(e); div.innerHTML = '<p class="staff-fallback">No se pudo dibujar el ritmo en este tamaño de pantalla.</p>'; }
+}
+function mostrarPartitura(bar, opts){
+  const d = document.getElementById('partitura'); d.hidden = false;
+  dibujarRitmo(d, bar, opts);
+}
+function sinPartitura(){ const d = document.getElementById('partitura'); d.hidden = true; d.innerHTML = ''; }
+
+/* ===== textos ===== */
+function say(h){ document.getElementById('say').innerHTML = h; }
+function pista(t){ document.getElementById('pista').textContent = t || ''; }
+function card(h){ document.getElementById('card-slot').innerHTML = h ? `<div class="card">${h}</div>` : ''; }
+function chips(h){ document.getElementById('zona-chips').innerHTML = h || ''; }
+function tapZona(h){ document.getElementById('zona-tap').innerHTML = h || ''; }
+const $ = id => document.getElementById(id);
+
+/* ===== paso 1: el pulso ===== */
+function pintarPulso(){
+  cortar(); sinPartitura(); chips(''); tapZona(''); card('');
+  oidoPulso = false; pulsoRespondido = false;
+  actual = {compases:[null, null]};
+  pintarLinea(actual.compases);
+  say(`<span class="big">Pulsa «Escuchar».</span> <span class="note">Son golpes de metrónomo, sin ninguna nota. Fíjate si todos suenan igual.</span>`);
+  pista('Los círculos se encienden con cada golpe.');
+}
+function alOirPulso(){
+  if(oidoPulso) return;
+  oidoPulso = true;
+  say(`<span class="big">¿Cuál de los cuatro golpes suena distinto, más agudo y fuerte?</span> <span class="note">Puedes volver a escuchar.</span>`);
+  card(`<p class="sub">elige el número del golpe</p><div class="opciones">${[1,2,3,4].map(n=>`<button class="btn" data-g="${n}">${n}</button>`).join('')}</div>`);
+  document.querySelectorAll('#card-slot [data-g]').forEach(b=> b.addEventListener('click', ()=> responderPulso(+b.dataset.g)));
+}
+function responderPulso(n){
+  if(pulsoRespondido) return;
+  if(n !== 1){ Logro.mal(); say(`<span class="big">Elegiste el ${n}.</span> <span class="note">Escucha otra vez: el golpe distinto es el que abre cada grupo de cuatro.</span>`); return; }
+  pulsoRespondido = true;
+  Logro.bien();
+  say(`<span class="big">El 1.</span> <span class="note">Cada grupo de cuatro empieza con un golpe más marcado.</span>`);
+  card(`<h3>Pulso, acento y compás <span style="color:var(--ink-dim);font-size:1rem">beat · accent · bar</span></h3>
+    <p class="sub">la regla que mide el tiempo</p>
+    <p>Cada golpe parejo es un <b>pulso</b> o <b>tiempo</b> (beat). El golpe más marcado es el <b>acento</b> (accent), y cae siempre en el tiempo 1.</p>
+    <p>Del acento al siguiente acento hay un <b>compás</b> (bar o measure): aquí, cuatro tiempos. Oíste dos compases seguidos.</p>
+    <p class="nota-pie">Antes de medir duraciones, siéntelo en el cuerpo: toca el botón de abajo junto con cada golpe.</p>
+    <div class="row"><button class="btn" id="btn-tap">Tocar junto al pulso</button></div>`);
+  $('btn-tap').addEventListener('click', empezarTap);
+}
+/* Un compás para escuchar y dos para tocar junto al metrónomo. */
+let taps = [], tapInicio = 0, tapActivo = false;
+function empezarTap(){
+  taps = []; tapActivo = true;
+  tapZona(`<button class="tap" id="tap">Toca aquí con cada golpe</button>`);
+  const b = $('tap');
+  b.addEventListener('pointerdown', e=>{
+    e.preventDefault();
+    if(!tapActivo) return;
+    taps.push((performance.now() - tapInicio)/1000);
+    b.classList.add('golpe'); setTimeout(()=> b.classList.remove('golpe'), 90);
+  });
+  say(`<span class="big">Escucha un compás y toca en los dos siguientes.</span> <span class="note">Un toque por golpe, también en el 1.</span>`);
+  tapInicio = reproducir([null, null, null], {etiquetas:['escucha','toca','toca'], alTerminar: evaluarTap});
+  b.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function evaluarTap(){
+  tapActivo = false;
+  const golpes = Array.from({length:8}, (_,i)=> (4 + i) * NEGRA);
+  let ok = 0, desv = [];
+  golpes.forEach(g=>{
+    let mejor = null;
+    taps.forEach(t=>{ if(mejor === null || Math.abs(t-g) < Math.abs(mejor-g)) mejor = t; });
+    if(mejor !== null && Math.abs(mejor - g) <= .16){ ok++; desv.push(mejor - g); }
+  });
+  const media = desv.length ? desv.reduce((a,b)=>a+b,0)/desv.length : 0;
+  const tend = Math.abs(media) < .04 ? '' : media < 0 ? ' Tiendes a adelantarte un poco.' : ' Tiendes a llegar un poco tarde.';
+  if(ok >= 6){
+    Logro.bien({primera: ok === 8, texto: ok === 8 ? '¡A tiempo!' : undefined});
+    say(`<span class="big">${ok} de 8 a tiempo.</span> <span class="note">Seguiste el pulso.${tend} Ahora a medir cuánto dura cada figura.</span>`);
+    tapZona(`<div class="row"><button class="btn" id="btn-sig">Siguiente: cuánto dura cada figura →</button> <button class="btn" id="btn-otra">Otra vez</button></div>`);
+    $('btn-sig').addEventListener('click', ()=> setPaso('figuras'));
+  }else{
+    Logro.mal();
+    say(`<span class="big">${ok} de 8 a tiempo.</span> <span class="note">${taps.length < 5 ? 'Tocaste pocas veces: un toque por cada golpe, desde el primero del segundo compás.' : 'Intenta acompañar el golpe en vez de reaccionar a él.' + tend}</span>`);
+    tapZona(`<div class="row"><button class="btn" id="btn-otra">Probar otra vez</button></div>`);
+  }
+  $('btn-otra').addEventListener('click', empezarTap);
+}
+
+/* ===== paso 2: cuánto dura cada figura ===== */
+const LETRA_FIG = {redonda:'A', blanca:'B', negra:'C', corchea:'D'};
+function pintarFiguras(){
+  cortar(); tapZona(''); card('');
+  figVista = null;
+  pintarChips();
+  mostrarPartitura([]);
+  pintarLinea([null, null]);
+  actual = null;
+  say(`<span class="big">Elige una figura y escúchala.</span> <span class="note">Además del metrónomo suena un golpe más seco cada vez que empieza la figura.</span>`);
+  pista('Cuenta cuántas veces suena ese golpe seco en cada compás.');
+}
+function pintarChips(){
+  chips(`<div class="chips">${ORDEN.map(f=>`<button class="btn" data-f="${f}" aria-pressed="${f===figVista}">${nombradas.has(f) ? f[0].toUpperCase()+f.slice(1) : 'Figura ' + LETRA_FIG[f]}</button>`).join('')}</div>`);
+  document.querySelectorAll('#zona-chips [data-f]').forEach(b=> b.addEventListener('click', ()=> elegirFigura(b.dataset.f)));
+}
+function elegirFigura(f){
+  figVista = f; intentosFig = 0;
+  pintarChips();
+  const bar = llena(f);
+  mostrarPartitura(bar);
+  actual = {compases:[bar, bar]};
+  reproducir(actual.compases);
+  if(nombradas.has(f)){ cardFigura(f); return; }
+  say(`<span class="big">¿Cuántas veces empieza la figura ${LETRA_FIG[f]} en un compás?</span> <span class="note">Puedes volver a escuchar con «Escuchar».</span>`);
+  card(`<p class="sub">ataques de la figura en un compás de cuatro tiempos</p><div class="opciones">${[1,2,4,8].map(n=>`<button class="btn" data-n="${n}">${n}</button>`).join('')}</div>`);
+  document.querySelectorAll('#card-slot [data-n]').forEach(b=> b.addEventListener('click', ()=> responderFigura(+b.dataset.n)));
+}
+function responderFigura(n){
+  const f = figVista, cuantas = 4 / FIG[f].t;
+  if(n !== cuantas){
+    intentosFig++; Logro.mal();
+    say(`<span class="big">Contaste ${n}.</span> <span class="note">${n > cuantas ? 'Son menos: cuenta solo el golpe seco, no los del metrónomo.' : 'Son más: algunos golpes secos caen entre dos golpes del metrónomo.'} Escucha otra vez.</span>`);
+    reproducir(actual.compases);
+    return;
+  }
+  Logro.bien({primera: intentosFig === 0});
+  nombradas.add(f);
+  pintarChips();
+  cardFigura(f);
+}
+function cardFigura(f){
+  const F = FIG[f], cuantas = 4 / F.t;
+  say(`<span class="big">${cuantas} por compás: cada una dura ${tiempos(F.t)}.</span> <span class="note">${f==='corchea' ? 'Dos corcheas caben en un tiempo: una cae con el golpe y la otra justo en medio.' : f==='redonda' ? 'Suena una vez y ocupa el compás entero.' : 'De un ataque al siguiente ' + (F.t===1 ? 'pasa ' : 'pasan ') + tiempos(F.t) + '.'}</span>`);
+  const quedan = ORDEN.filter(x=> !nombradas.has(x));
+  card(`<h3>La ${f} <span style="color:var(--ink-dim);font-size:1rem">${F.ing}</span></h3>
+    <p class="sub">dura ${tiempos(F.t)}</p>
+    <p>Esa figura se llama <b>${f}</b> (${F.ing}). Su duración se mide en tiempos del metrónomo: la ${f} dura <b>${tiempos(F.t)}</b>, así que en un compás de cuatro tiempos caben ${cuantas}.</p>
+    ${quedan.length ? `<p class="nota-pie">Quedan ${quedan.length === 1 ? 'una figura' : quedan.length + ' figuras'} por descubrir: ${quedan.map(x=> 'la ' + LETRA_FIG[x]).join(', ')}.</p>` : ''}`);
+  if(!quedan.length) setTimeout(cardArbol, 1400);
+}
+function cardArbol(){
+  if(paso !== 'figuras') return;
+  const fila = (f, n) => `<div class="fila" style="grid-template-columns:repeat(${n},minmax(0,1fr)) 92px">${Array.from({length:n},()=>`<span>${n>4 ? '' : f}</span>`).join('')}<em>${n} ${f}${n>1 ? 's' : ''} · ${tiempos(FIG[f].t)} c/u</em></div>`;
+  card(`<h3>Cada figura vale la mitad de la anterior</h3>
+    <p class="sub">redonda · blanca · negra · corchea</p>
+    <div class="arbol">${fila('redonda',1)}${fila('blanca',2)}${fila('negra',4)}${fila('corchea',8)}</div>
+    <p>Una redonda dura lo mismo que dos blancas; una blanca, lo mismo que dos negras; una negra, lo mismo que dos corcheas. Cada fila llena el mismo compás.</p>
+    <p class="nota-pie">En la notación, la duración se ve en el dibujo: la redonda es una cabeza hueca sola, la blanca le agrega una plica (el palito), la negra tiene la cabeza rellena y la corchea suma un gancho, o una barra que une varias corcheas.</p>
+    <div class="row"><button class="btn" id="btn-sig">Siguiente: figuras juntas →</button></div>`);
+  $('btn-sig').addEventListener('click', ()=> setPaso('mezcla'));
+}
+
+/* ===== paso 3: figuras juntas ===== */
+const RITMOS = [
+  ['blanca','negra','negra'], ['negra','negra','blanca'], ['negra','blanca','negra'],
+  ['corchea','corchea','negra','blanca'], ['blanca','corchea','corchea','negra'], ['negra','corchea','corchea','negra','negra'],
+  ['negra','negra','corchea','corchea','negra'], ['corchea','corchea','corchea','corchea','blanca'], ['blanca','negra','corchea','corchea'],
+  ['negra','corchea','corchea','corchea','corchea','negra'], ['redonda'], ['blanca','blanca'],
+];
+const igual = (a,b) => a.length===b.length && a.every((x,i)=> x===b[i]);
+function pintarMezcla(){
+  cortar(); chips(''); tapZona(''); card('');
+  nuevoMezcla();
+}
+function nuevoMezcla(){
+  cortar();
+  let r;
+  do{ r = RITMOS[Math.floor(Math.random()*RITMOS.length)]; }while(ejMezcla && igual(r, ejMezcla.ok));
+  const otros = RITMOS.filter(x=> !igual(x, r)).sort(()=> Math.random()-.5).slice(0,2);
+  const opciones = [r, ...otros].sort(()=> Math.random()-.5);
+  ejMezcla = {ok:r, opciones}; intentosMezcla = 0;
+  sinPartitura();
+  actual = {compases:[r, r]};
+  pintarLinea([null, null]);
+  say(`<span class="big">Escucha el ritmo y elige cómo se escribe.</span> <span class="note">Suena dos veces el mismo compás. Puedes repetirlo.</span>`);
+  pista('Escucha dónde caen los golpes secos respecto del metrónomo: con el golpe, entre dos golpes o mucho después.');
+  card(`<p class="sub">¿cuál de los tres suena así?</p><div class="elige" id="elige">${opciones.map((o,i)=>`<button data-i="${i}"><span class="letra">${'ABC'[i]}</span><div class="mini" id="mini${i}"></div></button>`).join('')}</div>
+    <div class="row"><button class="btn" id="btn-otro">Otro ritmo</button></div>`);
+  opciones.forEach((o,i)=> dibujarRitmo($('mini'+i), o, {alto:100, y:0}));
+  document.querySelectorAll('#elige [data-i]').forEach(b=> b.addEventListener('click', ()=> elegirMezcla(+b.dataset.i, b)));
+  $('btn-otro').addEventListener('click', nuevoMezcla);
+  setTimeout(()=>{ if(paso==='mezcla') reproducir(actual.compases); }, 300);
+}
+const describir = bar => bar.map(f=> f).join(', ');
+function elegirMezcla(i, btn){
+  const o = ejMezcla.opciones[i];
+  if(igual(o, ejMezcla.ok)){
+    Logro.bien({primera: intentosMezcla === 0});
+    btn.classList.add('ok');
+    actual = {compases:[o, o]};
+    reproducir(actual.compases);
+    say(`<span class="big">Es la ${'ABC'[i]}: ${describir(o)}.</span> <span class="note">Mira la línea de abajo: cada barra dura lo que su figura, y todas juntas llenan los cuatro tiempos.</span>`);
+    return;
+  }
+  intentosMezcla++; Logro.mal();
+  btn.classList.add('no');
+  actual = {compases:[o]};
+  say(`<span class="big">La ${'ABC'[i]} es ${describir(o)}.</span> <span class="note">Así suena la que elegiste; compárala con el ritmo pedido (botón «Escuchar»).</span>`);
+  reproducir([o], {alTerminar: ()=>{ actual = {compases:[ejMezcla.ok, ejMezcla.ok]}; }});
+}
+
+/* ===== paso 4: armar un compás ===== */
+function pintarCompas(){
+  cortar(); tapZona(''); card('');
+  armado = []; compasCerrado = false;
+  pintarArmado();
+  say(`<span class="big">Llena el compás tocando figuras.</span> <span class="note">Fíjate en los dos números del principio: cuando el compás se llene, verás qué significan.</span>`);
+  pista('Puedes mezclar las figuras como quieras.');
+}
+function pintarArmado(){
+  chips(`<div class="chips">${ORDEN.map(f=>`<button class="btn" data-f="${f}">+ ${f}</button>`).join('')}<button class="btn" id="btn-borrar">Borrar</button></div>
+    <p class="resto" id="resto"></p>`);
+  document.querySelectorAll('#zona-chips [data-f]').forEach(b=> b.addEventListener('click', ()=> agregar(b.dataset.f)));
+  $('btn-borrar').addEventListener('click', pintarCompas);
+  mostrarPartitura(armado, {compas:true, parcial:true});
+  pintarLinea([armado]);
+  actual = armado.length ? {compases:[armado.slice(), armado.slice()]} : null;
+  const s = suma(armado);
+  $('resto').textContent = s >= 4 ? 'El compás está lleno: 4 tiempos.' : `Llevas ${tiempos(s).replace('0 tiempos','0 tiempos')}; ${4-s===1||4-s===.5 ? 'falta' : 'faltan'} ${tiempos(4 - s)}.`;
+}
+function agregar(f){
+  if(compasCerrado){ pintarCompas(); }
+  const s = suma(armado);
+  if(s + FIG[f].t > 4){
+    Logro.mal({texto:'No cabe'});
+    say(`<span class="big">${f[0].toUpperCase()+f.slice(1)} no cabe.</span> <span class="note">Dura ${tiempos(FIG[f].t)} y ${4-s===1||4-s===.5 ? 'queda' : 'quedan'} ${tiempos(4 - s)}. Elige una figura más corta.</span>`);
+    return;
+  }
+  armado.push(f);
+  cortar();
+  pintarArmado();
+  if(suma(armado) === 4){
+    compasCerrado = true;
+    Logro.bien({texto:'¡Compás completo!'});
+    reproducir([armado, armado]);
+    say(`<span class="big">Compás lleno: ${describir(armado)}.</span> <span class="note">Así suena, dos veces seguidas.</span>`);
+    card(`<h3>El compás de 4/4 <span style="color:var(--ink-dim);font-size:1rem">time signature</span></h3>
+      <p class="sub">cuatro por cuatro</p>
+      <p>Los dos números del principio son la <b>indicación de compás</b> (time signature). El de arriba, el <b>numerador</b>, dice <b>cuántos tiempos</b> tiene cada compás: 4. El de abajo, el <b>denominador</b>, dice <b>qué figura vale un tiempo</b>: 4 es la negra, porque es la cuarta parte de una redonda.</p>
+      <p>Por eso no se pudo pasar de cuatro tiempos: cuando el compás se llena, se cierra con una <b>barra de compás</b> (bar line) y empieza el siguiente.</p>
+      <p class="nota-pie">Cuando una parte del compás no suena, también se escribe: con silencios. Es lo siguiente, junto con el puntillo y la ligadura.</p>
+      <div class="row"><button class="btn" id="btn-otro2">Armar otro</button></div>`);
+    $('btn-otro2').addEventListener('click', pintarCompas);
+  }else{
+    say(`<span class="big">+ ${f}: ${tiempos(FIG[f].t)}.</span> <span class="note">${4-suma(armado)===1||4-suma(armado)===.5 ? 'Falta' : 'Faltan'} ${tiempos(4 - suma(armado))} para llenar el compás.</span>`);
+  }
+}
+
+/* ===== navegación ===== */
+function setPaso(p){
+  cortar();
+  paso = p;
+  document.querySelectorAll('.tab').forEach(t=> t.setAttribute('aria-selected', String(t.dataset.paso===p)));
+  pista('');
+  if(p==='pulso') pintarPulso();
+  else if(p==='figuras') pintarFiguras();
+  else if(p==='mezcla') pintarMezcla();
+  else if(p==='compas') pintarCompas();
+}
+document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=> setPaso(t.dataset.paso)));
+$('btn-oir').addEventListener('click', ()=>{
+  if(paso==='pulso'){ reproducir(actual.compases, {alTerminar: alOirPulso}); return; }
+  if(!actual){ say(`<span class="big">Primero elige una figura.</span>`); return; }
+  reproducir(actual.compases);
+});
+$('tgl-sonido').addEventListener('click', e=>{
+  Sonido.activo = !Sonido.activo;
+  if(!Sonido.activo) cortar();
+  e.currentTarget.setAttribute('aria-pressed', String(Sonido.activo));
+});
+window.addEventListener('resize', ()=>{ if(paso==='compas') mostrarPartitura(armado, {compas:true, parcial:true}); else if(paso==='figuras' && figVista) mostrarPartitura(llena(figVista)); });
+
+/* ===== arranque ===== */
+if(INSTR){
+  document.body.classList.add(INSTR);
+  $('instr-nombre').textContent = CONF.nombre;
+  $('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
+  Curso.montar('R8', INSTR, CONF.articulo);
+  setPaso('pulso');
+}
+</script>
+</body>
+</html>
