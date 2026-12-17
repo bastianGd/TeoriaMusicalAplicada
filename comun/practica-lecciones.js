@@ -513,4 +513,30 @@
       {titulo:'Sol mixolidio', bpm:66, pasos:[b2, 'La nota característica es el Fa (la ♭7): dale peso y vuelve a Sol.'], notas:ida(SOL), consejo:'Suena a rock y a blues: toca Sol – Fa – Sol varias veces y lo vas a reconocer.'},
     ];
   };
+  D.R17 = inst=>{
+    const Q = (m, nombre, t, d)=> ({m, nombre, t, d});
+    const A = (ms, nombre, t, d)=> ({ms, m: ms[0], nombre, t, d});
+    let tr, ped, p1, p2;
+    if(inst === 'teclado'){
+      tr = [A([43,59,62,67],'G','izq. Sol · der. Si-Re-Sol',4), A([50,57,62,66],'D','izq. Re · der. La-Re-Fa♯',4), A([52,59,64,67],'Em','izq. Mi · der. Si-Mi-Sol',4), A([48,60,64,67],'C','izq. Do · der. Do-Mi-Sol',4)];
+      ped = [A([48,60,64,67],'C','izq. Do · der. Do-Mi-Sol',4), A([48,60,65,69],'F/C','izq. Do · der. Do-Fa-La',4), A([48,59,62,67],'G/C','izq. Do · der. Si-Re-Sol',4), A([48,60,64,67],'C','izq. Do · der. Do-Mi-Sol',4)];
+      p1 = ['Es C – G – Am – F de la Unidad 6, transportado a Sol mayor: I – V – vi – IV.', 'Mano izquierda: la fundamental. Mano derecha: el acorde en la posición más cercana.'];
+      p2 = ['La mano izquierda se queda en Do todo el ejercicio: es la nota pedal.', 'La derecha cambia: Do-Mi-Sol, Do-Fa-La, Si-Re-Sol y vuelve.'];
+    }else if(inst === 'guitarra'){
+      tr = [A([43,47,50,55,59,67],'G','320003',4), A([50,57,62,66],'D','xx0232',4), A([40,47,52,55,59,64],'Em','022000',4), A([48,52,55,60,64],'C','x32010',4)];
+      ped = [A([48,52,55,60,64],'C','x32010',4), A([48,53,57,60,65],'F/C','x33211',4), A([48,50,55,59,67],'G/C','x30003',4), A([48,52,55,60,64],'C','x32010',4)];
+      p1 = ['Es C – G – Am – F de la Unidad 6, transportado a Sol mayor: I – V – vi – IV.', 'Las cifras dicen el traste de cada cuerda, de la 6.ª a la 1.ª (x = no se toca).', 'Atajo: con capotraste en el traste 7, las formas de C – G – Am – F suenan en Sol.'];
+      p2 = ['El dedo 3 se queda en la 5.ª cuerda, traste 3 (Do) en los cuatro acordes: es la nota pedal.', 'Un rasgueo por compás y deja sonar.'];
+    }else{
+      tr = [Q(31,'Sol','4.ª · 3',4), Q(38,'Re','2.ª · 0',4), Q(28,'Mi','4.ª · 0',4), Q(36,'Do','3.ª · 3',4)];
+      ped = [0,1,2,3].flatMap(()=> [0,1,2,3].map(()=> Q(36,'Do','3.ª · 3',1)));
+      p1 = ['Es C – G – Am – F de la Unidad 6, transportado a Sol mayor: G – D – Em – C. Toca la fundamental de cada uno.', 'Sol: 4.ª cuerda traste 3 · Re: 2.ª al aire · Mi: 4.ª al aire · Do: 3.ª traste 3.'];
+      p2 = ['Ahora tú haces la nota pedal: Do en negras durante cuatro compases, sin cambiar.', 'Imagina (o pide a alguien que toque) C – F – G – C arriba. El bajo no se mueve.'];
+    }
+    const c = x=> Object.assign({}, x);
+    return [
+      {titulo:'Transporta: G – D – Em – C', bpm:76, conPulso:true, pasos:p1, notas:tr.map(c), consejo:'Prueba también en Re mayor (D – A – Bm – G): es el mismo I – V – vi – IV.'},
+      {titulo:'Nota pedal: C – F/C – G/C – C', bpm:72, conPulso:true, pasos:p2, notas:ped.map(c), consejo:'Úsalo como introducción de una canción en Do: crea expectativa antes de entrar.'},
+    ];
+  };
 })();
