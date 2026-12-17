@@ -251,4 +251,25 @@
        notas:arm, consejo:'Toca solo Fa, Sol♯, La varias veces hasta que el salto te salga parejo.'},
     ];
   };
+  D.R6 = inst=>{
+    const Q = (m, nombre, t, d)=> (d ? {m, nombre, t, d} : {m, nombre, t});
+    let caja, pasos;
+    if(inst === 'teclado'){
+      caja = [Q(57,'La','dedo 1'),Q(60,'Do','dedo 2'),Q(62,'Re','dedo 3'),Q(64,'Mi','dedo 1'),Q(67,'Sol','dedo 2'),Q(69,'La','dedo 3')];
+      pasos = ['Empieza en el <b>La</b> a la izquierda del Do central.', 'Mano derecha: <b>1 2 3</b> (La, Do, Re), pasa el pulgar al Mi y sigue <b>1 2 3</b> (Mi, Sol, La).', 'Son solo teclas blancas. Fíjate que te saltas el Si y el Fa.'];
+    }else{
+      const g = inst === 'guitarra', o = g ? 12 : 0, c = g ? ['6.ª','5.ª','4.ª'] : ['4.ª','3.ª','2.ª'];
+      caja = [Q(33+o,'La',c[0]+' · 5'),Q(36+o,'Do',c[0]+' · 8'),Q(38+o,'Re',c[1]+' · 5'),Q(40+o,'Mi',c[1]+' · 7'),Q(43+o,'Sol',c[2]+' · 5'),Q(45+o,'La',c[2]+' · 7')];
+      pasos = ['Las notas dicen <b>cuerda · traste</b>. Pon la mano en el <b>traste 5</b>: dedo 1 en el traste 5, dedo 3 en el 7 y dedo 4 en el 8.', 'Dos notas por cuerda, empezando en la ' + c[0] + ' cuerda.', 'Esta «caja» es la forma más usada del mundo para improvisar: memorízala con la mano, sin mirar.'];
+    }
+    const [la, doo, re, mi, sol, la2] = caja;
+    const D2 = (x, d)=> Object.assign({}, x, {d});
+    const frase = [D2(la2,1), D2(sol,1), D2(mi,2), D2(re,1), D2(doo,1), D2(la,2)];
+    return [
+      {titulo:'La caja de La menor pentatónica', bpm:66, pasos, notas:caja.concat(caja.slice(0, 5).reverse()), consejo:'Sube y baja sin parar. Cuando salga sin mirar, ya tienes la escala de improvisar.'},
+      {titulo:'Tu primera frase', bpm:72, conPulso:true,
+       pasos:['Una frase corta de dos compases con las notas de la caja, bajando. Las dos notas largas duran <b>dos tiempos</b>.', 'Después de tocarla igual, cámbiale el orden: con estas cinco notas casi nada suena mal.'],
+       notas:frase, consejo:'Termina siempre en La: así la frase suena «cerrada».'},
+    ];
+  };
 })();
