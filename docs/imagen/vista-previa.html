@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<!-- Fuente de la imagen para compartir (1280×640). Para regenerarla, abre este
+     archivo con una ventana de 1280×640 y haz una captura de pantalla. -->
+<style>
+  :root{--bg:#15120f; --panel:#1e1915; --line:#3a2f26; --ink:#f3ebe0; --dim:#bdb2a5; --soft:#948878; --uno:#d9543f; --verde:#7fbf6a; --fret:#b9a187;
+        --serif:"Bitstream Charter","Iowan Old Style",Georgia,serif; --sans:Inter,system-ui,sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0; width:1280px; height:640px; overflow:hidden; background:var(--bg); color:var(--ink); font-family:var(--sans)}
+  .lienzo{position:relative; width:1280px; height:640px;
+    background:radial-gradient(ellipse 900px 520px at 85% 30%, #2a201a 0%, transparent 70%), var(--bg)}
+  .texto{position:absolute; left:84px; top:78px; width:600px}
+  .kicker{font-size:17px; letter-spacing:.22em; text-transform:uppercase; color:var(--soft); font-weight:600; margin:0 0 22px}
+  h1{font-family:var(--serif); font-weight:700; font-size:76px; line-height:1.02; letter-spacing:-.01em; margin:0}
+  h1 em{font-style:italic; color:var(--uno); font-weight:700}
+  .linea{width:120px; height:4px; background:var(--uno); border-radius:2px; margin:30px 0 26px}
+  .bajada{font-size:25px; line-height:1.45; color:var(--dim); margin:0; max-width:540px}
+  .bajada b{color:var(--ink); font-weight:600}
+  .chips{display:flex; gap:12px; margin-top:34px}
+  .chip{font-size:18px; font-weight:600; padding:9px 18px; border:1.5px solid var(--line); border-radius:999px; background:var(--panel); color:var(--ink)}
+  .chip i{display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--uno); margin-right:9px; vertical-align:1px}
+  .pie{position:absolute; left:84px; bottom:46px; font-size:18px; color:var(--soft); letter-spacing:.02em}
+  .pie b{color:var(--dim); font-weight:600}
+  svg.arte{position:absolute; right:0; top:0}
+</style>
+</head>
+<body>
+<div class="lienzo">
+  <div class="texto">
+    <p class="kicker">Curso gratuito · En español</p>
+    <h1>Teoría musical<br><em>aplicada</em></h1>
+    <div class="linea"></div>
+    <p class="bajada">Aprende tocando: <b>escucha, prueba y entiende</b> la teoría en tu propio instrumento.</p>
+    <div class="chips"><span class="chip"><i></i>Guitarra</span><span class="chip"><i></i>Bajo</span><span class="chip"><i></i>Teclado</span></div>
+  </div>
+  <div class="pie"><b>bastiangd.github.io</b>/TeoriaMusicalAplicada</div>
+
+  <svg class="arte" width="560" height="640" viewBox="0 0 560 640" aria-hidden="true">
+    <!-- Pentagrama con una escala de Do mayor subiendo -->
+    <g transform="translate(20,96)" stroke="#6a5949" stroke-width="2">
+      <line x1="0" y1="0" x2="520" y2="0"/><line x1="0" y1="20" x2="520" y2="20"/><line x1="0" y1="40" x2="520" y2="40"/>
+      <line x1="0" y1="60" x2="520" y2="60"/><line x1="0" y1="80" x2="520" y2="80"/>
+    </g>
+    <text x="22" y="190" font-family="FreeSerif" font-size="128" fill="#f3ebe0">𝄞</text>
+    <g fill="#f3ebe0" id="notas"></g>
+
+    <!-- Mástil -->
+    <g transform="translate(20,262)">
+      <rect x="0" y="0" width="560" height="132" rx="4" fill="#3a281c"/>
+      <rect x="0" y="0" width="10" height="132" fill="#e8dccb"/>
+      <g stroke="#b9a187" stroke-width="3" id="trastes"></g>
+      <g fill="#6a5242" id="marcas"></g>
+      <g stroke="#d6c7b2" id="cuerdas"></g>
+      <g id="dedos"></g>
+    </g>
+
+    <!-- Teclado -->
+    <g transform="translate(20,430)" id="teclas"></g>
+  </svg>
+</div>
+<script>
+  const ns='http://www.w3.org/2000/svg';
+  const el=(t,a,p)=>{const e=document.createElementNS(ns,t); for(const k in a) e.setAttribute(k,a[k]); p.appendChild(e); return e;};
+  // Notas: Do4 (línea adicional) a Do5, en pasos de 10px
+  const notas=document.getElementById('notas');
+  for(let i=0;i<8;i++){
+    const x=150+i*48, y=96+100-i*10;
+    if(i===0) el('line',{x1:x-18,y1:y,x2:x+18,y2:y,stroke:'#6a5949','stroke-width':2},notas);
+    const c = (i===0||i===2||i===4||i===7) ? '#d9543f' : '#f3ebe0';
+    el('ellipse',{cx:x,cy:y,rx:11.5,ry:8.5,transform:`rotate(-20 ${x} ${y})`,fill:c},notas);
+    const arriba = i<6;
+    el('line',{x1:arriba?x+10.5:x-10.5,y1:y,x2:arriba?x+10.5:x-10.5,y2:arriba?y-62:y+62,stroke:c,'stroke-width':2.5},notas);
+  }
+  // Mástil: trastes, marcas, cuerdas y una forma de acorde
+  const tr=document.getElementById('trastes');
+  const X=n=>10+n*88;
+  for(let n=1;n<=6;n++) el('line',{x1:X(n),y1:0,x2:X(n),y2:132},tr);
+  const mk=document.getElementById('marcas');
+  [3,5].forEach(n=>el('circle',{cx:(X(n-1)+X(n))/2,cy:66,r:8},mk));
+  const cu=document.getElementById('cuerdas');
+  for(let s=0;s<6;s++) el('line',{x1:0,y1:11+s*22,x2:560,y2:11+s*22,'stroke-width':1+s*0.45},cu);
+  const de=document.getElementById('dedos');
+  // Do mayor abierto: cuerda 5 traste 3, 4 traste 2, 2 traste 1
+  // [cuerda (1 = la más aguda, arriba), traste, color]
+  [[5,3,'#d9543f'],[4,2,'#f3ebe0'],[2,1,'#f3ebe0']].forEach(([n,f,c])=>{
+    el('circle',{cx:(X(f-1)+X(f))/2, cy:11+(n-1)*22, r:12, fill:c, stroke:'#15120f','stroke-width':2},de);
+  });
+  // Teclado: 15 blancas, Do-Mi-Sol iluminados
+  const tk=document.getElementById('teclas');
+  const W=38, H=150;
+  const luz=new Set([0,2,4]);
+  for(let i=0;i<15;i++) el('rect',{x:i*W,y:0,width:W-3,height:H,rx:4,fill:luz.has(i%7)&&i<7?'#f0b8a8':'#efe6d8'},tk);
+  const negras=[0,1,3,4,5];
+  for(let o=0;o<3;o++) negras.forEach(k=>{const i=o*7+k; if(i<14) el('rect',{x:i*W+W*0.66,y:0,width:W*0.62,height:H*0.6,rx:3,fill:'#1a1511'},tk);});
+</script>
+</body>
+</html>
