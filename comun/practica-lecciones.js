@@ -1,0 +1,184 @@
+/* Ejercicios de «Ahora en tu instrumento» para cada lección (comun/practica.js).
+   Cada función recibe el instrumento ('guitarra' | 'bajo' | 'teclado') y
+   devuelve la lista de ejercicios. Afinación estándar; teclado con el Do
+   central = Do4 (midi 60). Pensado para quien nunca tocó. */
+(function(){
+  const NOM = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+  const N = (m, t, extra)=> Object.assign({m, nombre: NOM[((m % 12) + 12) % 12], t}, extra || {});
+  const P = (nombre, t, extra)=> Object.assign({nombre, t}, extra || {});        // palmada
+  const D = Practica.DATOS;
+
+  /* Datos de cada instrumento que se repiten en varias lecciones. */
+  function cuerdas(inst){
+    if(inst === 'guitarra') return {
+      grave:'la 6.ª cuerda, Mi grave (la más gruesa)', aguda:'la 1.ª cuerda, Mi aguda (la más delgada)',
+      gMidi:40, aMidi:64, la:'la 5.ª cuerda, La', laMidi:45,
+      pulsar:'Pulsa con la púa hacia abajo, o con el pulgar.',
+      apagar:'apoya suave la palma de la mano derecha sobre las cuerdas',
+    };
+    return {
+      grave:'la 4.ª cuerda, Mi (la más gruesa)', aguda:'la 1.ª cuerda, Sol (la más delgada)',
+      gMidi:28, aMidi:43, la:'la 3.ª cuerda, La', laMidi:33,
+      pulsar:'Pulsa con los dedos índice y medio de la mano derecha, alternándolos.',
+      apagar:'apoya suave los dedos de la mano derecha sobre la cuerda',
+    };
+  }
+  const DO_CENTRAL = 'Busca el <b>Do central</b>: la tecla blanca justo a la izquierda del grupo de <b>dos teclas negras</b> que queda más al medio del teclado.';
+
+  /* ---------- R13 · El sonido ---------- */
+  D.R13 = inst=>{
+    if(inst === 'teclado') return [
+      {titulo:'Grave y agudo', bpm:50, golpes:2,
+       pasos:['Toca una tecla blanca bien a la <b>izquierda</b> del teclado y déjala sonar.', 'Ahora una bien a la <b>derecha</b>.', 'A la izquierda está lo grave (sonido «grueso»); a la derecha, lo agudo (sonido «delgado»). Eso es la <b>altura</b>.'],
+       notas:[N(48,'izquierda'), N(72,'derecha')], consejo:'Escucha con los ojos cerrados: ¿cuál sonó más «arriba»?'},
+      {titulo:'Suave y fuerte', bpm:60,
+       pasos:[DO_CENTRAL, 'Tócalo cuatro veces, una por golpe del metrónomo: las dos primeras <b>suave</b> (casi acariciando la tecla), las dos últimas <b>fuerte</b>.', 'Cambia el volumen, no la nota: eso es la <b>intensidad</b>.'],
+       notas:[N(60,'suave',{v:.18}), N(60,'suave',{v:.18}), N(60,'fuerte',{v:.75}), N(60,'fuerte',{v:.75})],
+       consejo:'En un teclado electrónico, revisa que la opción de «sensibilidad» (touch) esté encendida; si no tiene, este ejercicio solo se escucha en la app.'},
+      {titulo:'Corto y largo', bpm:60, golpes:2,
+       pasos:['Toca el Do central y <b>suelta la tecla enseguida</b>: sonido corto.', 'Tócalo otra vez y <b>mantén la tecla abajo</b> dos golpes: sonido largo.', 'Eso es la <b>duración</b>: cuánto dura cada sonido.'],
+       notas:[N(60,'corto',{dur:.25}), N(60,'largo',{dur:1.9})], consejo:'Mira el metrónomo: el largo dura dos golpes completos.'},
+    ];
+    const c = cuerdas(inst);
+    return [
+      {titulo:'Grave y agudo', bpm:50, golpes:2,
+       pasos:[`Toca ${c.grave} al aire (sin pisar ningún traste). ${c.pulsar}`, `Ahora toca ${c.aguda}, también al aire.`, 'La gruesa suena grave; la delgada, aguda. Eso es la <b>altura</b>.'],
+       notas:[N(c.gMidi,'la más gruesa'), N(c.aMidi,'la más delgada')], consejo:'Si te cuesta encontrar las cuerdas, la más gruesa es la que queda más cerca de tu cara.'},
+      {titulo:'Suave y fuerte', bpm:60,
+       pasos:[`Toca ${c.la} al aire cuatro veces, una por golpe del metrónomo.`, 'Las dos primeras <b>suave</b>, las dos últimas <b>fuerte</b>.', 'Cambia el volumen, no la nota: eso es la <b>intensidad</b>.'],
+       notas:[N(c.laMidi,'suave',{v:.18}), N(c.laMidi,'suave',{v:.18}), N(c.laMidi,'fuerte',{v:.75}), N(c.laMidi,'fuerte',{v:.75})],
+       consejo:'Para tocar fuerte no hace falta apretar: mueve un poco más la mano al pulsar.'},
+      {titulo:'Corto y largo', bpm:60, golpes:2,
+       pasos:[`Toca ${c.la} al aire y, enseguida, ${c.apagar} para callarla: sonido corto.`, 'Tócala otra vez y déjala sonar dos golpes: sonido largo.', 'Eso es la <b>duración</b>.'],
+       notas:[N(c.laMidi,'corto',{dur:.25}), N(c.laMidi,'largo',{dur:1.9})], consejo:'Para apagar, solo apoya: si aprietas la cuerda contra el mástil, sonará otra nota.'},
+    ];
+  };
+
+  /* Do, Re, Mi, Fa, Sol con su lugar en cada instrumento. */
+  function cinco(inst){
+    if(inst === 'teclado') return {
+      notas:[N(60,'dedo 1'), N(62,'dedo 2'), N(64,'dedo 3'), N(65,'dedo 4'), N(67,'dedo 5')],
+      pasos:[DO_CENTRAL, 'Pon la mano derecha con un dedo en cada tecla blanca: <b>pulgar (1)</b> en Do, después 2, 3, 4 y el <b>meñique (5)</b> en Sol.', 'Toca una nota por golpe: Do, Re, Mi, Fa, Sol.'],
+    };
+    if(inst === 'guitarra') return {
+      notas:[N(48,'5.ª · traste 3'), N(50,'4.ª · al aire'), N(52,'4.ª · traste 2'), N(53,'4.ª · traste 3'), N(55,'3.ª · al aire')],
+      pasos:['<b>Do:</b> 5.ª cuerda (La), traste 3, con el dedo 3 de la mano izquierda.', '<b>Re:</b> 4.ª cuerda (Re) al aire. <b>Mi:</b> 4.ª cuerda, traste 2, dedo 2. <b>Fa:</b> 4.ª cuerda, traste 3, dedo 3.', '<b>Sol:</b> 3.ª cuerda (Sol) al aire. Una nota por golpe.'],
+    };
+    return {
+      notas:[N(36,'3.ª · traste 3'), N(38,'2.ª · al aire'), N(40,'2.ª · traste 2'), N(41,'2.ª · traste 3'), N(43,'1.ª · al aire')],
+      pasos:['<b>Do:</b> 3.ª cuerda (La), traste 3, con el dedo 3 de la mano izquierda.', '<b>Re:</b> 2.ª cuerda (Re) al aire. <b>Mi:</b> 2.ª cuerda, traste 2, dedo 2. <b>Fa:</b> 2.ª cuerda, traste 3, dedo 3.', '<b>Sol:</b> 1.ª cuerda (Sol) al aire. Una nota por golpe.'],
+    };
+  }
+
+  /* ---------- R7 · El pentagrama y las claves ---------- */
+  D.R7 = inst=>{
+    const c = cinco(inst);
+    const clave = inst === 'bajo' ? 'clave de Fa' : 'clave de Sol';
+    return [
+      {titulo:'Do, Re, Mi, Fa, Sol: subiendo', bpm:60, pasos:c.pasos.concat([`En el pentagrama (${clave}) cada nota sube un paso: de línea a espacio, de espacio a línea.`]),
+       notas:c.notas, consejo:'Dilo en voz alta mientras tocas: «Do, Re, Mi, Fa, Sol». Así juntas el nombre, el lugar y el sonido.'},
+      {titulo:'Y bajando', bpm:60, pasos:['Las mismas cinco notas, ahora de Sol a Do.', 'En el pentagrama, cada nota baja un paso.'],
+       notas:c.notas.slice().reverse(), consejo:'Si te pierdes, vuelve a subir y baja otra vez.'},
+    ];
+  };
+
+  /* Nota cómoda para los ejercicios de ritmo. */
+  function notaRitmo(inst){
+    if(inst === 'teclado') return {m:60, donde:'el <b>Do central</b>, con el dedo 2 de la mano derecha', apagar:'suelta la tecla'};
+    const c = cuerdas(inst);
+    return {m:c.laMidi, donde:`${c.la}, al aire`, apagar:`${c.apagar} para callarla`};
+  }
+
+  /* ---------- R8 · Figuras y compás ---------- */
+  D.R8 = inst=>{
+    const n = notaRitmo(inst);
+    const ritmo = [['negra',1],['negra',1],['blanca',2],['negra',1],['negra',1],['blanca',2]];
+    const cuenta = ['1','2','3 (4)','1','2','3 (4)'];
+    return [
+      {titulo:'Con palmas: negra, negra, blanca', bpm:70, conPulso:true,
+       pasos:['Escucha primero: el metrónomo cuenta un compás de entrada (1, 2, 3, 4) y después empiezan las palmas.', 'Da una palmada en el 1 y otra en el 2. En el 3 da otra y <b>no aplaudas en el 4</b>: la blanca dura dos tiempos.', 'Cuenta en voz alta «1, 2, 3, 4» mientras aplaudes.'],
+       notas:ritmo.map(([f,d],i)=> P(cuenta[i], f, {d})), consejo:'Dos compases seguidos. Si te adelantas en la blanca, di «3-4» alargando la palabra.'},
+      {titulo:'El mismo ritmo, tocando', bpm:70, conPulso:true,
+       pasos:[`El mismo ritmo, tocando ${n.donde}.`, 'En la blanca, deja sonar la nota durante dos tiempos completos.'],
+       notas:ritmo.map(([f,d],i)=> Object.assign(N(n.m, f, {d}), {nombre:cuenta[i]})), consejo:'Primero aplaude, después toca. Si sale con palmas, sale en el instrumento.'},
+    ];
+  };
+
+  /* ---------- R12a · Silencios, puntillo y ligadura ---------- */
+  D.R12a = inst=>{
+    const n = notaRitmo(inst);
+    return [
+      {titulo:'Toca y calla', bpm:70, conPulso:true,
+       pasos:[`Toca ${n.donde} en el 1, y en el 2 ${n.apagar}: es un <b>silencio</b>.`, 'Lo mismo en el 3 y el 4: suena, calla.', 'El silencio también se cuenta: di «2» y «4» en voz baja mientras callas.'],
+       notas:[N(n.m,'negra',{nombre:'1'}), P('(2)','silencio',{sil:true}), N(n.m,'negra',{nombre:'3'}), P('(4)','silencio',{sil:true}),
+              N(n.m,'negra',{nombre:'1'}), P('(2)','silencio',{sil:true}), N(n.m,'negra',{nombre:'3'}), P('(4)','silencio',{sil:true})].map(x=> Object.assign(x, {d:1, dur:.5})),
+       consejo:'Lo difícil es callar a tiempo. Exagera el gesto de apagar al principio.'},
+      {titulo:'Negra con puntillo', bpm:60, conPulso:true,
+       pasos:['Primero con palmas: una palmada que dura <b>un tiempo y medio</b> (negra con puntillo), otra corta en el «y» del 2 (corchea) y una larga de dos tiempos (blanca).', 'Cuenta: «<b>1</b>, 2, <b>y</b>, <b>3</b>, 4». Aplaude solo en las sílabas marcadas.', `Después hazlo tocando ${n.donde}.`],
+       notas:[N(n.m,'negra con puntillo',{nombre:'1 (2)', d:1.5}), N(n.m,'corchea',{nombre:'y', d:.5}), N(n.m,'blanca',{nombre:'3 (4)', d:2})],
+       consejo:'Escucha varias veces el ejemplo y cuenta encima antes de tocar.'},
+    ];
+  };
+
+  /* ---------- R12b · Corcheas, síncopa, tresillo ---------- */
+  D.R12b = inst=>{
+    const n = notaRitmo(inst);
+    const alterna = inst === 'guitarra' ? 'alternando la púa: <b>abajo</b> en el número, <b>arriba</b> en la «y»'
+                  : inst === 'bajo' ? 'alternando los dedos índice y medio'
+                  : 'alternando los dedos 2 y 3 sobre la misma tecla';
+    const sil = ['1','y','2','y','3','y','4','y'];
+    return [
+      {titulo:'Corcheas: dos por tiempo', bpm:70, conPulso:true,
+       pasos:['Cuenta en voz alta «1 y 2 y 3 y 4 y» con el metrónomo.', `Toca ${n.donde} en cada sílaba, ${alterna}.`, 'Dos notas por cada golpe del metrónomo, parejas.'],
+       notas:sil.map(s=> N(n.m,'corchea',{nombre:s, d:.5})), consejo:'Si se disparejan, baja la velocidad: que el número caiga justo con el golpe del metrónomo.'},
+      {titulo:'Síncopa: el acento a destiempo', bpm:60, conPulso:true,
+       pasos:['Primero con palmas: corchea en el 1, una negra que empieza en la «y» y cruza el 2, otra corchea en la «y» del 2, y una blanca en el 3.', 'Cuenta: «<b>1 y</b> (2) <b>y 3</b> (4)». La palmada de la «y» cae entre dos golpes del metrónomo.', `Después tócalo en ${n.donde}.`],
+       notas:[N(n.m,'corchea',{nombre:'1', d:.5}), N(n.m,'negra',{nombre:'y (2)', d:1, v:.65}), N(n.m,'corchea',{nombre:'y', d:.5}), N(n.m,'blanca',{nombre:'3 (4)', d:2})],
+       consejo:'La negra que empieza en la «y» se sostiene mientras el metrónomo marca el 2: no la toques de nuevo.'},
+    ];
+  };
+
+  /* ---------- R2 · La escala mayor ---------- */
+  D.R2 = inst=>{
+    let notas, pasos;
+    if(inst === 'teclado'){
+      notas = [N(60,'dedo 1'),N(62,'dedo 2'),N(64,'dedo 3'),N(65,'dedo 1'),N(67,'dedo 2'),N(69,'dedo 3'),N(71,'dedo 4'),N(72,'dedo 5')];
+      pasos = [DO_CENTRAL, 'Toca las teclas blancas de Do a Do con la mano derecha: <b>1, 2, 3</b> (Do, Re, Mi), pasa el <b>pulgar por debajo</b> hasta el Fa y sigue <b>1, 2, 3, 4, 5</b>.', 'Una nota por golpe. Es la escala de Do mayor: T T S T T T S.'];
+    }else if(inst === 'guitarra'){
+      notas = [N(48,'5.ª · 3'),N(50,'4.ª · 0'),N(52,'4.ª · 2'),N(53,'4.ª · 3'),N(55,'3.ª · 0'),N(57,'3.ª · 2'),N(59,'2.ª · 0'),N(60,'2.ª · 1')];
+      pasos = ['Las notas debajo dicen <b>cuerda · traste</b> (0 = al aire). Usa el dedo con el mismo número que el traste: traste 1 dedo 1, traste 2 dedo 2, traste 3 dedo 3.', 'Empieza en <b>Do</b>: 5.ª cuerda, traste 3. Termina en Do: 2.ª cuerda, traste 1.', 'Una nota por golpe. Es la escala de Do mayor: T T S T T T S.'];
+    }else{
+      notas = [N(36,'3.ª · 3'),N(38,'2.ª · 0'),N(40,'2.ª · 2'),N(41,'2.ª · 3'),N(43,'1.ª · 0'),N(45,'1.ª · 2'),N(47,'1.ª · 4'),N(48,'1.ª · 5')];
+      pasos = ['Las notas debajo dicen <b>cuerda · traste</b> (0 = al aire). Usa el dedo con el mismo número que el traste: traste 2 dedo 2, traste 3 dedo 3, traste 4 dedo 4.', 'Empieza en <b>Do</b>: 3.ª cuerda (La), traste 3. Para el último Do (traste 5) estira el meñique o corre un poco la mano.', 'Una nota por golpe. Es la escala de Do mayor: T T S T T T S.'];
+    }
+    return [
+      {titulo:'Do mayor, subiendo', bpm:60, pasos, notas, consejo:'Toca solo las cuatro primeras notas hasta que salgan sin mirar, y después agrega las otras cuatro.'},
+      {titulo:'Y bajando', bpm:60, pasos:['La misma escala, de Do agudo a Do grave.', inst === 'teclado' ? 'Bajando, cuando llegues al Fa con el pulgar, pasa el <b>dedo 3 por encima</b> hasta el Mi.' : 'Mismos dedos y trastes, en orden inverso.'],
+       notas:notas.slice().reverse().map((n,i)=> inst === 'teclado' ? Object.assign({}, n, {t:'dedo ' + [5,4,3,2,1,3,2,1][i]}) : n),
+       consejo:'Canta los nombres mientras bajas: Do, Si, La, Sol, Fa, Mi, Re, Do.'},
+    ];
+  };
+
+  /* ---------- R3 · Los intervalos ---------- */
+  D.R3 = inst=>{
+    if(inst === 'teclado') return [
+      {titulo:'Tercera mayor y quinta justa', bpm:60, golpes:2,
+       pasos:[DO_CENTRAL, 'Con la mano derecha toca <b>Do</b> (dedo 1) y <b>Mi</b> (dedo 3): una tercera mayor, 4 semitonos.', 'Después <b>Do</b> (dedo 1) y <b>Sol</b> (dedo 5): una quinta justa, 7 semitonos. Primero una nota y luego la otra; después las dos juntas.'],
+       notas:[N(60,'dedo 1'),N(64,'dedo 3'),N(60,'dedo 1'),N(67,'dedo 5')], consejo:'Escucha cómo la tercera suena «dulce» y la quinta «hueca».'},
+      {titulo:'La quinta con la mano izquierda', bpm:60, golpes:2,
+       pasos:['Busca el Do que está a la izquierda del Do central.', 'Con la mano izquierda: <b>meñique (5)</b> en ese Do y <b>pulgar (1)</b> en el Sol. Tócalos juntos.', 'Es el acompañamiento más simple que existe: la base de muchas canciones.'],
+       notas:[N(48,'dedo 5'),N(55,'dedo 1')], consejo:'Mantén la mano suelta y redonda, como si sostuvieras una pelota.'},
+    ];
+    const g = inst === 'guitarra';
+    const cDo = g ? '5.ª' : '3.ª', cRe = g ? '4.ª' : '2.ª', cSol = g ? '3.ª' : '1.ª';
+    const DO = g ? 48 : 36;
+    return [
+      {titulo:'Tercera mayor y quinta justa', bpm:60, golpes:2,
+       pasos:[`Pisa <b>Do</b>: ${cDo} cuerda, traste 3, dedo 2.`, `<b>Mi</b> (tercera mayor, 4 semitonos): ${cRe} cuerda, traste 2, dedo 1. Toca Do y después Mi.`, `<b>Sol</b> (quinta justa, 7 semitonos): ${cRe} cuerda, traste 5, dedo 4. Toca Do y después Sol. Esa forma, «cuerda siguiente, dos trastes más», sirve desde cualquier nota.`],
+       notas:[N(DO,cDo+' · 3'),N(DO+4,cRe+' · 2'),N(DO,cDo+' · 3'),N(DO+7,cRe+' · 5')], consejo:'Escucha cómo la tercera suena «dulce» y la quinta «hueca».'},
+      {titulo:'La forma de la octava', bpm:60, golpes:2,
+       pasos:[`Do grave: ${cDo} cuerda, traste 3, dedo 1.`, `Do agudo: ${cSol} cuerda, traste 5, dedo 3 o 4: <b>dos cuerdas más arriba y dos trastes más</b>.`, 'Es la misma nota, una octava más aguda. Esta forma te ayuda a encontrar cualquier nota en el mástil.'],
+       notas:[N(DO,cDo+' · 3'),N(DO+12,cSol+' · 5')], consejo:'Si suenan otras cuerdas, apágalas apoyando suave los dedos que no usas.'},
+    ];
+  };
+})();

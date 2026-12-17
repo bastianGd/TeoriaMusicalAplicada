@@ -44,18 +44,38 @@
     programar(); metro.iv = setInterval(programar, 100);
   }
 
+  /* Ejemplo sonoro. Cada nota puede traer: m (altura; sin m suena una palmada),
+     d (tiempos que dura), sil (silencio), v (volumen), dur (cuánto suena, en
+     segundos). ej.conPulso agrega el metrónomo debajo y un compás de entrada. */
   function escuchar(ej, caja){
     cortar();
-    const paso = 60 / (ej.bpm || 60) * (ej.golpes || 1);
+    const pulso = 60 / (ej.bpm || 60), base = ej.golpes || 1;
     const chips = caja.querySelectorAll('.prac-nota');
+    let t = .05;
+    if(ej.conPulso){
+      const comp = ej.compas || 4;
+      for(let i=0;i<comp;i++) Sonido.golpe(t + i * pulso, i===0 ? 'acento' : 'pulso', .8);
+      t += comp * pulso;
+    }
+    const inicio = t;
     ej.notas.forEach((n, i)=>{
-      Sonido.toca(n.m, i * paso + .05, Math.min(paso * 1.1, 2.2), .5);
+      const d = (n.d || base) * pulso;
+      if(!n.sil){
+        if(n.m === undefined) Sonido.golpe(t, 'figura', n.v ? n.v * 2.2 : 1.4);
+        else Sonido.toca(n.m, t, n.dur || Math.min(d * 1.05, 2.4), n.v || .5);
+      }
+      const ti = t;
       timers.push(setTimeout(()=>{
         chips.forEach(c=> c.classList.remove('suena'));
         if(chips[i]) chips[i].classList.add('suena');
-      }, (i * paso + .05) * 1000));
+      }, ti * 1000));
+      t += d;
     });
-    timers.push(setTimeout(()=> chips.forEach(c=> c.classList.remove('suena')), (ej.notas.length * paso + .3) * 1000));
+    if(ej.conPulso){
+      const comp = ej.compas || 4, total = Math.ceil((t - inicio) / pulso - 1e-6);
+      for(let i=0;i<total;i++) Sonido.golpe(inicio + i * pulso, i % comp === 0 ? 'acento' : 'pulso', .6);
+    }
+    timers.push(setTimeout(()=> chips.forEach(c=> c.classList.remove('suena')), (t + .3) * 1000));
   }
 
   function esc(t){ return String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -108,5 +128,15 @@
     });
   }
   window.addEventListener('pagehide', ()=>{ timers.forEach(clearTimeout); if(metro) clearInterval(metro.iv); });
-  window.Practica = {montar, cortar};
+  /* Automontaje: una sección <section id="practica" data-leccion="R8"> toma
+     sus ejercicios de Practica.DATOS[lección](instrumento), en practica-lecciones.js. */
+  const DATOS = {};
+  function auto(){
+    const el = document.getElementById('practica');
+    if(!el || !el.dataset.leccion || !DATOS[el.dataset.leccion] || !window.Instrumento) return;
+    const inst = Instrumento.get(); if(!Instrumento.valido(inst)) return;
+    montar(el, DATOS[el.dataset.leccion](inst), {leccion: el.dataset.leccion, instrumento: inst, articulo: Instrumento.LISTA[inst].articulo});
+  }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', auto); else setTimeout(auto, 0);
+  window.Practica = {montar, cortar, DATOS};
 })();
