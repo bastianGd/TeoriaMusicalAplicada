@@ -225,4 +225,51 @@
       {titulo:'Fa mayor: un bemol', bpm:60, pasos:pFa, notas:fa, consejo:'Sube despacio. Si el Si♭ te suena raro, compáralo con el Si natural: el bemol es el que cumple la receta.'},
     ];
   };
+
+  /* ---------- R5 · Las escalas menores ---------- */
+  D.R5 = inst=>{
+    const Q = (m, nombre, t)=> ({m, nombre, t});
+    let nat, sensible, pasos;
+    if(inst === 'teclado'){
+      nat = [Q(57,'La','dedo 1'),Q(59,'Si','dedo 2'),Q(60,'Do','dedo 3'),Q(62,'Re','dedo 1'),Q(64,'Mi','dedo 2'),Q(65,'Fa','dedo 3'),Q(67,'Sol','dedo 4'),Q(69,'La','dedo 5')];
+      sensible = Q(68,'Sol♯','dedo 4 · negra');
+      pasos = ['Empieza en el <b>La</b> a la izquierda del Do central (dos teclas blancas más abajo).', 'Mano derecha: <b>1 2 3</b> (La, Si, Do), pasa el pulgar al Re y sigue <b>1 2 3 4 5</b>.', 'Son solo teclas blancas: las mismas de Do mayor, empezando en La.'];
+    }else if(inst === 'guitarra'){
+      nat = [Q(45,'La','5.ª · 0'),Q(47,'Si','5.ª · 2'),Q(48,'Do','5.ª · 3'),Q(50,'Re','4.ª · 0'),Q(52,'Mi','4.ª · 2'),Q(53,'Fa','4.ª · 3'),Q(55,'Sol','3.ª · 0'),Q(57,'La','3.ª · 2')];
+      sensible = Q(56,'Sol♯','3.ª · 1');
+      pasos = ['Las notas dicen <b>cuerda · traste</b> (0 = al aire). Un dedo por traste: traste 1 dedo 1, traste 2 dedo 2, traste 3 dedo 3.', 'Empieza en <b>La</b>: 5.ª cuerda al aire.', 'Son las mismas notas de Do mayor, empezando en La.'];
+    }else{
+      nat = [Q(33,'La','3.ª · 0'),Q(35,'Si','3.ª · 2'),Q(36,'Do','3.ª · 3'),Q(38,'Re','2.ª · 0'),Q(40,'Mi','2.ª · 2'),Q(41,'Fa','2.ª · 3'),Q(43,'Sol','1.ª · 0'),Q(45,'La','1.ª · 2')];
+      sensible = Q(44,'Sol♯','1.ª · 1');
+      pasos = ['Las notas dicen <b>cuerda · traste</b> (0 = al aire). Un dedo por traste: traste 1 dedo 1, traste 2 dedo 2, traste 3 dedo 3.', 'Empieza en <b>La</b>: 3.ª cuerda (La) al aire.', 'Son las mismas notas de Do mayor, empezando en La.'];
+    }
+    const arm = nat.slice(0, 6).concat([sensible, nat[7]]);
+    return [
+      {titulo:'La menor natural', bpm:60, pasos, notas:nat, consejo:'Toca después Do mayor: mismas notas, otro carácter. Escucha cómo cambia.'},
+      {titulo:'La menor armónica: Sol♯', bpm:60,
+       pasos:['La misma escala, cambiando una sola nota: el <b>Sol</b> pasa a <b>Sol♯</b>.', inst === 'teclado' ? 'El Sol♯ es la tecla negra entre Sol y La: tócala con el dedo 4.' : 'El Sol♯ está un traste más arriba que el Sol: ' + sensible.t.replace(' · ', ', traste ') + '.', 'Fíjate en el salto entre Fa y Sol♯: es más grande que los demás.'],
+       notas:arm, consejo:'Toca solo Fa, Sol♯, La varias veces hasta que el salto te salga parejo.'},
+    ];
+  };
+  D.R6 = inst=>{
+    const Q = (m, nombre, t, d)=> (d ? {m, nombre, t, d} : {m, nombre, t});
+    let caja, pasos;
+    if(inst === 'teclado'){
+      caja = [Q(57,'La','dedo 1'),Q(60,'Do','dedo 2'),Q(62,'Re','dedo 3'),Q(64,'Mi','dedo 1'),Q(67,'Sol','dedo 2'),Q(69,'La','dedo 3')];
+      pasos = ['Empieza en el <b>La</b> a la izquierda del Do central.', 'Mano derecha: <b>1 2 3</b> (La, Do, Re), pasa el pulgar al Mi y sigue <b>1 2 3</b> (Mi, Sol, La).', 'Son solo teclas blancas. Fíjate que te saltas el Si y el Fa.'];
+    }else{
+      const g = inst === 'guitarra', o = g ? 12 : 0, c = g ? ['6.ª','5.ª','4.ª'] : ['4.ª','3.ª','2.ª'];
+      caja = [Q(33+o,'La',c[0]+' · 5'),Q(36+o,'Do',c[0]+' · 8'),Q(38+o,'Re',c[1]+' · 5'),Q(40+o,'Mi',c[1]+' · 7'),Q(43+o,'Sol',c[2]+' · 5'),Q(45+o,'La',c[2]+' · 7')];
+      pasos = ['Las notas dicen <b>cuerda · traste</b>. Pon la mano en el <b>traste 5</b>: dedo 1 en el traste 5, dedo 3 en el 7 y dedo 4 en el 8.', 'Dos notas por cuerda, empezando en la ' + c[0] + ' cuerda.', 'Esta «caja» es la forma más usada del mundo para improvisar: memorízala con la mano, sin mirar.'];
+    }
+    const [la, doo, re, mi, sol, la2] = caja;
+    const D2 = (x, d)=> Object.assign({}, x, {d});
+    const frase = [D2(la2,1), D2(sol,1), D2(mi,2), D2(re,1), D2(doo,1), D2(la,2)];
+    return [
+      {titulo:'La caja de La menor pentatónica', bpm:66, pasos, notas:caja.concat(caja.slice(0, 5).reverse()), consejo:'Sube y baja sin parar. Cuando salga sin mirar, ya tienes la escala de improvisar.'},
+      {titulo:'Tu primera frase', bpm:72, conPulso:true,
+       pasos:['Una frase corta de dos compases con las notas de la caja, bajando. Las dos notas largas duran <b>dos tiempos</b>.', 'Después de tocarla igual, cámbiale el orden: con estas cinco notas casi nada suena mal.'],
+       notas:frase, consejo:'Termina siempre en La: así la frase suena «cerrada».'},
+    ];
+  };
 })();
