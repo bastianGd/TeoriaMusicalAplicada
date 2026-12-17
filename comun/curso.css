@@ -29,6 +29,8 @@
 .menu-panel.abierto{transform:none}
 .menu-cab{display:flex; justify-content:space-between; align-items:center; font-family:var(--serif); font-size:1.05rem; margin-bottom:10px}
 .menu-cerrar{font-size:1.6rem; line-height:1; background:none; border:0; color:var(--ink-dim); cursor:pointer; padding:2px 8px}
+.menu-sobre{font-size:.8rem; margin:-4px 0 10px; color:var(--ink-soft)}
+.menu-sobre a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px}
 .menu-logro{display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.82rem; color:var(--ink-dim); padding:9px 10px; border:1px dashed var(--line); border-radius:4px; margin-bottom:6px}
 .menu-logro b{color:var(--ink)}
 .menu-logro .mejor{flex-basis:100%; font-size:.74rem; color:var(--ink-soft)}
