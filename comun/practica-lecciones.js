@@ -550,4 +550,27 @@
        notas:r11[0].notas.map(c), consejo:'Repite una frase que te guste y cámbiale solo una nota: así nace una melodía.'},
     ];
   };
+  D.opcional = inst=>{
+    const Q = (m, nombre, t, d)=> ({m, nombre, t, d});
+    if(inst === 'teclado'){
+      return [
+        {titulo:'La serie armónica en el teclado', bpm:60,
+         pasos:['Toca de a una, de grave a agudo: Do2, Do3, Sol3, Do4, Mi4, Sol4.', 'Son las teclas más cercanas a los armónicos 1 a 6 de Do2. Escucha cómo cada salto es más corto que el anterior.'],
+         notas:[Q(36,'Do','Do2 · armónico 1',1),Q(48,'Do','Do3 · 2',1),Q(55,'Sol','Sol3 · 3',1),Q(60,'Do','Do4 · 4',1),Q(64,'Mi','Mi4 · 5',1),Q(67,'Sol','Sol4 · 6',2)], consejo:'Mantén el pedal (si tienes) y oirás un Do mayor muy abierto.'},
+        {titulo:'4 : 5 : 6 = Do mayor', bpm:60,
+         pasos:['Ahora solo Do4, Mi4 y Sol4: los armónicos 4, 5 y 6.', 'Primero de a una y al final las tres juntas.'],
+         notas:[Q(60,'Do','Do4 · 4',1),Q(64,'Mi','Mi4 · 5',1),Q(67,'Sol','Sol4 · 6',1),{ms:[60,64,67], m:60, nombre:'C', t:'las tres juntas', d:3}], consejo:'Ese acorde ya estaba escondido en una sola cuerda.'},
+      ];
+    }
+    const o = inst === 'bajo' ? 28 : 40, cu = inst === 'bajo' ? '4.ª' : '6.ª', n = inst === 'bajo' ? ['Mi','Mi','Si','Mi','Sol♯','Si'] : ['Mi','Mi','Si','Mi','Sol♯','Si'];
+    const H = (k, f, d)=> Q(o + [0,0,12,19,24,28,31][k], n[k - 1], f ? `${cu} · armónico en traste ${f}` : `${cu} al aire`, d);
+    return [
+      {titulo:'Armónicos naturales en la ' + cu + ' cuerda', bpm:56,
+       pasos:['Apoya el dedo suave justo encima del traste 12, sin apretar contra el mástil, y pulsa. Levanta el dedo apenas pulsas.', 'Luego lo mismo en los trastes 7 y 5. Si suena apagado, mueve el dedo un poquito hasta que «brille».'],
+       notas:[H(1, 0, 1), H(2, 12, 2), H(3, 7, 2), H(4, 5, 2)], consejo:'El traste 7 en armónico suena una octava más agudo que el traste 7 pisado.'},
+      {titulo:'4 : 5 : 6 en armónicos: Mi mayor', bpm:56,
+       pasos:['Armónicos en los trastes 5, 4 y 3 de la misma cuerda: son los armónicos 4, 5 y 6.', 'Los trastes 4 y 3 son aproximados: busca el punto justo un poco hacia el traste 5.'],
+       notas:[H(4, 5, 2), H(5, 4, 2), H(6, 3, 3)], consejo:'Mi, Sol♯ y Si: una tríada mayor sacada de una sola cuerda.'},
+    ];
+  };
 })();
