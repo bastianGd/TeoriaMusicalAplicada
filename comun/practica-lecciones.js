@@ -420,4 +420,14 @@
        notas:[Am, G, F, E].map(c), consejo:'Repítela muchas veces: suena a flamenco y a rock al mismo tiempo.'},
     ];
   };
+  D.R15m = inst=>{
+    const base = D.R10m(inst), c = x=> Object.assign({}, x);
+    const [Am, Dm, E] = base[0].notas, [, , F] = base[1].notas;
+    return [
+      {titulo:'Cadencia perfecta en menor: Dm – E – Am', bpm:72, conPulso:true, pasos:base[0].pasos.concat(['Deja sonar el Am del final hasta que se apague: es el punto final.']), notas:[Dm, E, Am].map(c), consejo:'Escucha el paso del E al Am: el Sol♯ sube a La.'},
+      {titulo:'Una frase que pregunta: Am – F – Dm – E', bpm:72, conPulso:true,
+       pasos:['Cuatro acordes, un compás cada uno, y termina en E: una semicadencia.', 'Repítela y la segunda vez termina en Am: pregunta y respuesta.'],
+       notas:[Am, F, Dm, E, Am].map(c), consejo:'Así se arman muchas estrofas: la primera mitad pregunta (termina en V) y la segunda responde (termina en i).'},
+    ];
+  };
 })();
