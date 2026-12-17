@@ -310,4 +310,32 @@
        notas:prog, consejo:'Cuando te salga, repítela en bucle: ya estás acompañando una canción.'},
     ];
   };
+  D.R18 = inst=>{
+    const Q = (m, nombre, t, d)=> (d ? {m, nombre, t, d} : {m, nombre, t});
+    let C, G, linea, pasos;
+    if(inst === 'teclado'){
+      C = [Q(60,'Do','dedo 1'),Q(64,'Mi','dedo 2'),Q(67,'Sol','dedo 3'),Q(71,'Si','dedo 5')];
+      G = [Q(55,'Sol','dedo 1'),Q(59,'Si','dedo 2'),Q(62,'Re','dedo 3'),Q(65,'Fa','dedo 5')];
+      linea = [Q(48,'Do','m. izq. · 5',2),Q(47,'Si','m. izq. · 5',2),Q(45,'La','m. izq. · 5',2),Q(41,'Fa','m. izq. · 5',2)];
+      pasos = ['Mano derecha: pulgar en el Do central, y dedos 2, 3 y 5 en Mi, Sol y Si.', 'Es el arpegio de Do mayor con el Si encima: el meñique se estira una tecla menos que para el Do.'];
+    }else if(inst === 'guitarra'){
+      C = [Q(48,'Do','5.ª · 3'),Q(52,'Mi','4.ª · 2'),Q(55,'Sol','3.ª · 0'),Q(59,'Si','2.ª · 0')];
+      G = [Q(43,'Sol','6.ª · 3'),Q(47,'Si','5.ª · 2'),Q(50,'Re','4.ª · 0'),Q(53,'Fa','4.ª · 3')];
+      linea = [Q(48,'Do','5.ª · 3',2),Q(47,'Si','5.ª · 2',2),Q(45,'La','5.ª · 0',2),Q(41,'Fa','6.ª · 1',2)];
+      pasos = ['Las notas dicen <b>cuerda · traste</b> (0 = al aire).', 'Cmaj7 es como el acorde de Do, pero con la 2.ª cuerda al aire (Si) en vez del Do: quita el dedo 1.'];
+    }else{
+      C = [Q(36,'Do','3.ª · 3'),Q(40,'Mi','2.ª · 2'),Q(43,'Sol','1.ª · 0'),Q(47,'Si','1.ª · 4')];
+      G = [Q(31,'Sol','4.ª · 3'),Q(35,'Si','3.ª · 2'),Q(38,'Re','2.ª · 0'),Q(41,'Fa','2.ª · 3')];
+      linea = [Q(36,'Do','3.ª · 3',2),Q(35,'Si','3.ª · 2',2),Q(33,'La','3.ª · 0',2),Q(29,'Fa','4.ª · 1',2)];
+      pasos = ['Las notas dicen <b>cuerda · traste</b> (0 = al aire).', 'Es el arpegio de Do de la lección anterior, cambiando el Do de arriba por el Si (1.ª cuerda, traste 4).'];
+    }
+    const ida = a => a.concat([a[2], a[1], a[0]]).map(x=> Object.assign({}, x));
+    return [
+      {titulo:'Arpegio de Cmaj7', bpm:60, pasos, notas:ida(C), consejo:'Escucha cómo el Si le da un color suave al Do mayor.'},
+      {titulo:'Arpegio de G7', bpm:60, pasos:['Sol, Si, Re y Fa: el acorde de séptima que «empuja» a volver a Do.', 'Al terminar, toca un Do: vas a sentir que la tensión se resuelve.'], notas:ida(G).concat([Object.assign({}, C[0], {d:2})]), consejo:'G7 → C es el movimiento más importante de la armonía. Lo verás mucho en la Unidad 6.'},
+      {titulo:'Un bajo que baja: C – G/B – Am – F', bpm:72, conPulso:true,
+       pasos:['Solo las notas del bajo, dos tiempos cada una: Do, Si, La, Fa.', 'El segundo acorde es G/B: Sol con Si en el bajo. Gracias a esa inversión el bajo baja de a poco en vez de saltar.'],
+       notas:linea, consejo:inst === 'bajo' ? 'Esta línea aparece en muchísimas canciones. Repítela en bucle.' : 'Cuando la tengas, prueba tocar arriba el acorde de cada compás.'},
+    ];
+  };
 })();

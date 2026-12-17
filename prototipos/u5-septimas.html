@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Séptimas, inversiones y cifrado — Teoría musical, Unidad 5</title>
+<style>
+  :root{
+    --bg:#15120f; --panel:#1e1915; --panel2:#251e19; --line:#3a2f26;
+    --ink:#f3ebe0; --ink-dim:#bdb2a5; --ink-soft:#948878;
+    --wood-a:#4a3425; --wood-b:#2b1d14; --fret:#b9a187;
+    --uno:#d9543f; --dos:#6fa8a0; --terc:#e0a63e; --neutro:#c9bdb0;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --kw:38px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.55; -webkit-text-size-adjust:100%}
+  .wrap{max-width:860px; margin:0 auto; padding:22px 16px 60px}
+
+  .kicker{font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 7px; font-weight:500}
+  h1{font-family:var(--serif); font-size:1.85rem; margin:0 0 10px; font-weight:600; letter-spacing:-.01em}
+  .squiggle{display:block; width:150px; height:7px; margin:-4px 0 14px 2px; opacity:.55}
+  .intro{color:var(--ink-dim); font-size:1rem; max-width:54ch; margin:0}
+  .intro b{color:var(--ink); font-weight:600}
+
+  nav{display:flex; gap:6px; flex-wrap:wrap; margin:26px 0 14px}
+  .tab{font-size:.86rem; color:var(--ink-dim); background:transparent; border:1px solid var(--line);
+       border-radius:999px; padding:7px 15px; cursor:pointer; transition:.15s; font-family:inherit}
+  .tab:hover{color:var(--ink); border-color:#5a4a3c}
+  .tab[aria-selected="true"]{background:var(--ink); color:#1a1511; border-color:var(--ink); font-weight:600}
+
+  .say{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--uno);
+       padding:12px 15px; border-radius:3px; margin:0 0 6px; font-size:.93rem; min-height:46px}
+  .say .big{font-family:var(--serif); font-size:1.18rem; color:var(--ink); margin-right:4px}
+  .say .note{color:var(--ink-dim); font-size:.9rem}
+  .pista{font-size:.78rem; color:var(--ink-soft); margin:0 0 18px; padding-left:3px}
+
+  .rotulo{display:flex; align-items:baseline; gap:9px; margin:22px 0 7px}
+  .rotulo h2{font-family:var(--serif); font-size:1.05rem; margin:0; font-weight:600; color:var(--ink)}
+  .rotulo span{font-size:.78rem; color:var(--ink-soft)}
+
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -16px; padding:0 16px 6px}
+
+  /* ---------- teclado ---------- */
+  .kb-box{min-width:calc(var(--kw) * 15 + 2px); position:relative}
+  .tiras{height:20px; position:relative; margin-bottom:5px}
+  .tira{position:absolute; top:0; height:18px; display:flex; align-items:center; justify-content:center;
+        font-size:.63rem; letter-spacing:.08em; border-radius:2px; color:#15120f; font-weight:700;
+        opacity:0; transition:opacity .18s}
+  .tiras.on .tira{opacity:1}
+  .tira.t{background:#8f8578}
+  .tira.s{background:var(--uno)}
+  .kb{position:relative; height:138px; display:flex; user-select:none}
+  .wk{width:var(--kw); flex:0 0 var(--kw); position:relative; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#fbf5ea,#e3d8c8); border-right:1px solid #a89982;
+      border-radius:0 0 5px 5px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+  .wk:first-child{border-left:1px solid #a89982}
+  .wk:hover{background:linear-gradient(#fffdf7,#ebe1d2)}
+  .wk .nm{position:absolute; bottom:7px; left:0; right:0; text-align:center; font-size:.66rem; color:#8b7c66; font-weight:600}
+  .bk{position:absolute; top:0; height:60%; z-index:3; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#3a322b,#120f0c); border-radius:0 0 4px 4px;
+      box-shadow:0 3px 5px rgba(0,0,0,.5)}
+  .bk:hover{background:linear-gradient(#4d4238,#1b1612)}
+  .bk .nm{position:absolute; bottom:5px; left:0; right:0; text-align:center; font-size:.58rem; color:#cdbfa8; opacity:0}
+  .bk.on .nm, .bk.ghost .nm{opacity:1}
+  .marca{position:absolute; left:50%; transform:translateX(-50%); z-index:4;
+         width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+         font-size:.64rem; font-weight:700; color:#15120f; opacity:0; transition:.14s}
+  .wk .marca{bottom:26px}
+  .bk .marca{bottom:24px; width:19px; height:19px; font-size:.58rem}
+  .on .marca{opacity:1}
+  .ghost .marca{opacity:.5; transform:translateX(-50%) scale(.84)}
+
+  /* ---------- mástil ---------- */
+  .neck-box{min-width:620px}
+  .fretnums{display:grid; grid-template-columns:44px repeat(12,1fr); margin-bottom:4px}
+  .fretnums span{text-align:center; font-size:.71rem; color:#998c7c; font-variant-numeric:tabular-nums}
+  .fretnums span.mark{color:#c3b19a; font-weight:600}
+  .neck{display:grid; grid-template-columns:44px repeat(12,1fr);
+        background:linear-gradient(177deg,var(--wood-a),var(--wood-b));
+        border-radius:4px 7px 7px 4px; overflow:hidden;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.45)}
+  .cell{position:relative; height:var(--ch,42px); border:0; background:transparent; cursor:pointer; padding:0;
+        display:flex; align-items:center; justify-content:center; border-right:1px solid rgba(185,161,135,.38)}
+  .cell[data-f="0"]{background:rgba(0,0,0,.28); border-right:4px solid #cfc3b0}
+  .cell:nth-child(13n){border-right:0}
+  .cell::before{content:""; position:absolute; left:0; right:0; top:50%; height:var(--th,2px);
+        background:linear-gradient(#ded5c7,#8c8176); transform:translateY(-50%); opacity:.75; pointer-events:none}
+  .cell.r0{--th:1.4px}
+  .dot{position:relative; z-index:2; width:26px; height:26px; border-radius:50%;
+       display:flex; align-items:center; justify-content:center; font-size:.63rem; font-weight:700;
+       color:#15120f; opacity:0; transform:scale(.6); transition:.13s; line-height:1}
+  .cell.on .dot{opacity:1; transform:scale(1)}
+  .cell.ghost .dot{opacity:.5; transform:scale(.8)}
+  .cell:hover .dot{opacity:.85; transform:scale(.92)}
+
+  .c-uno{background:var(--uno)} .c-dos{background:var(--dos)}
+  .c-terc{background:var(--terc)} .c-neutro{background:var(--neutro)}
+
+  .hint{font-size:.76rem; color:var(--ink-soft); margin:7px 0 0}
+
+  /* ---------- ficha ---------- */
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:4px;
+        padding:16px 17px; margin-top:22px; transform:rotate(-.3deg)}
+  .card h3{font-family:var(--serif); font-size:1.3rem; margin:0 0 3px; font-weight:600}
+  .card .sub{font-size:.78rem; color:var(--ink-dim); letter-spacing:.06em; text-transform:uppercase; margin:0 0 11px}
+  .card p{margin:0 0 9px; font-size:.93rem}
+  .card p:last-child{margin-bottom:0}
+  .card .nota-pie{border-top:1px dashed var(--line); padding-top:11px; margin-top:12px; color:#d8cbb8; font-size:.92rem}
+  .row{display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin:16px 0 0}
+  .btn{font-size:.84rem; background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+       border-radius:4px; padding:8px 13px; cursor:pointer; font-family:inherit}
+  .btn:hover{border-color:#6a5949}
+  .btn[aria-pressed="true"]{background:var(--ink); color:#1a1511; font-weight:600; border-color:var(--ink)}
+  .ruta{margin-top:40px; border-top:1px solid var(--line); padding-top:18px}
+  .ruta h4{font-family:var(--serif); font-size:1rem; margin:0 0 10px; font-weight:600}
+  .ruta ol{margin:0; padding-left:20px; font-size:.88rem; color:var(--ink-dim)}
+  .ruta li{margin-bottom:5px}
+  .ruta li b{color:var(--ink)}
+  .ruta li.hoy{color:var(--ink)}
+  footer{margin-top:34px; font-size:.78rem; color:var(--ink-soft)}
+
+  /* ---------- instrumento elegido (R0) ---------- */
+  .instr-bar{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;
+             font-size:.82rem; color:var(--ink-soft); margin:0 0 20px; padding-bottom:10px; border-bottom:1px dashed var(--line)}
+  .instr-bar b{color:var(--ink); font-weight:600}
+  .instr-bar a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px; padding:6px 2px}
+  .instr-bar a:hover{color:var(--ink)}
+  .tiras-m{height:20px; position:relative; margin-top:5px}
+  .tiras-m.on .tira{opacity:1}
+  .guitarra .neck{--ch:36px}
+  .guitarra .dot{width:24px; height:24px}
+</style>
+<style>
+  /* ---------- propio de la lección 2 ---------- */
+  :root{ --oct:#9b7fd1; }
+  .c-oct{background:var(--oct)}
+  .tonicas{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 4px}
+  .tonicas .btn{min-width:52px; padding:8px 10px}
+  .tonicas-rot{font-size:.8rem; color:var(--ink-soft); margin:16px 0 4px}
+  .formula{display:flex; gap:5px; flex-wrap:wrap; margin:12px 0 2px; align-items:center}
+  .formula .paso{font-size:.8rem; font-weight:700; min-width:30px; text-align:center; padding:4px 6px;
+                 border-radius:3px; background:#2c241e; color:var(--ink-soft); border:1px solid var(--line)}
+  .formula .paso.hecho{background:#8f8578; color:#15120f; border-color:#8f8578}
+  .formula .paso.hecho.s{background:var(--uno); border-color:var(--uno)}
+  .formula .paso.ahora{border-color:var(--ink); color:var(--ink); transform:translateY(-2px)}
+  .formula .eti{font-size:.76rem; color:var(--ink-soft); margin-right:4px}
+  .escala{display:flex; gap:4px; flex-wrap:nowrap; margin:10px 0 6px}
+  .escala span{display:inline-flex; flex-direction:column; align-items:center; flex:1 1 0; min-width:0; padding:5px 2px 4px;
+               border-radius:3px; background:var(--panel2); border:1px solid var(--line); font-size:.95rem}
+  .escala span small{font-size:.66rem; color:var(--ink-soft); margin-top:2px}
+  .escala span.alt{border-color:var(--terc); color:#f5d9a3}
+  .escala span.g1{box-shadow:inset 0 -3px 0 var(--uno)}
+  .escala span.g3{box-shadow:inset 0 -3px 0 var(--terc)}
+  .escala span.g5{box-shadow:inset 0 -3px 0 var(--dos)}
+  .escala span.g8{box-shadow:inset 0 -3px 0 var(--oct)}
+  .escala-rot{font-size:.76rem; color:var(--ink-soft); margin:10px 0 0}
+  table.grados{border-collapse:collapse; width:100%; margin:6px 0 4px; font-size:.92rem}
+  table.grados td{padding:7px 8px; border-top:1px solid var(--line)}
+  table.grados td:first-child{width:42px; text-align:center; font-weight:700}
+  table.grados tr{cursor:pointer}
+  table.grados tr:hover td{background:var(--panel2)}
+  table.grados .nn{color:var(--ink-dim)}
+  .siguiente{display:inline-block; margin-top:14px; color:var(--ink); text-decoration:underline; text-underline-offset:3px}
+  .nav-lecc{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:14px; font-size:.88rem}
+  .nav-lecc a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px; padding:6px 0}
+  .nav-lecc a:hover{color:var(--ink)}
+  .nav-lecc span{color:var(--ink-soft); padding:6px 0}
+  /* ---------- propio de «Las escalas menores» ---------- */
+  .escala span.cambia{border-color:var(--terc); background:#3a2f1c; color:#f5d9a3}
+  .formula .paso.hecho.tm{background:var(--terc); border-color:var(--terc); color:#15120f}
+  .opciones{display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 0}
+  .opciones .btn[aria-pressed="true"]{background:var(--ink); color:#1a1511}
+  .escala span.fuera{opacity:.35; text-decoration:line-through}
+  .escala.crom{gap:2px}
+  .escala.crom span{font-size:.72rem; padding:4px 0 3px}
+  .pulso-vis{display:flex; gap:8px; align-items:center; margin:12px 0 4px; font-size:.86rem; color:var(--ink-dim)}
+  .pulso-vis i{width:22px; height:22px; border-radius:50%; background:#3a3029; border:1px solid #5a4a3c; transition:background .05s, transform .05s}
+  .pulso-vis i.on{background:var(--uno); transform:scale(1.2)}
+  .pulso-vis b{font-size:1.4rem; color:var(--ink); font-variant-numeric:tabular-nums}
+  .btn.grande{font-size:1.05rem; padding:14px 22px}
+  .escala.tri span{flex:0 1 84px}
+  .escala span.g7{box-shadow:inset 0 -3px 0 var(--oct)}
+  .opciones .btn[aria-pressed="true"]{background:var(--ink); color:#15120f; border-color:var(--ink)}
+  .opciones.col{flex-direction:column; align-items:stretch}
+  .cifra-grande{font-family:Georgia,serif; font-size:3rem; margin:6px 0; color:var(--ink)}
+</style>
+
+<link rel="stylesheet" href="../comun/curso.css">
+</head>
+<body>
+<div class="wrap">
+
+  <p class="instr-bar"><span>Instrumento: <b id="instr-nombre"></b></span> <a id="instr-cambiar" href="../index.html">Cambiar instrumento</a></p>
+
+  <header>
+    <p class="kicker" id="kicker"></p>
+    <h1>Séptimas, inversiones y cifrado</h1>
+    <svg class="squiggle" viewBox="0 0 150 7" fill="none" aria-hidden="true">
+      <path d="M1 4.3c14-2.5 25 1.8 40-.6 14-2.4 24 2.1 38 .7 15-1.5 22 2 36-.3 10-1.6 19 .4 33 .9"
+            stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <p class="intro">Ya sabes armar tríadas. Ahora les sumas una cuarta nota, la <b>séptima</b>, que da el sonido «rico» del jazz, el blues o la bossa. Verás que un acorde puede tener otra nota en el bajo (<b>inversiones</b>) y aprenderás a leer los <b>cifrados</b> de los cancioneros, como Am7 o C/E.</p>
+    <p class="proposito" id="proposito"></p>
+  </header>
+
+  <nav role="tablist">
+    <button class="tab" role="tab" data-paso="septima" aria-selected="true">Agregar la séptima</button>
+    <button class="tab" role="tab" data-paso="tipos" aria-selected="false">Cuatro tipos</button>
+    <button class="tab" role="tab" data-paso="inversiones" aria-selected="false">Inversiones</button>
+    <button class="tab" role="tab" data-paso="cifrado" aria-selected="false">Leer cifrados</button>
+    <button class="tab" role="tab" data-paso="compuestos" aria-selected="false">Intervalos grandes</button>
+  </nav>
+
+  <p class="say" id="say"></p>
+  <p class="pista" id="pista"></p>
+
+  <div id="zona"></div>
+
+  <!-- Solo se muestra una de las dos secciones: la del instrumento elegido. -->
+  <section id="sec-teclado" hidden>
+    <div class="rotulo"><h2>Teclado</h2><span id="rot-teclado"></span></div>
+    <div class="scroll"><div class="kb-box"><div class="kb" id="kb"></div></div></div>
+    <p class="hint">Dos octavas, de Do a Do. El número es la función en el acorde: 1 fundamental (rojo), 3 tercera (amarillo), 5 quinta (verde), 7 séptima (morado).</p>
+  </section>
+
+  <section id="sec-mastil" hidden>
+    <div class="rotulo"><h2 id="mastil-titulo"></h2><span>1 fundamental · 3 tercera · 5 quinta · 7 séptima</span></div>
+    <div class="scroll"><div class="neck-box"><div class="fretnums" id="fretnums"></div><div class="neck" id="neck"></div></div></div>
+    <p class="hint" id="hint-mastil"></p>
+  </section>
+
+  <div id="zona2"></div>
+
+  <div class="row" id="botones">
+    <button class="btn" id="tgl-sonido" aria-pressed="true">Sonido</button>
+    <button class="btn" id="btn-escuchar">▶ Escuchar</button>
+  </div>
+
+  <div id="card-slot"></div>
+
+  <section class="practica" id="practica" data-leccion="R18" hidden></section>
+
+  <div class="ruta">
+    <h4>Por dónde va el curso</h4>
+    <ol id="ruta"></ol>
+    <div class="nav-lecc" id="nav-lecc"></div>
+  </div>
+
+  <footer id="pie"></footer>
+</div>
+
+<script src="../comun/instrumento.js"></script>
+<script src="../comun/sonido.js"></script>
+<script src="../comun/curso.js"></script>
+<script src="../comun/practica.js"></script>
+<script src="../comun/practica-lecciones.js"></script>
+<script>
+/* ===== instrumento elegido (R0) ===== */
+const AQUI = 'prototipos/u5-septimas.html';
+const INSTR = Instrumento.exigir('../', AQUI);        // si no hay, lleva a elegir
+const MODO  = INSTR === 'teclado' ? 'teclado' : 'mastil';
+
+/* ===== datos musicales ===== */
+const NOM_SOST = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const BLANCAS_PC = [0,2,4,5,7,9,11];
+const LETRAS = ['Do','Re','Mi','Fa','Sol','La','Si'];
+const LETRA_PC = [0,2,4,5,7,9,11];
+const LETRAS_INT = {Do:'C',Re:'D',Mi:'E',Fa:'F',Sol:'G',La:'A',Si:'B'};
+/* La receta: tono, tono, semitono, tono, tono, tono, semitono (en semitonos). */
+const PASOS_ESC = [2,2,1,2,2,2,1];
+const ACUM = [0,2,4,5,7,9,11,12];
+const NOMBRES_GRADO = ['tónica','supertónica','mediante','subdominante','dominante','superdominante','sensible'];
+/* Las doce notas de partida, con el nombre que se usa para la tonalidad.
+   Se elige la escritura con menos alteraciones; Fa♯ y Sol♭ empatan (seis
+   cada una) y se muestra Fa♯. La enarmonía completa va en la Unidad 5.          */
+const TONICAS = [
+  {pc:0,  l:0, n:'Do'},  {pc:1,  l:1, n:'Re♭'}, {pc:2,  l:1, n:'Re'},
+  {pc:3,  l:2, n:'Mi♭'}, {pc:4,  l:2, n:'Mi'},  {pc:5,  l:3, n:'Fa'},
+  {pc:6,  l:3, n:'Fa♯'}, {pc:7,  l:4, n:'Sol'}, {pc:8,  l:5, n:'La♭'},
+  {pc:9,  l:5, n:'La'},  {pc:10, l:6, n:'Si♭'}, {pc:11, l:6, n:'Si'},
+];
+const SIGNO = {'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+
+/* Escribe la escala con una letra por grado: el grado i usa la letra
+   siguiente a la del grado anterior, y la alteración ajusta la altura. */
+function deletrear(t){
+  const out = [];
+  for(let i=0;i<8;i++){
+    const p = (t.pc + ACUM[i]) % 12;
+    const L = (t.l + i) % 7;
+    const alt = ((p - LETRA_PC[L] + 18) % 12) - 6;
+    out.push({pc:p, letra:LETRAS[L], alt, nombre:LETRAS[L] + SIGNO[String(alt)]});
+  }
+  return out;
+}
+const pc = m => ((m%12)+12)%12;
+
+/* ===== instrumentos ===== */
+const KB_BASE = 48;                 // Do3: el registro del Do central, para que el teclado no suene en la zona del bajo
+const N_BLANCAS = 15;
+const INSTRUMENTOS = {
+  bajo: {
+    nombre:'Bajo', articulo:'el bajo', aplicado:'Aplicado al bajo',
+    cuerdas:[ {name:'Sol', midi:43, th:1.4}, {name:'Re', midi:38, th:2}, {name:'La', midi:33, th:2.4}, {name:'Mi', midi:28, th:2.8} ],
+    pie:'Bajo en afinación estándar: Mi–La–Re–Sol, de la cuerda más grave a la más aguda.',
+    nivel2:'el mapa del mástil y cómo construir líneas de bajo sobre una progresión',
+  },
+  guitarra: {
+    nombre:'Guitarra', articulo:'la guitarra', aplicado:'Aplicado a la guitarra',
+    cuerdas:[ {name:'Mi aguda', midi:64, th:1}, {name:'Si', midi:59, th:1.2}, {name:'Sol', midi:55, th:1.5},
+              {name:'Re', midi:50, th:1.8}, {name:'La', midi:45, th:2.2}, {name:'Mi grave', midi:40, th:2.6} ],
+    pie:'Guitarra en afinación estándar: Mi–La–Re–Sol–Si–Mi, de la cuerda más grave a la más aguda.',
+    nivel2:'el mapa del mástil, las formas de acordes y arpegios, y un riff sobre una progresión',
+  },
+  teclado: {
+    nombre:'Teclado', articulo:'el teclado', aplicado:'Aplicado al teclado', cuerdas:[],
+    pie:'Teclado de Do3 a Do5 (el Do central es el Do4).',
+    nivel2:'el mapa del teclado, los acordes y sus inversiones, y el acompañamiento con la mano izquierda',
+  },
+};
+const CONF = INSTRUMENTOS[INSTR] || INSTRUMENTOS.bajo;
+const STRINGS = CONF.cuerdas;
+const FRETS = 12, INLAYS = [3,5,7,9,12];
+const KW = 38, BKW = 24;
+const midiOf = (s,f) => STRINGS[s].midi + f;
+const MIN_MIDI = MODO==='teclado' ? KB_BASE : Math.min(...STRINGS.map(s=>s.midi));
+const MAX_MIDI = MODO==='teclado' ? KB_BASE + 24 : Math.max(...STRINGS.map(s=>s.midi)) + FRETS;
+const art = CONF.articulo;
+const T = MODO==='teclado';
+const unidad  = T ? 'tecla' : 'traste';
+
+/* ===== sonido (comun/sonido.js) ===== */
+Sonido.configurar(INSTR);
+const pararTodo = Sonido.pararTodo;
+const toca = (midi, delay=0, dur=1.4, vol=.45) => Sonido.toca(midi, delay, dur, vol);
+function escucharEscala(midiTonica){
+  pararTodo();
+  const sube = ACUM.map(a=> midiTonica + a);
+  const todo = sube.concat(sube.slice(0,-1).reverse());
+  todo.forEach((m,i)=> toca(m, i*.36, .62, .42));
+}
+
+/* ===== construir teclado ===== */
+function blancaMidi(i){ return KB_BASE + Math.floor(i/7)*12 + BLANCAS_PC[i%7]; }
+function buildKB(){
+  const kb = document.getElementById('kb');
+  kb.innerHTML = '';
+  for(let i=0;i<N_BLANCAS;i++){
+    const m = blancaMidi(i);
+    const b = document.createElement('button');
+    b.className='wk'; b.dataset.m=m; b.dataset.def=NOM_SOST[pc(m)];
+    b.setAttribute('aria-label', NOM_SOST[pc(m)]+' del teclado');
+    b.innerHTML = `<span class="marca"></span><span class="nm">${NOM_SOST[pc(m)]}</span>`;
+    b.addEventListener('click', ()=> clic(m, null, null));
+    kb.appendChild(b);
+  }
+  for(let i=0;i<N_BLANCAS-1;i++){
+    if(![0,1,3,4,5].includes(i%7)) continue;
+    const m = blancaMidi(i)+1;
+    const b = document.createElement('button');
+    b.className='bk'; b.dataset.m=m; b.dataset.def=NOM_SOST[pc(m)];
+    b.style.left = ((i+1)*KW - BKW/2) + 'px';
+    b.style.width = BKW+'px';
+    b.setAttribute('aria-label', NOM_SOST[pc(m)]+' del teclado');
+    b.innerHTML = `<span class="marca"></span><span class="nm">${NOM_SOST[pc(m)]}</span>`;
+    b.addEventListener('click', ()=> clic(m, null, null));
+    kb.appendChild(b);
+  }
+}
+
+/* ===== construir mástil ===== */
+function buildNeck(){
+  document.getElementById('fretnums').innerHTML =
+    '<span>aire</span>' + Array.from({length:FRETS},(_,i)=>{
+      const f=i+1; return `<span class="${INLAYS.includes(f)?'mark':''}">${f}</span>`;
+    }).join('');
+  const neck = document.getElementById('neck');
+  neck.innerHTML='';
+  STRINGS.forEach((st,s)=>{
+    for(let f=0; f<=FRETS; f++){
+      const b=document.createElement('button');
+      b.className='cell';
+      b.style.setProperty('--th', st.th+'px');
+      b.dataset.s=s; b.dataset.f=f;
+      b.setAttribute('aria-label', `${NOM_SOST[pc(midiOf(s,f))]}, cuerda ${st.name}, ${f===0?'al aire':'traste '+f}`);
+      b.innerHTML='<span class="dot"></span>';
+      b.addEventListener('click', ()=> clic(midiOf(s,f), s, f));
+      neck.appendChild(b);
+    }
+  });
+}
+
+/* ===== pintar ===== */
+const colorGrado = g => g===1 ? 'c-uno' : g===3 ? 'c-terc' : g===5 ? 'c-dos' : g===8 ? 'c-oct' : 'c-neutro';
+function teclas(){ return Array.from(document.querySelectorAll('.wk,.bk')); }
+function celdas(){ return Array.from(document.querySelectorAll('.cell')); }
+function celda(s,f){ return document.querySelector(`.cell[data-s="${s}"][data-f="${f}"]`); }
+function limpiar(){
+  teclas().forEach(t=>{ t.classList.remove('on','ghost'); const m=t.querySelector('.marca'); m.textContent=''; m.className='marca';
+                        t.querySelector('.nm').textContent = t.dataset.def; });
+  celdas().forEach(c=>{ c.classList.remove('on','ghost'); const d=c.querySelector('.dot'); d.textContent=''; d.className='dot'; });
+}
+function marcarTecla(midi, txt, col, ghost, nombre){
+  const t = teclas().find(x=> +x.dataset.m === midi);
+  if(!t) return;
+  const m = t.querySelector('.marca');
+  m.textContent = txt; m.className = 'marca ' + col;
+  if(nombre) t.querySelector('.nm').textContent = nombre;
+  t.classList.remove('on','ghost'); t.classList.add(ghost?'ghost':'on');
+}
+function marcarCelda(c, txt, col, ghost){
+  if(!c) return;
+  const d=c.querySelector('.dot');
+  d.textContent = txt; d.className = 'dot '+col;
+  c.classList.remove('on','ghost'); c.classList.add(ghost?'ghost':'on');
+}
+/* Marca una nota colocada por el alumno, donde la tocó. */
+function marcarColocado(p, g, ghost){
+  const nom = deletrear(tonica)[g-1].nombre;
+  if(T) marcarTecla(p.m, String(g), colorGrado(g), ghost, nom);
+  else  marcarCelda(celda(p.s,p.f), String(g), colorGrado(g), ghost);
+}
+/* Marca la escala completa. En el teclado, una sola vez desde la tónica más
+   grave; en el mástil, todas las posiciones de sus notas. */
+function marcarEscala(t, conNombre, ghost){
+  const esc = deletrear(t);
+  if(T){
+    const m0 = KB_BASE + t.pc;
+    ACUM.forEach((a,i)=> marcarTecla(m0+a, String(i+1), colorGrado(i+1), ghost, esc[i].nombre));
+    return;
+  }
+  celdas().forEach(c=>{
+    const p = pc(midiOf(+c.dataset.s, +c.dataset.f));
+    const i = esc.slice(0,7).findIndex(e=> e.pc===p);
+    if(i<0) return;
+    marcarCelda(c, conNombre ? esc[i].nombre : String(i+1), colorGrado(i+1), ghost);
+  });
+}
+
+
+/* ===== escalas menores =====
+   Distancia desde la tónica de cada grado, en semitonos. */
+const ACUM_MAYOR = ACUM;
+const ACUM_MEN = {
+  natural:  [0,2,3,5,7,8,10,12],
+  armonica: [0,2,3,5,7,8,11,12],
+  melodica: [0,2,3,5,7,9,11,12],
+};
+const TON = (pcx, l) => ({pc:pcx, l, n:LETRAS[l] + SIGNO[String(((pcx - LETRA_PC[l] + 18) % 12) - 6)]});
+const DO = TON(0,0), LA = TON(9,5);
+/* Una letra por grado, para cualquier lista de distancias. */
+function deletrearCon(t, acum){
+  return acum.map((a, i)=>{
+    const p = (t.pc + a) % 12, L = (t.l + i) % 7, alt = ((p - LETRA_PC[L] + 18) % 12) - 6;
+    return {pc:p, letra:LETRAS[L], alt, nombre:LETRAS[L] + SIGNO[String(alt)]};
+  });
+}
+function patron(acum){ return acum.slice(1).map((a, i)=> { const d = a - acum[i]; return d === 1 ? 'S' : d === 2 ? 'T' : 'T½'; }); }
+function patronHTML(acum, rot, marcar){
+  return `<div class="formula"><span class="eti">${rot}</span>${patron(acum).map((p, i)=> `<span class="paso hecho${p === 'S' ? ' s' : ''}${p === 'T½' ? ' tm' : ''}${marcar && marcar.includes(i) ? ' ahora' : ''}">${p}</span>`).join('')}</div>`;
+}
+function filaNotas(esc, resaltar){
+  return `<div class="escala">${esc.map((e, i)=> `<span class="g${i+1}${e.alt ? ' alt' : ''}${resaltar && resaltar.includes(i) ? ' cambia' : ''}">${e.nombre}<small>${i+1}</small></span>`).join('')}</div>`;
+}
+/* Marca una escala en el instrumento: número de grado y la tónica en rojo.
+   resaltar: grados (índices) que cambiaron, en amarillo. */
+function marcar(t, acum, opts){
+  opts = opts || {};
+  limpiar();
+  const esc = deletrearCon(t, acum);
+  const col = i => opts.resaltar && opts.resaltar.includes(i) ? 'c-terc' : i === 0 || i === 7 ? 'c-uno' : 'c-neutro';
+  if(T){
+    const m0 = KB_BASE + t.pc;
+    acum.forEach((a, i)=> marcarTecla(m0 + a, String(i + 1), col(i), false, esc[i].nombre));
+    return esc;
+  }
+  celdas().forEach(c=>{
+    const p = pc(midiOf(+c.dataset.s, +c.dataset.f));
+    const i = esc.slice(0, 7).findIndex(e=> e.pc === p);
+    if(i < 0) return;
+    marcarCelda(c, opts.conNombre ? esc[i].nombre : String(i + 1), col(i), false);
+  });
+  return esc;
+}
+const base = t => (T ? KB_BASE : MIN_MIDI) + ((t.pc - pc(T ? KB_BASE : MIN_MIDI) + 12) % 12);
+/* Sube con acum y baja con acumBaja (la melódica baja como la natural). */
+function escuchar(t, acum, acumBaja){
+  pararTodo();
+  const m0 = base(t), sube = acum.map(a=> m0 + a), baja = (acumBaja || acum).map(a=> m0 + a).reverse().slice(1);
+  sube.concat(baja).forEach((m, i)=> toca(m, .05 + i * .36, .62, .42));
+}
+function intervalo(m1, m2){ pararTodo(); toca(m1, .05, 1.6, .42); toca(m2, .55, 1.6, .42); toca(m1, 1.25, 1.6, .36); toca(m2, 1.25, 1.6, .36); }
+
+/* ===== estado y textos ===== */
+let paso = 'natural', etapa = 0, intentos = 0, sonando = null;     // sonando: [t, acum, acumBaja] de «Escuchar»
+const $ = id => document.getElementById(id);
+function say(h){ $('say').innerHTML = h; }
+function pista(t){ $('pista').textContent = t || ''; }
+function card(h){ $('card-slot').innerHTML = h ? `<div class="card">${h}</div>` : ''; }
+function zona(h){ $('zona').innerHTML = h || ''; }
+function zona2(h){ $('zona2').innerHTML = h || ''; }
+const ing = t => `<span style="color:var(--ink-dim);font-size:1rem">${t}</span>`;
+let alTocar = null;          // qué hacer cuando el alumno toca una nota del instrumento
+function clic(m, s, f){
+  pararTodo(); toca(m, 0, 1.2, .45);
+  if(alTocar) alTocar(pc(m));
+}
+
+/* ===== pentatónica =====
+   Grados que quedan y su distancia desde la tónica. */
+const PENTA = {
+  mayor:{grados:[1,2,3,5,6,8], acum:[0,2,4,7,9,12], quitar:[4,7]},
+  menor:{grados:[1,2,3,4,5,6,7,8], acum:ACUM_MEN.natural, quedan:[1,3,4,5,7,8], quitar:[2,6]},
+};
+/* Escala con sus grados: la letra de cada nota sale de su número de grado. */
+function deletrearG(t, acum, grados){
+  return acum.map((a, i)=>{
+    const p = (t.pc + a) % 12, L = (t.l + grados[i] - 1) % 7, alt = ((p - LETRA_PC[L] + 18) % 12) - 6;
+    return {pc:p, letra:LETRAS[L], alt, nombre:LETRAS[L] + SIGNO[String(alt)], g:grados[i]};
+  });
+}
+const rotG = (g, menor) => menor && [3,6,7].includes(g) ? '♭' + g : String(g);
+/* Marca en el instrumento las notas dadas, con su grado y la tónica en rojo. */
+function marcarG(t, esc, opts){
+  opts = opts || {};
+  limpiar();
+  const col = e => opts.resaltar && opts.resaltar.includes(e.g) ? 'c-terc' : e.g === 1 || e.g === 8 ? 'c-uno' : 'c-neutro';
+  const etq = e => opts.nombres ? e.nombre : rotG(e.g, opts.menor);
+  if(T){
+    const m0 = KB_BASE + t.pc;
+    esc.forEach(e=>{ const a = ((e.pc - t.pc + 12) % 12) + (e.g === 8 ? 12 : 0); marcarTecla(m0 + a, etq(e), col(e), false, e.nombre); });
+    return;
+  }
+  celdas().forEach(c=>{
+    const p = pc(midiOf(+c.dataset.s, +c.dataset.f));
+    const e = esc.find(x=> x.pc === p && x.g !== 8);
+    if(e) marcarCelda(c, etq(e), col(e), false);
+  });
+}
+function filaG(esc, opts){
+  opts = opts || {};
+  return `<div class="escala">${esc.map(e=> `<span class="g${e.g}${e.alt ? ' alt' : ''}${opts.fuera && opts.fuera.includes(e.g) ? ' fuera' : ''}">${e.nombre}<small>${rotG(e.g, opts.menor)}</small></span>`).join('')}</div>`;
+}
+function pasosDe(esc){
+  const ms = []; esc.forEach((e, i)=> ms.push(i === 0 ? e.pc : ms[i-1] + ((e.pc - ms[i-1]) % 12 + 12) % 12 || ms[i-1] + 12));
+  return ms.slice(1).map((m, i)=> m - ms[i]);
+}
+function pasosHTML(esc, rot){
+  const d = pasosDe(esc);
+  return `<div class="formula"><span class="eti">${rot}</span>${d.map(x=> `<span class="paso hecho${x === 1 ? ' s' : x === 3 ? ' tm' : ''}">${x === 1 ? 'S' : x === 2 ? 'T' : x === 3 ? 'T½' : x}</span>`).join('')}</div>`;
+}
+function tocarLista(t, esc, bpm){
+  pararTodo();
+  const m0 = base(t), p = 60 / (bpm || 160);
+  const sube = esc.map(e=> m0 + ((e.pc - t.pc + 12) % 12) + (e.g === 8 ? 12 : 0));
+  sube.concat(sube.slice(0, -1).reverse()).forEach((m, i)=> toca(m, .05 + i * p, p * 1.6, .42));
+}
+
+/* ===== séptimas, inversiones y cifrado ===== */
+const CAL7 = {
+  maj7: {acum:[0,4,7,11], suma:[4,3,4], sufijo:'maj7', nombre:'séptima mayor', dice:'Suave y abierto: muy usado en bossa, jazz y baladas.'},
+  dom7: {acum:[0,4,7,10], suma:[4,3,3], sufijo:'7',    nombre:'séptima (dominante)', dice:'Tenso, con ganas de moverse: es el acorde del blues y el que «empuja» a volver a casa.'},
+  m7:   {acum:[0,3,7,10], suma:[3,4,3], sufijo:'m7',   nombre:'menor séptima', dice:'Menor pero suave, sin dramatismo: muy común en el pop y el funk.'},
+  m7b5: {acum:[0,3,6,10], suma:[3,3,4], sufijo:'m7♭5', nombre:'semidisminuido', dice:'Inestable y misterioso: aparece sobre el grado 7 de la escala mayor.'},
+};
+const TRI = {mayor:[0,4,7], menor:[0,3,7], dism:[0,3,6]};
+const ROL7 = {1:'fundamental', 3:'tercera', 5:'quinta', 7:'séptima'};
+const colF = g => g === 7 ? 'c-oct' : colorGrado(g);
+const NATURALES = [0,1,2,3,4,5,6].map(l=> TON(LETRA_PC[l], l));
+const INGL = {Do:'C', Re:'D', Mi:'E', Fa:'F', Sol:'G', La:'A', Si:'B'};
+const acorde = (t, acum) => deletrearG(t, acum, [1,3,5,7].slice(0, acum.length));
+const cif = (t, suf) => INGL[t.n.replace(/[♯♭𝄪𝄫]/g, '')] + t.n.replace(/[^♯♭]/g, '') + suf;
+function marcarAc(t, esc, bajoPc){
+  limpiar();
+  if(T){
+    const ms = voces(t, esc, bajoPc);
+    ms.forEach((m, i)=>{ const e = esc.find(x=> x.pc === pc(m)); marcarTecla(m, String(e.g), colF(e.g), false, e.nombre); });
+    return;
+  }
+  celdas().forEach(c=>{ const p = pc(midiOf(+c.dataset.s, +c.dataset.f)); const e = esc.find(x=> x.pc === p); if(e) marcarCelda(c, String(e.g), colF(e.g), false); });
+}
+/* Voces de abajo hacia arriba: empieza en la nota del bajo y cada una queda por encima de la anterior. */
+function voces(t, esc, bajoPc){
+  const b = bajoPc === undefined ? t.pc : bajoPc;
+  const i0 = esc.findIndex(e=> e.pc === b), orden = esc.slice(i0).concat(esc.slice(0, i0));
+  const m0 = base({pc:b}), ms = [m0];
+  for(let i=1;i<orden.length;i++){ let m = ms[i-1] + ((orden[i].pc - pc(ms[i-1]) + 12) % 12 || 12); ms.push(m); }
+  return ms;
+}
+function filaAc(esc, conSuma, bajoPc){
+  const b = bajoPc === undefined ? esc[0].pc : bajoPc, i0 = esc.findIndex(e=> e.pc === b), orden = esc.slice(i0).concat(esc.slice(0, i0));
+  const d = []; for(let i=1;i<orden.length;i++) d.push((orden[i].pc - orden[i-1].pc + 12) % 12);
+  return `<div class="escala tri">${orden.map((e, i)=> `<span class="g${e.g}${e.alt ? ' alt' : ''}">${e.nombre}<small>${i === 0 && b !== esc[0].pc ? 'bajo · ' : ''}${ROL7[e.g]}</small></span>`).join('')}</div>`
+    + (conSuma ? `<p class="escala-rot">Distancias: ${d.map(x=> `<b>${x}</b>`).join(' + ')} semitonos</p>` : '');
+}
+function tocarAc(t, esc, bajoPc){
+  pararTodo();
+  const ms = voces(t, esc, bajoPc), p = .32;
+  ms.forEach((m, i)=> toca(m, .05 + i * p, 1.3, .4));
+  ms.forEach(m=> toca(m, .25 + ms.length * p, 2.4, .28));
+}
+const repetir = (...a)=> ()=> tocarAc(...a);
+const mayus = s => s[0].toUpperCase() + s.slice(1);
+
+/* ===== 1 · agregar la séptima ===== */
+const CASOS7 = [[0,'maj7'],[4,'dom7'],[1,'m7']];
+let ci = 0;
+function pintarSeptima(){ ci = 0; casoSeptima(); }
+function casoSeptima(){
+  intentos = 0; card(''); zona2('');
+  const [l, q] = CASOS7[ci], t = NATURALES[l], esc = acorde(t, CAL7[q].acum), tri = esc.slice(0, 3);
+  marcarAc(t, tri); zona(filaAc(tri, false)); sonando = repetir(t, tri);
+  const salto = LETRAS[(LETRAS.indexOf(tri[2].letra) + 1) % 7];
+  say(`<span class="big">${t.n}–${tri[1].nombre}–${tri[2].nombre}: agrégale una tercera más.</span> <span class="note">Igual que antes, sáltate una letra: desde ${tri[2].letra}, sáltate ${salto}. Esa cuarta nota es la <b>séptima</b> (la 7.ª nota contando desde ${t.n}).</span>`);
+  pista(`Toca la séptima de ${t.n} en el instrumento.`);
+  alTocar = p => {
+    if(p !== esc[3].pc){
+      intentos++; Logro.mal();
+      say(`<span class="big">${NOM_SOST[p]} no.</span> <span class="note">${tri.some(e=> e.pc === p) ? 'Esa ya está en el acorde.' : `Desde ${tri[2].nombre} cuenta ${CAL7[q].suma[2]} semitonos hacia arriba.`}</span>`);
+      return;
+    }
+    alTocar = null;
+    Logro.bien({primera: intentos === 0, texto:`¡${cif(t, CAL7[q].sufijo)}!`});
+    marcarAc(t, esc); zona(filaAc(esc, true)); sonando = repetir(t, esc); tocarAc(t, esc);
+    say(`<span class="big">${t.n} ${CAL7[q].nombre}: ${esc.map(e=> e.nombre).join(', ')}.</span> <span class="note">Se escribe <b>${cif(t, CAL7[q].sufijo)}</b>. ${CAL7[q].dice}</span>`);
+    pista('');
+    const ultimo = ci === CASOS7.length - 1;
+    zona2(`<div class="opciones"><button class="btn" type="button" id="b-tri">▶ Sin la séptima</button><button class="btn" type="button" id="b-con">▶ Con la séptima</button></div>
+      <div class="opciones"><button class="btn" type="button" id="b-sig">${ultimo ? 'Siguiente: los cuatro tipos →' : 'Otro acorde →'}</button></div>`);
+    $('b-tri').addEventListener('click', ()=> tocarAc(t, tri));
+    $('b-con').addEventListener('click', ()=> tocarAc(t, esc));
+    $('b-sig').addEventListener('click', ()=>{ if(ultimo) setPaso('tipos'); else { ci++; casoSeptima(); } });
+    if(ultimo) card(`<h3>Acorde de séptima ${ing('seventh chord')}</h3><p class="sub">1 · 3 · 5 · 7</p>
+      <p>Una tríada más una tercera encima. La séptima le da color: el acorde suena más «rico» y menos simple.</p>`);
+  };
+}
+
+/* ===== 2 · los cuatro tipos ===== */
+function pintarTipos(){
+  alTocar = null;
+  const ver = q => {
+    const t = q === 'm7b5' ? TON(11,6) : DO, esc = acorde(t, CAL7[q].acum);
+    marcarAc(t, esc); zona(filaAc(esc, true)); sonando = repetir(t, esc); tocarAc(t, esc);
+    say(`<span class="big">${cif(t, CAL7[q].sufijo)} · ${t.n} ${CAL7[q].nombre}: ${CAL7[q].suma.join(' + ')} semitonos.</span> <span class="note">${CAL7[q].dice}</span>`);
+    document.querySelectorAll('[data-q]').forEach(b=> b.setAttribute('aria-pressed', String(b.dataset.q === q)));
+  };
+  pista('Compáralos: entre maj7 y 7 solo se mueve la séptima, un semitono.');
+  zona2(`<div class="opciones">${Object.keys(CAL7).map(q=> `<button class="btn" type="button" data-q="${q}" aria-pressed="false">${q === 'm7b5' ? 'Bm7♭5' : 'C' + CAL7[q].sufijo}</button>`).join('')}</div>
+    <div class="opciones"><button class="btn" type="button" id="b-sig">Siguiente: inversiones →</button></div>`);
+  document.querySelectorAll('[data-q]').forEach(b=> b.addEventListener('click', ()=> ver(b.dataset.q)));
+  $('b-sig').addEventListener('click', ()=> setPaso('inversiones'));
+  ver('maj7');
+  card(`<h3>Los cuatro acordes de séptima</h3><p class="sub">tríada + séptima</p>
+    <p><b>maj7</b> = tríada mayor + séptima mayor · <b>7</b> = tríada mayor + séptima menor · <b>m7</b> = tríada menor + séptima menor · <b>m7♭5</b> = tríada disminuida + séptima menor.</p>
+    <p class="nota-pie">Ojo: «C7» no es «Cmaj7». Si solo dice 7, la séptima es la menor (Si♭ en Do).</p>`);
+}
+
+/* ===== 3 · inversiones ===== */
+const INV = [{nombre:'estado fundamental', idx:0, cif:''}, {nombre:'primera inversión', idx:1, cif:'/E'}, {nombre:'segunda inversión', idx:2, cif:'/G'}];
+let ejInv = null;
+function pintarInversiones(){
+  alTocar = null;
+  const esc = acorde(DO, TRI.mayor);
+  const ver = k => {
+    const b = esc[INV[k].idx].pc;
+    marcarAc(DO, esc, b); zona(filaAc(esc, false, b)); sonando = repetir(DO, esc, b); tocarAc(DO, esc, b);
+    say(`<span class="big">${mayus(INV[k].nombre)}: ${esc[INV[k].idx].nombre} abajo.</span> <span class="note">${k === 0 ? 'La fundamental está en el bajo. Es la forma «normal».' : `Siguen siendo Do, Mi y Sol, pero la nota más grave es ${esc[INV[k].idx].nombre}. Se escribe <b>C${INV[k].cif}</b>: «Do con ${esc[INV[k].idx].nombre} en el bajo».`}</span>`);
+    document.querySelectorAll('[data-k]').forEach(x=> x.setAttribute('aria-pressed', String(+x.dataset.k === k)));
+  };
+  pista(T ? 'En el teclado se marcan las notas en el orden en que suenan, de la grave a la aguda.' : `En ${art} lo que cambia es qué nota tocas más grave.`);
+  zona2(`<div class="opciones">${INV.map((x, k)=> `<button class="btn" type="button" data-k="${k}" aria-pressed="false">C${x.cif}</button>`).join('')}</div>
+    <div class="opciones"><button class="btn" type="button" id="b-prueba">Ponme a prueba →</button></div>`);
+  document.querySelectorAll('[data-k]').forEach(x=> x.addEventListener('click', ()=> ver(+x.dataset.k)));
+  $('b-prueba').addEventListener('click', ()=>{ ronda = 0; aciertos = 0; rondaInv(); });
+  ver(0);
+  card(`<h3>Inversiones ${ing('inversions')}</h3><p class="sub">el mismo acorde, otra nota abajo</p>
+    <p>Un acorde no cambia de nombre si reordenas sus notas. Lo que cambia es la nota del <b>bajo</b>, y eso cambia un poco el color.</p>
+    <p class="nota-pie">${INSTR === 'bajo' ? 'Para un bajista esto es clave: cuando ves C/E, tú tocas Mi aunque el acorde sea Do.' : 'Las inversiones sirven para pasar de un acorde a otro moviendo poco los dedos.'}</p>`);
+}
+let ronda = 0, aciertos = 0;
+const ACS_INV = [[0,'mayor'],[4,'mayor'],[5,'menor'],[3,'mayor'],[1,'menor']];
+function rondaInv(){
+  intentos = 0; card('');
+  const [l, q] = ACS_INV[ronda], t = NATURALES[l], esc = acorde(t, TRI[q]), k = (ronda + 1) % 3, b = esc[INV[k].idx].pc;
+  ejInv = {t, q, esc, k};
+  marcarAc(t, esc, b); zona(filaAc(esc, false, b).replace(/bajo · /g, '')); sonando = repetir(t, esc, b); tocarAc(t, esc, b);
+  say(`<span class="big">${t.n} ${q} con ${esc[INV[k].idx].nombre} abajo (${ronda + 1} de 5): ¿qué inversión es?</span> <span class="note">Mira qué función tiene la nota del bajo: ¿es la fundamental, la tercera o la quinta?</span>`);
+  pista('Fundamental abajo: estado fundamental · tercera abajo: primera · quinta abajo: segunda.');
+  zona2(`<div class="opciones">${INV.map((x, i)=> `<button class="btn" type="button" data-r="${i}">${mayus(x.nombre)}</button>`).join('')}</div>`);
+  document.querySelectorAll('[data-r]').forEach(x=> x.addEventListener('click', ()=>{
+    if(+x.dataset.r !== k){ intentos++; Logro.mal(); say(`<span class="big">No.</span> <span class="note">El bajo es ${esc[INV[k].idx].nombre}, que en ${t.n} ${q} es la ${ROL7[esc[INV[k].idx].g]}.</span>`); return; }
+    if(intentos === 0) aciertos++;
+    Logro.bien({primera: intentos === 0});
+    zona(filaAc(esc, false, b));
+    ronda++;
+    const nb = esc[INV[k].idx].nombre, c = cif(t, q === 'menor' ? 'm' : '') + (k ? '/' + cif(TON(esc[INV[k].idx].pc, LETRAS.indexOf(esc[INV[k].idx].letra)), '') : '');
+    say(`<span class="big">${mayus(INV[k].nombre)}: ${c}.</span> <span class="note">${k ? `${nb} es la ${ROL7[esc[INV[k].idx].g]} y está en el bajo.` : 'La fundamental está abajo.'}</span>`);
+    const fin = ronda >= ACS_INV.length;
+    zona2(`<div class="opciones"><button class="btn" type="button" id="b-sig">${fin ? 'Siguiente: leer cifrados →' : 'Siguiente →'}</button></div>`);
+    $('b-sig').addEventListener('click', ()=> fin ? setPaso('cifrado') : rondaInv());
+    if(fin) card(`<h3>¡Bien!</h3><p class="sub">${aciertos} de 5 a la primera</p><p>La barra del cifrado te dice siempre qué nota va abajo: <b>acorde / bajo</b>.</p>`);
+  }));
+}
+
+/* ===== 4 · leer cifrados ===== */
+const CIFRAS = [
+  ['C', 0, TRI.mayor], ['Am', 5, TRI.menor], ['G7', 4, CAL7.dom7.acum], ['Dm7', 1, CAL7.m7.acum],
+  ['Fmaj7', 3, CAL7.maj7.acum], ['Em', 2, TRI.menor], ['B°', 6, TRI.dism], ['C/E', 0, TRI.mayor, 4],
+];
+function pintarCifrado(){
+  alTocar = null; ronda = 0; aciertos = 0;
+  limpiar(); zona(`<div class="escala tri">${Object.entries(INGL).map(([es, en])=> `<span>${en}<small>${es}</small></span>`).join('')}</div>
+    <p class="escala-rot"><b>m</b> menor · <b>7</b> séptima · <b>maj7</b> séptima mayor · <b>°</b> disminuido · <b>+</b> aumentado · <b>/</b> nota del bajo</p>`);
+  say(`<span class="big">En los cancioneros los acordes se escriben con letras.</span> <span class="note">A = La, B = Si, C = Do, D = Re, E = Mi, F = Fa, G = Sol. Lo que va después de la letra dice el tipo de acorde. Sin nada, es mayor.</span>`);
+  pista('');
+  zona2(`<div class="opciones"><button class="btn" type="button" id="b-prueba">Ponme a prueba →</button></div>`);
+  $('b-prueba').addEventListener('click', rondaCif);
+  card(`<h3>Cifrado americano ${ing('chord symbols')}</h3><p class="sub">letra + tipo (+ / bajo)</p>
+    <p><b>Am7</b> = La menor séptima. <b>G/B</b> = Sol mayor con Si en el bajo. <b>F</b> = Fa mayor.</p>`);
+}
+let ejCif = null;
+function rondaCif(){
+  intentos = 0; card('');
+  const [sim, l, acum, bajoIdx] = CIFRAS[ronda], t = NATURALES[l], esc = acorde(t, acum);
+  const ord = e => bajoIdx !== undefined ? [e[1], e[2], e[0]] : e, txt = e => ord(e).map(x=> x.nombre).join(' – ');
+  // opciones: la correcta y dos con otra tercera u otra séptima
+  const alt1 = acorde(t, acum.map((a, i)=> i === 1 ? (a === 4 ? 3 : 4) : a));
+  const alt2 = acum.length === 4 ? acorde(t, acum.map((a, i)=> i === 3 ? (a === 11 ? 10 : 11) : a)) : acorde(NATURALES[(l + 1) % 7], acum);
+  const ops = [txt(esc), txt(alt1), txt(alt2)];
+  const orden = [0,1,2].sort(()=> Math.random() - .5);
+  ejCif = {sim, t, esc};
+  limpiar(); zona(`<p class="cifra-grande">${sim}</p>`);
+  sonando = null;
+  say(`<span class="big">¿Qué notas tiene ${sim}? (${ronda + 1} de ${CIFRAS.length})</span> <span class="note">Primero la letra (la fundamental), después el tipo.${bajoIdx !== undefined ? ' La barra dice qué nota va abajo.' : ''}</span>`);
+  zona2(`<div class="opciones col">${orden.map(i=> `<button class="btn" type="button" data-r="${i}">${ops[i]}</button>`).join('')}</div>`);
+  document.querySelectorAll('[data-r]').forEach(x=> x.addEventListener('click', ()=>{
+    if(x.dataset.r !== '0'){ intentos++; Logro.mal(); say(`<span class="big">No.</span> <span class="note">${sim} empieza en ${t.n} (${sim[0]}). Revisa el tipo: ${/maj7/.test(sim) ? 'maj7 = séptima mayor' : /m7/.test(sim) ? 'm7 = menor con séptima menor' : /7/.test(sim) ? '7 solo = mayor con séptima menor' : /m/.test(sim) ? 'm = menor' : /°/.test(sim) ? '° = disminuido (3 + 3)' : 'sin nada = mayor'}.</span>`); return; }
+    if(intentos === 0) aciertos++;
+    Logro.bien({primera: intentos === 0});
+    const b = bajoIdx !== undefined ? esc[1].pc : undefined;
+    marcarAc(t, esc, b); tocarAc(t, esc, b); sonando = repetir(t, esc, b);
+    ronda++;
+    say(`<span class="big">${sim}: ${ops[0]}.</span>`);
+    const fin = ronda >= CIFRAS.length;
+    zona2(`<div class="opciones"><button class="btn" type="button" id="b-sig">${fin ? 'Siguiente: intervalos grandes →' : 'Siguiente →'}</button></div>`);
+    $('b-sig').addEventListener('click', ()=> fin ? setPaso('compuestos') : rondaCif());
+    if(fin) card(`<h3>¡Ya lees cifrados!</h3><p class="sub">${aciertos} de ${CIFRAS.length} a la primera</p><p>Con esto puedes abrir cualquier cancionero y saber qué notas tiene cada acorde.</p>`);
+  }));
+}
+
+/* ===== 5 · intervalos compuestos e inversión ===== */
+const INVS = [['3.ª mayor','6.ª menor'],['2.ª menor','7.ª mayor'],['5.ª justa','4.ª justa'],['6.ª mayor','3.ª menor']];
+function pintarCompuestos(){
+  alTocar = null; ronda = 0; aciertos = 0;
+  const m0 = base(DO);
+  limpiar(); if(T){ marcarTecla(KB_BASE, '1', 'c-uno', false, 'Do'); marcarTecla(KB_BASE + 14, '9', 'c-terc', false, 'Re'); }
+  else celdas().forEach(c=>{ const p = pc(midiOf(+c.dataset.s, +c.dataset.f)); if(p === 0) marcarCelda(c, '1', 'c-uno', false); if(p === 2) marcarCelda(c, '9', 'c-terc', false); });
+  say(`<span class="big">Intervalos más grandes que la octava.</span> <span class="note">Si sigues contando después de la octava: Do → Re de arriba es una <b>9.ª</b>, que suena como una 2.ª pero más abierta. Resta 7 y tienes el intervalo simple.</span>`);
+  pista('');
+  zona(`<p class="escala-rot">9.ª = 2.ª + octava · 10.ª = 3.ª + octava · 11.ª = 4.ª + octava · 13.ª = 6.ª + octava</p>`);
+  zona2(`<div class="opciones"><button class="btn" type="button" id="b-2">▶ Do–Re (2.ª)</button><button class="btn" type="button" id="b-9">▶ Do–Re de arriba (9.ª)</button></div>
+    <p class="escala-rot">Y al revés: si pones la nota de abajo arriba, el intervalo se <b>invierte</b>. Los números suman 9, mayor pasa a menor y la justa sigue justa.</p>
+    <div class="opciones"><button class="btn" type="button" id="b-inv">▶ Do–Mi (3.ª M) y Mi–Do (6.ª m)</button></div>
+    <div class="opciones"><button class="btn" type="button" id="b-prueba">Ponme a prueba →</button></div>`);
+  $('b-2').addEventListener('click', ()=> intervalo(m0, m0 + 2));
+  $('b-9').addEventListener('click', ()=> intervalo(m0, m0 + 14));
+  $('b-inv').addEventListener('click', ()=>{ pararTodo(); toca(m0, .05, 1, .4); toca(m0 + 4, .55, 1, .4); toca(m0 + 4, 1.4, 1, .4); toca(m0 + 12, 1.9, 1, .4); });
+  $('b-prueba').addEventListener('click', rondaComp);
+  card(`<h3>Compuestos e inversión ${ing('compound · inversion')}</h3><p class="sub">restar 7 · sumar 9</p>
+    <p>Los acordes con «9», «11» o «13» en el cifrado (como C9) usan estos intervalos grandes: verás cuáles en la armonía avanzada.</p>`);
+}
+function rondaComp(){
+  intentos = 0; card('');
+  const [a, b] = INVS[ronda], todos = ['6.ª menor','6.ª mayor','7.ª mayor','7.ª menor','4.ª justa','3.ª menor','3.ª mayor'];
+  const ops = [b].concat(todos.filter(x=> x !== b && x !== a && x[0] === b[0]).slice(0, 1), todos.filter(x=> x[0] !== b[0] && x !== a).slice(ronda, ronda + 1)).sort(()=> Math.random() - .5);
+  say(`<span class="big">Si inviertes una ${a}, ¿qué intervalo da? (${ronda + 1} de ${INVS.length})</span> <span class="note">Los números suman 9; mayor ↔ menor; justa sigue justa.</span>`);
+  zona2(`<div class="opciones">${ops.map(x=> `<button class="btn" type="button" data-r="${x}">${x}</button>`).join('')}</div>`);
+  document.querySelectorAll('[data-r]').forEach(x=> x.addEventListener('click', ()=>{
+    if(x.dataset.r !== b){ intentos++; Logro.mal(); say(`<span class="big">No.</span> <span class="note">${a[0]} + ? = 9, así que es una ${9 - +a[0]}.ª. ${a.includes('justa') ? 'Y la justa sigue justa.' : 'Y ' + (a.includes('mayor') ? 'mayor pasa a menor.' : 'menor pasa a mayor.')}</span>`); return; }
+    if(intentos === 0) aciertos++;
+    Logro.bien({primera: intentos === 0});
+    ronda++;
+    say(`<span class="big">${a} invertida = ${b}.</span>`);
+    const fin = ronda >= INVS.length;
+    zona2(fin ? '' : `<div class="opciones"><button class="btn" type="button" id="b-sig">Siguiente →</button></div>`);
+    if(!fin) $('b-sig').addEventListener('click', rondaComp);
+    else card(`<h3>¡Unidad 5 completa!</h3><p class="sub">${aciertos} de ${INVS.length} a la primera</p><p>Ya sabes armar acordes de tres y cuatro notas, leer su cifrado e invertirlos. En la Unidad 6 verás qué acordes salen de cada escala.</p>`);
+  }));
+}
+
+/* ===== pasos ===== */
+function setPaso(p){
+  pararTodo();
+  paso = p; etapa = 0; intentos = 0; alTocar = null;
+  document.querySelectorAll('.tab').forEach(t=> t.setAttribute('aria-selected', String(t.dataset.paso===p)));
+  zona(''); zona2(''); card(''); pista('');
+  if(p==='septima') pintarSeptima();
+  else if(p==='tipos') pintarTipos();
+  else if(p==='inversiones') pintarInversiones();
+  else if(p==='cifrado') pintarCifrado();
+  else if(p==='compuestos') pintarCompuestos();
+}
+document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=> setPaso(t.dataset.paso)));
+$('btn-escuchar').addEventListener('click', ()=>{ if(typeof sonando === 'function') sonando(); });
+$('tgl-sonido').addEventListener('click', e=>{
+  Sonido.activo = !Sonido.activo;
+  if(!Sonido.activo) pararTodo();
+  e.currentTarget.setAttribute('aria-pressed', String(Sonido.activo));
+});
+
+/* ===== arranque: solo el instrumento elegido ===== */
+if(INSTR){
+  document.body.classList.add(INSTR);
+  $('instr-nombre').textContent = CONF.nombre;
+  $('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
+  $('pie').textContent = CONF.pie;
+  Curso.montar('R18', INSTR, art);
+  if(T){ $('sec-teclado').hidden = false; buildKB(); }
+  else{
+    $('sec-mastil').hidden = false;
+    $('mastil-titulo').textContent = CONF.nombre;
+    $('hint-mastil').textContent = 'Se marcan todas las posiciones de las notas del acorde en los primeros doce trastes. Toca cualquier punto para escucharlo.';
+    buildNeck();
+  }
+  setPaso('septima');
+}
+</script>
+</body>
+</html>
