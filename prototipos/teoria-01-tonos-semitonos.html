@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tonos y semitonos — Teoría musical, lección 1</title>
+<title>Tonos y semitonos — Teoría musical, Unidad 2</title>
 <style>
   :root{
     --bg:#15120f; --panel:#1e1915; --panel2:#251e19; --line:#3a2f26;
@@ -146,7 +146,7 @@
       <path d="M1 4.3c15-3.5 26 1.7 41-.6 14-2.2 23 2.3 37 .8 15-1.6 24 2.1 36-.3 6-1.2 10 .5 34 1.2"
             stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
     </svg>
-    <p class="intro">La música occidental opera sobre el <b>temperamento igual</b> (equal temperament): la octava dividida en doce partes idénticas. Toda la teoría posterior consiste en medir distancias dentro de esas doce. Aquí cada distancia se ejecuta primero y se nombra después.</p>
+    <p class="intro">En la música que escuchas a diario hay solo <b>doce notas</b>, que se repiten más agudas o más graves. Casi todo lo que viene en el curso (escalas, acordes, canciones) se arma midiendo la distancia entre esas notas. Aquí aprendes las dos medidas básicas tocándolas: primero las tocas y después te digo cómo se llaman.</p>
     <p class="proposito" id="proposito"></p>
   </header>
 
@@ -413,7 +413,7 @@ const PASOS = {
 
 function setPaso(p){
   pararTodo();
-  paso = p; sel = [];
+  paso = p; sel = []; fallos = 0;
   document.querySelectorAll('.tab').forEach(t=> t.setAttribute('aria-selected', String(t.dataset.paso===p)));
   limpiar(); card('');
   say(PASOS[MODO][p].say); pista(PASOS[MODO][p].pista);
@@ -485,6 +485,11 @@ function distancia(d, enMedio){
   return enMedio===0 ? 'no tiene ningún traste en medio' : `tiene ${enMedio} traste${enMedio===1?'':'s'} en medio`;
 }
 
+/* Aviso de acierto o error (puntos y racha, en comun/curso.js). Más puntos si acierta sin fallar antes. */
+let fallos = 0;
+function acierto(){ Logro.bien({primera: fallos === 0}); fallos = 0; }
+function error(){ fallos++; Logro.mal(); }
+
 function evaluar(a, b, d, enMedio, A, B){
   const par = `${nombre(a)} → ${nombre(b)}`;
   const T = MODO==='teclado';
@@ -497,16 +502,18 @@ function evaluar(a, b, d, enMedio, A, B){
 
   if(paso === 'semitono'){
     if(d === 1){
+      acierto();
       say(`<span class="big">Eso es un semitono.</span> <span class="note">${par}: ${T?'no hay ninguna tecla en medio':otraCuerda?'en cuerdas distintas, pero a la distancia más chica posible':'no hay ningún traste en medio'}.</span>`);
       card(`<h3>Semitono <span style="color:var(--ink-dim);font-size:1rem">half step · semitone</span></h3>
-        <p class="sub">unidad mínima del temperamento igual</p>
+        <p class="sub">la distancia más chica entre dos notas</p>
         ${T
-          ? `<p>Lo acabas de ejecutar antes de conocer su nombre: dos teclas contiguas, sin ninguna intermedia. Esa distancia es el <b>semitono</b> y constituye la unidad de medida de todo el sistema; cualquier otro intervalo se expresa como una suma de semitonos.</p>
-             <p>En el teclado vale para cualquier par de teclas vecinas: blanca con negra, o blanca con blanca donde no hay negra en medio.</p>`
-          : `<p>Lo acabas de ejecutar antes de conocer su nombre: dos trastes contiguos, sin ninguno intermedio. Esa distancia es el <b>semitono</b> y constituye la unidad de medida de todo el sistema; cualquier otro intervalo se expresa como una suma de semitonos.</p>
-             <p>En ${art} la correspondencia es directa y sin excepciones: <b>un traste equivale a un semitono</b>, en cualquier cuerda.</p>`}
-        <p class="nota-pie">Las dos alturas suenan próximas hasta el roce. Esa disonancia explica su función: el semitono opera como nota de paso o como conducción de voces (voice leading), rara vez como salto melódico.</p>`);
+          ? `<p>Lo acabas de tocar antes de saber su nombre: dos teclas pegadas, sin ninguna en medio. Esa distancia se llama <b>semitono</b>. Es como el centímetro de la música: todas las demás distancias se miden contando semitonos.</p>
+             <p>En el teclado sirve cualquier par de teclas vecinas: una blanca con una negra, o dos blancas que no tienen una negra entre ellas.</p>`
+          : `<p>Lo acabas de tocar antes de saber su nombre: dos trastes pegados, sin ninguno en medio. Esa distancia se llama <b>semitono</b>. Es como el centímetro de la música: todas las demás distancias se miden contando semitonos.</p>
+             <p>En ${art} es muy fácil: <b>un traste es un semitono</b>, en cualquier cuerda y en cualquier parte del mástil.</p>`}
+        <p class="nota-pie">Fíjate en cómo suena: las dos notas casi se rozan. Por eso el semitono se usa mucho para pasar suavemente de una nota a otra.</p>`);
     }else{
+      error();
       say(`<span class="big">Todavía no.</span> <span class="note">${par} ${distancia(d,enMedio)}. Busca ${T?'dos pegadas':'dos trastes pegados en la misma cuerda'}.</span>`);
       card('');
     }
@@ -515,16 +522,19 @@ function evaluar(a, b, d, enMedio, A, B){
 
   if(paso === 'tono'){
     if(d === 2){
+      acierto();
       say(`<span class="big">Eso es un tono.</span> <span class="note">${par}: ${T?'una sola tecla en medio':otraCuerda?'en cuerdas distintas, a dos semitonos':'un solo traste en medio'}.</span>`);
       card(`<h3>Tono <span style="color:var(--ink-dim);font-size:1rem">whole step · whole tone</span></h3>
-        <p class="sub">dos semitonos consecutivos</p>
-        <p>El tono no introduce nada nuevo: equivale a <b>dos semitonos sumados</b>. El sistema entero se construye por acumulación de la unidad mínima, del mismo modo que cualquier longitud se expresa en centímetros.</p>
-        <p>${T?'En el teclado, un tono es <b>dejar una tecla en medio</b>, sea blanca o negra.':`En ${art}, un tono son <b>dos trastes</b>, invariablemente.`}</p>
-        <p class="nota-pie">Tono y semitono son los únicos dos materiales que se necesitan: toda escala diatónica es una secuencia determinada de ambos. Ese es el contenido de la Unidad 4, la de las escalas.</p>`);
+        <p class="sub">dos semitonos seguidos</p>
+        <p>El tono no es nada nuevo: son <b>dos semitonos juntos</b>. Si el semitono es un centímetro, el tono son dos.</p>
+        <p>${T?'En el teclado, un tono es <b>dejar una tecla en medio</b>, sea blanca o negra.':`En ${art}, un tono son <b>dos trastes</b>, siempre.`}</p>
+        <p class="nota-pie">Con estas dos medidas, tono y semitono, se arman todas las escalas. Las verás en la Unidad 4.</p>`);
     }else if(d === 1){
+      error();
       say(`<span class="big">Ese es un semitono.</span> <span class="note">${par} ${T?'no tiene nada en medio. Deja una tecla entremedio':'está a un solo semitono. Deja un traste entremedio'}.</span>`);
       card('');
     }else{
+      error();
       say(`<span class="big">Te pasaste.</span> <span class="note">${par} ${distancia(d,enMedio)}. Necesitas exactamente ${T?'una tecla':'un traste'} en medio.</span>`);
       card('');
     }
@@ -533,18 +543,21 @@ function evaluar(a, b, d, enMedio, A, B){
 
   if(paso === 'doce'){
     if(d === 12){
+      acierto();
       say(`<span class="big">Doce semitonos, y vuelve a empezar.</span> <span class="note">${par}: misma nota, más aguda.</span>`);
       card(`<h3>La octava <span style="color:var(--ink-dim);font-size:1rem">octave</span></h3>
         <p class="sub">12 semitonos · 7 naturales + 5 alteradas</p>
-        <p>${T?'Contaste doce semitonos y reapareció un Do.':'Contaste doce trastes y reapareció la misma nota que suena al aire.'} No es convención arbitraria sino un hecho acústico: al <b>duplicarse la frecuencia</b>, el oído identifica ambas alturas como la misma clase de nota (pitch class), y por eso comparten nombre.</p>
-        <p>Ese espacio se dividió en doce partes iguales —el temperamento igual— y cada parte es un semitono. Siete recibieron nombre propio y se llaman <b>notas naturales</b>; las cinco restantes son <b>alteradas</b> y se designan por referencia a una vecina mediante el sostenido (♯) o el bemol (♭).</p>
+        <p>${T?'Contaste doce semitonos y volvió a aparecer un Do.':'Contaste doce trastes y volvió a sonar la misma nota de la cuerda al aire.'} Las dos suenan como «la misma nota», una más aguda que la otra, y por eso llevan el mismo nombre. Esa distancia se llama <b>octava</b>.</p>
+        <p>Dentro de una octava caben doce notas, cada una a un semitono de la siguiente. Siete tienen nombre propio y se llaman <b>notas naturales</b>: Do, Re, Mi, Fa, Sol, La, Si. Las otras cinco son <b>alteradas</b> y toman el nombre de una vecina con un sostenido (♯, un semitono más agudo) o un bemol (♭, un semitono más grave).</p>
         <p class="nota-pie">${T
           ? 'En el teclado se ve en el dibujo: el grupo de dos teclas negras y el de tres se repiten idénticos cada doce teclas.'
           : 'Es por eso que el traste 12 lleva una marca especial: ahí la cuerda vuelve a sonar su misma nota, una octava más aguda.'}</p>`);
     }else if(pc(a)===pc(b)){
+      error();
       say(`<span class="big">Son la misma nota, pero no ${T?'vecinas':'a doce trastes'}.</span> <span class="note">${par}: hay ${d} semitonos. ${T?'Busca dos Do seguidos.':'Toca una cuerda al aire y su traste 12.'}</span>`);
       card('');
     }else{
+      error();
       say(`<span class="big">Esas son notas distintas.</span> <span class="note">${par}. ${T?'Busca dos Do, uno y el siguiente.':'Toca una cuerda al aire y después el traste 12 de esa misma cuerda.'}</span>`);
       card('');
     }
@@ -576,11 +589,11 @@ function pintarRarezasTeclado(){
     teclas().filter(t=> [x,y].includes(pc(+t.dataset.m)) && t.dataset.tipo==='blanca')
       .forEach(t=>{ marcarTecla(+t.dataset.m, '', 'c-uno', true); });
   });
-  card(`<h3>El patrón interválico de las naturales</h3>
-    <p class="sub">Mi–Fa y Si–Do · los dos semitonos diatónicos</p>
-    <p>La franja superior indica la distancia entre cada par de notas naturales contiguas: <b>T</b> para tono, <b>S</b> para semitono. El resultado no es uniforme: <b>T T S T T T S</b>.</p>
-    <p>Esa irregularidad aparente es, de hecho, la definición de la <b>escala diatónica mayor</b> (major scale). El teclado no está mal diseñado: está construido de modo que las notas naturales, de Do a Do, ya constituyan una escala mayor. Mi–Fa y Si–Do son precisamente los dos grados donde el intervalo se reduce a un semitono.</p>
-    <p class="nota-pie">El teclado entrega la escala resuelta de antemano: basta tocar las teclas blancas de un Do al siguiente.</p>`);
+  card(`<h3>Las distancias entre las notas naturales</h3>
+    <p class="sub">Mi–Fa y Si–Do · los dos semitonos</p>
+    <p>La franja de arriba dice la distancia entre cada par de teclas blancas vecinas: <b>T</b> es tono, <b>S</b> es semitono. No son todas iguales: de Do a Do salen <b>T T S T T T S</b>.</p>
+    <p>Ese orden no es un error: es la receta de la <b>escala mayor</b> (major scale), la escala del «Do, Re, Mi…». El teclado está hecho para que las teclas blancas, de un Do al siguiente, ya formen esa escala.</p>
+    <p class="nota-pie">Pruébalo: toca las teclas blancas de un Do al siguiente y vas a escuchar el «Do, Re, Mi…» de siempre.</p>`);
 }
 /* Centro horizontal de la columna de un traste, en la cuadrícula del mástil
    (44 px para «aire» y doce columnas iguales). */
@@ -609,13 +622,13 @@ function pintarRarezasMastil(){
     const raro = [4,5,11,0].includes(pc(m));
     marcarCelda(c, nombre(m), raro?'c-uno':'c-neutro', false);
   });
-  card(`<h3>El patrón interválico de las naturales</h3>
-    <p class="sub">Mi–Fa y Si–Do · los dos semitonos diatónicos</p>
-    <p>En el mástil están encendidas solo las notas naturales. La franja de abajo indica la distancia entre cada par de naturales vecinas en la cuerda Mi grave, la última: <b>T</b> para tono (dos trastes), <b>S</b> para semitono (un traste). Mi–Fa y Si–Do son los dos únicos pares que quedan pegados.</p>
-    <p>Ordenadas desde Do, esas distancias dan <b>T T S T T T S</b>. Esa irregularidad aparente es, de hecho, la definición de la <b>escala diatónica mayor</b> (major scale).</p>
+  card(`<h3>Las distancias entre las notas naturales</h3>
+    <p class="sub">Mi–Fa y Si–Do · los dos semitonos</p>
+    <p>En el mástil se ven encendidas solo las notas naturales. La franja de abajo dice la distancia entre cada par de naturales vecinas en la cuerda Mi grave (la más gruesa): <b>T</b> es tono (dos trastes), <b>S</b> es semitono (un traste). Mi–Fa y Si–Do son los únicos pares que quedan pegados.</p>
+    <p>Contando desde Do salen <b>T T S T T T S</b>. Ese orden es la receta de la <b>escala mayor</b> (major scale), la escala del «Do, Re, Mi…».</p>
     <p class="nota-pie">${INSTR==='bajo'
-      ? 'En el bajo no existe esa irregularidad visual: todos los trastes son equidistantes. El bajo exige construir la escala, pero a cambio la misma digitación sirve en las doce tonalidades.'
-      : 'En la guitarra todos los trastes son equidistantes: nada distingue a simple vista una nota natural de una alterada. Por eso la escala hay que construirla contando trastes.'}</p>`);
+      ? 'En el bajo todos los trastes se ven iguales, así que la escala se arma contando trastes. La ventaja: la misma forma de los dedos sirve para empezar desde cualquier nota.'
+      : 'En la guitarra todos los trastes se ven iguales: nada distingue una nota natural de una alterada. Por eso la escala se arma contando trastes, y la misma forma de los dedos sirve para empezar desde cualquier nota.'}</p>`);
 }
 
 /* ===== eventos ===== */
