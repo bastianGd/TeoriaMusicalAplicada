@@ -14,7 +14,7 @@
     {n:2, nivel:1, titulo:'Ordenar la música', para:'Organizar el tiempo y la altura.',
      temas:[{id:'R12b', titulo:'Corcheas, síncopa, tresillo y otros compases', archivo:'u2-ritmo.html'}, {id:'R1', titulo:'Tonos y semitonos', archivo:'teoria-01-tonos-semitonos.html'}]},
     {n:3, nivel:1, titulo:'Signos de repetición y expresión', para:'Leer una partitura completa sin recorrerla toda.',
-     temas:[{id:'R14', titulo:'Repeticiones, dinámica y tempo'}]},
+     temas:[{id:'R14', titulo:'Repeticiones, dinámica y tempo', archivo:'u3-signos.html'}]},
     {n:4, nivel:1, titulo:'Escalas', para:'Base para pensar en armonía.',
      temas:[{id:'R2', titulo:'La escala mayor', archivo:'teoria-02-escala-mayor.html'}, {id:'R9', titulo:'Armaduras y círculo de quintas'},
             {id:'R5', titulo:'Las escalas menores'}, {id:'R6', titulo:'Pentatónica y cromática'}]},
