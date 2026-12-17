@@ -22,7 +22,7 @@
      temas:[{id:'R3', titulo:'Los intervalos', archivo:'teoria-03-intervalos.html'}, {id:'R4', titulo:'Las tríadas', archivo:'u5-triadas.html'}, {id:'R18', titulo:'Séptimas, inversiones y cifrado', archivo:'u5-septimas.html'},
             {id:'opcional', titulo:'De la vibración de la cuerda a la teoría (opcional)'}]},
     {n:6, nivel:2, titulo:'Campo armónico mayor', para:'Saber qué acordes pertenecen a una tonalidad mayor.',
-     temas:[{id:'R10', titulo:'Acordes de una tonalidad mayor', archivo:'u6-campo-mayor.html'}, {id:'R15', titulo:'Funciones y cadencias en mayor'}]},
+     temas:[{id:'R10', titulo:'Acordes de una tonalidad mayor', archivo:'u6-campo-mayor.html'}, {id:'R15', titulo:'Funciones y cadencias en mayor', archivo:'u6-funciones.html'}]},
     {n:7, nivel:2, titulo:'Campo armónico menor', para:'Lo mismo en tonalidad menor.',
      temas:[{id:'R10m', titulo:'Acordes de una tonalidad menor'}, {id:'R15m', titulo:'Funciones y cadencias en menor'}]},
     {n:8, nivel:3, titulo:'Armonía enriquecida', para:'Acordes de fuera de la tonalidad.',

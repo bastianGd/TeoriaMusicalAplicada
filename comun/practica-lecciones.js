@@ -373,4 +373,27 @@
        consejo:'Fundamental y quinta es el patrón más usado por los bajistas. Funciona en cualquier acorde mayor o menor.'},
     ];
   };
+  D.R15 = inst=>{
+    const Q = (m, nombre, t, d)=> ({m, nombre, t, d});
+    const A = (ms, nombre, t, d)=> ({ms, m: ms[0], nombre, t, d});
+    let F, G, C, Am, pasos;
+    if(inst === 'teclado'){
+      F = A([41,60,65,69],'F','izq. Fa · der. Do-Fa-La',4); G = A([43,59,62,67],'G','izq. Sol · der. Si-Re-Sol',4);
+      C = A([48,60,64,67],'C','izq. Do · der. Do-Mi-Sol',4); Am = A([45,60,64,69],'Am','izq. La · der. Do-Mi-La',4);
+      pasos = ['Mano izquierda: la fundamental. Mano derecha: el acorde en la posición más cercana, como en la lección anterior.', 'Fíjate en la mano derecha en G → C: el Si sube a Do. Ese pasito es lo que «resuelve» la tensión.'];
+    }else if(inst === 'guitarra'){
+      F = A([53,57,60,65],'F','xx3211',4); G = A([43,47,50,55,59,67],'G','320003',4);
+      C = A([48,52,55,60,64],'C','x32010',4); Am = A([45,52,57,60,64],'Am','x02210',4);
+      pasos = ['Las formas de la lección anterior: el número es el traste de cada cuerda, de la 6.ª a la 1.ª.', 'Un rasgueo al empezar cada compás y deja sonar los cuatro tiempos.'];
+    }else{
+      F = Q(29,'Fa','4.ª · 1',4); G = Q(31,'Sol','4.ª · 3',4); C = Q(36,'Do','3.ª · 3',4); Am = Q(33,'La','3.ª · 0',4);
+      pasos = ['Tú tocas la fundamental de cada acorde, cuatro tiempos cada una.', 'Escucha la diferencia: Sol → Do «llega»; Sol → La «se escapa».'];
+    }
+    return [
+      {titulo:'Cadencia perfecta: F – G – C', bpm:72, conPulso:true, pasos, notas:[F, G, C].map(x=> Object.assign({}, x)), consejo:'Toca el último acorde y déjalo sonar hasta que se apague: ese es el «punto final».'},
+      {titulo:'Cadencia rota: F – G – Am', bpm:72, conPulso:true,
+       pasos:['El mismo camino, pero en vez de llegar a Do vas a La menor.', 'Tócalas una tras otra: perfecta, rota, perfecta. Sentirás la sorpresa.'],
+       notas:[F, G, Am].map(x=> Object.assign({}, x)), consejo:'Muchas canciones usan la rota para alargar el final antes de cerrar de verdad.'},
+    ];
+  };
 })();

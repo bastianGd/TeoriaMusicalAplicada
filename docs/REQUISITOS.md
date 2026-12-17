@@ -304,7 +304,13 @@ Quiero que el alumno construya el círculo de quintas (*circle of fifths*) avanz
 
 **Práctica primero.** El alumno oye una progresión que termina en tensión y otra que termina en reposo, y después le pone nombre.
 
-**Estado.** Ficha breve: el PO la detalla antes de pasarla al Dev.
+**Estado.** Parte mayor detallada por el Dev el 17-dic con libertad del PO (pendiente de su revisión). La parte menor va en R15m (Unidad 7).
+
+- **Oído primero.** Seis progresiones de cuatro acordes; el alumno dice si «suena a final» o «falta algo» antes de saber por qué (termina en I o en V).
+- **Tres funciones.** Tónica: I, iii, vi · subdominante: ii, IV · dominante: V, vii°. Se justifica por las notas en común con I, IV y V; se avisa que el iii es ambiguo. Ejercicio: clasificar los siete acordes.
+- **Cuatro cadencias.** Perfecta (V → I), plagal (IV → I), semicadencia (… → V) y rota (V → vi), cada una dentro de una progresión de cuatro acordes. Ejercicio de oído con seis rondas en Do, Sol y Fa mayor.
+- **Arma la tuya.** El alumno elige cuatro acordes de Do mayor; la app los toca en bucle y nombra las funciones y la cadencia final.
+- **Ahora en tu instrumento.** IV – V – I (Fa – Sol – Do) y la rota IV – V – vi, con las formas de R10.
 
 ### R16 · Armonía enriquecida
 
