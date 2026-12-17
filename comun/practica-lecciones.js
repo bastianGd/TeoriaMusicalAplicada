@@ -488,4 +488,29 @@
       {titulo:'Con puente: C – C♯° – Dm – G7 – C', bpm:72, conPulso:true, pasos:pasos2, notas:[C, Cs, Dm, G7, C].map(c), consejo:'Cuando te salga, toca el C♯° solo dos tiempos: como es un pasillo, suena mejor corto.'},
     ];
   };
+  D.R11 = inst=>{
+    const mk = (L)=> L.map(([m, nombre, t])=> ({m, nombre, t, d:1}));
+    const ida = a => a.concat(a.slice(0, -1).reverse().map(x=> Object.assign({}, x))).concat([Object.assign({}, a[0], {d:2})]);
+    let RE, SOL, b1, b2;
+    if(inst === 'teclado'){
+      RE = mk([[62,'Re','dedo 1'],[64,'Mi','dedo 2'],[65,'Fa','dedo 3'],[67,'Sol','dedo 1'],[69,'La','dedo 2'],[71,'Si','dedo 3'],[72,'Do','dedo 4'],[74,'Re','dedo 5']]);
+      SOL = mk([[55,'Sol','dedo 1'],[57,'La','dedo 2'],[59,'Si','dedo 3'],[60,'Do','dedo 1'],[62,'Re','dedo 2'],[64,'Mi','dedo 3'],[65,'Fa','dedo 4'],[67,'Sol','dedo 5']]);
+      b1 = 'Con la mano izquierda mantén apretado un Re grave (o Re y La) mientras la derecha toca la escala: ese es tu bordón.';
+      b2 = 'La izquierda sostiene un Sol grave. Es la escala de Sol mayor con Fa en vez de Fa♯: solo teclas blancas.';
+    }else if(inst === 'guitarra'){
+      RE = mk([[50,'Re','4.ª · 0'],[52,'Mi','4.ª · 2'],[53,'Fa','4.ª · 3'],[55,'Sol','3.ª · 0'],[57,'La','3.ª · 2'],[59,'Si','2.ª · 0'],[60,'Do','2.ª · 1'],[62,'Re','2.ª · 3']]);
+      SOL = mk([[43,'Sol','6.ª · 3'],[45,'La','5.ª · 0'],[47,'Si','5.ª · 2'],[48,'Do','5.ª · 3'],[50,'Re','4.ª · 0'],[52,'Mi','4.ª · 2'],[53,'Fa','4.ª · 3'],[55,'Sol','3.ª · 0']]);
+      b1 = 'Antes de empezar, toca la 4.ª cuerda al aire (Re) y déjala sonar: es tu bordón. Vuelve a tocarla cuando se apague.';
+      b2 = 'El bordón es el Sol de la 6.ª cuerda, traste 3. Es la escala de Sol mayor con Fa en vez de Fa♯.';
+    }else{
+      RE = mk([[38,'Re','2.ª · 0'],[40,'Mi','2.ª · 2'],[41,'Fa','2.ª · 3'],[43,'Sol','1.ª · 0'],[45,'La','1.ª · 2'],[47,'Si','1.ª · 4'],[48,'Do','1.ª · 5'],[50,'Re','1.ª · 7']]);
+      SOL = mk([[31,'Sol','4.ª · 3'],[33,'La','3.ª · 0'],[35,'Si','3.ª · 2'],[36,'Do','3.ª · 3'],[38,'Re','2.ª · 0'],[40,'Mi','2.ª · 2'],[41,'Fa','2.ª · 3'],[43,'Sol','1.ª · 0']]);
+      b1 = 'Antes de empezar, toca la 2.ª cuerda al aire (Re) y déjala sonar: es tu bordón.';
+      b2 = 'Empieza en el Sol de la 4.ª cuerda, traste 3. Es la escala de Sol mayor con Fa en vez de Fa♯.';
+    }
+    return [
+      {titulo:'Re dórico', bpm:66, pasos:[b1, 'Son las notas de Do mayor (teclas blancas) pero la casa es Re. Termina siempre en Re y quédate ahí.', 'La nota característica es el Si: la 6.ª. Detente en ella un momento y escucha el color.'], notas:ida(RE), consejo:'Prueba improvisar con estas notas sobre el Re al aire, volviendo siempre a Re: eso es tocar en dórico.'},
+      {titulo:'Sol mixolidio', bpm:66, pasos:[b2, 'La nota característica es el Fa (la ♭7): dale peso y vuelve a Sol.'], notas:ida(SOL), consejo:'Suena a rock y a blues: toca Sol – Fa – Sol varias veces y lo vas a reconocer.'},
+    ];
+  };
 })();
