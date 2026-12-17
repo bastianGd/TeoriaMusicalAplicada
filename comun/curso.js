@@ -24,7 +24,7 @@
     {n:6, nivel:2, titulo:'Campo armónico mayor', para:'Saber qué acordes pertenecen a una tonalidad mayor.',
      temas:[{id:'R10', titulo:'Acordes de una tonalidad mayor', archivo:'u6-campo-mayor.html'}, {id:'R15', titulo:'Funciones y cadencias en mayor', archivo:'u6-funciones.html'}]},
     {n:7, nivel:2, titulo:'Campo armónico menor', para:'Lo mismo en tonalidad menor.',
-     temas:[{id:'R10m', titulo:'Acordes de una tonalidad menor'}, {id:'R15m', titulo:'Funciones y cadencias en menor'}]},
+     temas:[{id:'R10m', titulo:'Acordes de una tonalidad menor', archivo:'u7-campo-menor.html'}, {id:'R15m', titulo:'Funciones y cadencias en menor'}]},
     {n:8, nivel:3, titulo:'Armonía enriquecida', para:'Acordes de fuera de la tonalidad.',
      temas:[{id:'R16', titulo:'Dominantes secundarios y otros préstamos'}]},
     {n:9, nivel:3, titulo:'Modos e improvisación', para:'Elegir escala sobre cada acorde.',

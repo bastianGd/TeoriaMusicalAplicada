@@ -396,4 +396,28 @@
        notas:[F, G, Am].map(x=> Object.assign({}, x)), consejo:'Muchas canciones usan la rota para alargar el final antes de cerrar de verdad.'},
     ];
   };
+  D.R10m = inst=>{
+    const Q = (m, nombre, t, d)=> ({m, nombre, t, d});
+    const A = (ms, nombre, t, d)=> ({ms, m: ms[0], nombre, t, d});
+    let Am, Dm, E, G, F, pasos;
+    if(inst === 'teclado'){
+      Am = A([45,60,64,69],'Am','izq. La · der. Do-Mi-La',4); Dm = A([50,62,65,69],'Dm','izq. Re · der. Re-Fa-La',4);
+      E = A([40,59,64,68],'E','izq. Mi · der. Si-Mi-Sol♯',4); G = A([43,59,62,67],'G','izq. Sol · der. Si-Re-Sol',4); F = A([41,60,65,69],'F','izq. Fa · der. Do-Fa-La',4);
+      pasos = ['Mano izquierda: la fundamental. Mano derecha: el acorde en la posición más cercana.', 'En E, el Sol♯ es la tecla negra entre Sol y La: es la nota que «empuja» de vuelta a La.'];
+    }else if(inst === 'guitarra'){
+      Am = A([45,52,57,60,64],'Am','x02210',4); Dm = A([50,57,62,65],'Dm','xx0231',4); E = A([40,47,52,56,59,64],'E','022100',4);
+      G = A([43,47,50,55,59,67],'G','320003',4); F = A([53,57,60,65],'F','xx3211',4);
+      pasos = ['El número es el traste de cada cuerda, de la 6.ª a la 1.ª (x = no se toca, 0 = al aire).', 'Am y E tienen la misma forma, una cuerda más abajo: pasar de una a otra es fácil.'];
+    }else{
+      Am = Q(33,'La','3.ª · 0',4); Dm = Q(38,'Re','2.ª · 0',4); E = Q(28,'Mi','4.ª · 0',4); G = Q(31,'Sol','4.ª · 3',4); F = Q(29,'Fa','4.ª · 1',4);
+      pasos = ['Tú tocas la fundamental de cada acorde, cuatro tiempos cada una. Casi todas son cuerdas al aire.', 'Después prueba agregar la quinta, como en la Unidad 6.'];
+    }
+    const c = x=> Object.assign({}, x);
+    return [
+      {titulo:'i – iv – V – i: Am – Dm – E – Am', bpm:72, conPulso:true, pasos, notas:[Am, Dm, E, Am].map(c), consejo:'Escucha cómo el E «pide» volver a Am.'},
+      {titulo:'La cadencia andaluza: Am – G – F – E', bpm:76, conPulso:true,
+       pasos:['Cuatro acordes que bajan: La, Sol, Fa, Mi. Un compás cada uno.', 'Termina en E y vuelve a empezar: es un bucle que no se cierra nunca.'],
+       notas:[Am, G, F, E].map(c), consejo:'Repítela muchas veces: suena a flamenco y a rock al mismo tiempo.'},
+    ];
+  };
 })();
