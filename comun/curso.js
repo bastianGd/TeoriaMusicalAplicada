@@ -55,6 +55,122 @@
     try{ q = new URLSearchParams(location.search).get('instrumento'); }catch(e){}
     return (window.Instrumento && Instrumento.valido(q)) ? archivo + '?instrumento=' + q : archivo;
   }
+
+  /* ---------- aciertos, puntos y racha ----------
+     Cada lección llama a Logro.bien() o Logro.mal() cuando el alumno responde.
+     Se ve con claridad si estuvo bien o mal (aviso abajo, el recuadro del
+     mensaje se ilumina o tiembla), se suman puntos y se cuenta la racha de
+     aciertos seguidos. No suena nada extra: el sonido queda para la música. */
+  const Logro = (function(){
+    const CLAVE = 'tma.logro';
+    let est = {puntos:0, racha:0, mejor:0};
+    try{ est = Object.assign(est, JSON.parse(localStorage.getItem(CLAVE) || '{}')); }catch(e){}
+    const guardar = () => { try{ localStorage.setItem(CLAVE, JSON.stringify(est)); }catch(e){} };
+    const reducido = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const BIEN = ['¡Bien!', '¡Exacto!', '¡Eso es!', '¡Muy bien!', '¡Correcto!'];
+    const MAL  = ['Casi', 'Todavía no', 'Revisa y prueba otra vez'];
+    const HITOS = [3, 5, 10, 15, 20, 30, 50];
+    let chip = null, aviso = null, timer = null;
+
+    function montar(){
+      const barra = document.querySelector('.instr-bar');
+      if(barra && !document.getElementById('logro-chip')){
+        chip = document.createElement('span');
+        chip.id = 'logro-chip'; chip.className = 'logro-chip';
+        chip.setAttribute('aria-label', 'Puntos y racha');
+        const ref = barra.querySelector('#instr-cambiar');
+        barra.insertBefore(chip, ref || null);
+        pintarChip();
+      }
+      if(!document.getElementById('logro-aviso')){
+        aviso = document.createElement('div');
+        aviso.id = 'logro-aviso'; aviso.className = 'logro-aviso'; aviso.setAttribute('role', 'status'); aviso.setAttribute('aria-live', 'polite');
+        document.body.appendChild(aviso);
+      }
+    }
+    function estrella(){ return '<svg class="estrella" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.6l2.5 5.3 5.8.7-4.3 4 1.1 5.7L10 14.5l-5.1 2.8 1.1-5.7-4.3-4 5.8-.7z"/></svg>'; }
+    function llama(){ return '<svg class="llama" viewBox="0 0 20 20" aria-hidden="true"><path d="M10.6 1.5c.4 3-1.6 4.4-2.8 6-1 1.3-1.6 2.6-1.4 4.2.1 1.2.8 2.2 1.6 2.8-.3-1.6.4-2.9 1.6-3.9.2 1.4 1 2.1 1.9 2.6.7.4 1.1 1.2 1 2.1 1.6-.7 2.7-2.3 2.8-4.1.2-3.5-2.4-5.5-4.7-9.7z"/></svg>'; }
+    function pintarChip(){
+      if(!chip) return;
+      chip.innerHTML = `<span class="pts">${estrella()}<b>${est.puntos}</b></span><span class="rch${est.racha ? ' viva' : ''}">${llama()}<b>${est.racha}</b></span>`;
+      chip.title = `${est.puntos} puntos · racha de ${est.racha} acierto${est.racha===1?'':'s'} seguidos`;
+    }
+    function resumen(){
+      return `<span>${estrella()} <b>${est.puntos}</b> puntos</span><span>${llama()} racha <b>${est.racha}</b></span><span class="mejor">mejor racha: ${est.mejor}</span>`;
+    }
+    /* El recuadro del mensaje queda verde o rojizo hasta que la lección
+       escribe otro mensaje (no el de esta misma respuesta). */
+    let marcaT = 0, obs = null;
+    function marcarSay(estado){
+      const el = document.getElementById('say'); if(!el) return;
+      el.classList.remove('say-ok','say-no'); el.classList.add(estado);
+      marcaT = Date.now();
+      if(!obs && window.MutationObserver){
+        obs = new MutationObserver(()=>{ if(Date.now() - marcaT > 400) el.classList.remove('say-ok','say-no'); });
+        obs.observe(el, {childList:true, characterData:true, subtree:true});
+      }
+    }
+    function animar(el, clase){
+      if(!el) return;
+      el.classList.remove(clase); void el.offsetWidth; el.classList.add(clase);
+      setTimeout(()=> el.classList.remove(clase), 900);
+    }
+    function mostrar(html, tipo){
+      if(!aviso) montar();
+      aviso.className = 'logro-aviso ' + tipo;
+      aviso.innerHTML = html;
+      void aviso.offsetWidth; aviso.classList.add('visible');
+      clearTimeout(timer);
+      timer = setTimeout(()=> aviso.classList.remove('visible'), tipo==='hito' ? 2600 : 1700);
+    }
+    function chispas(){
+      if(reducido() || !chip) return;
+      const r = chip.getBoundingClientRect();
+      const cols = ['#e0a63e','#6fa8a0','#9b7fd1','#f3ebe0','#7fbf6a'];
+      for(let i=0;i<16;i++){
+        const c = document.createElement('i');
+        c.className = 'logro-chispa';
+        const ang = (i/16)*Math.PI*2, dist = 40 + Math.random()*40;
+        c.style.left = (r.left + r.width/2) + 'px'; c.style.top = (r.top + r.height/2) + 'px';
+        c.style.background = cols[i % cols.length];
+        c.style.setProperty('--dx', Math.cos(ang)*dist + 'px'); c.style.setProperty('--dy', Math.sin(ang)*dist + 'px');
+        document.body.appendChild(c);
+        setTimeout(()=> c.remove(), 900);
+      }
+    }
+    function vibrar(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+    const azar = l => l[Math.floor(Math.random()*l.length)];
+
+    /* opts.primera: acertó al primer intento (más puntos).
+       opts.chico: paso intermedio (un grado de la escala, una nota de un par). */
+    function bien(opts){
+      opts = opts || {};
+      const pts = opts.chico ? 2 : (opts.primera === false ? 5 : 10);
+      est.puntos += pts;
+      if(!opts.chico){ est.racha++; est.mejor = Math.max(est.mejor, est.racha); }
+      guardar(); pintarChip();
+      marcarSay('say-ok'); animar(document.getElementById('say'), 'say-bien');
+      animar(chip, 'chip-sube');
+      if(opts.chico) return;
+      vibrar(25);
+      if(HITOS.includes(est.racha)){
+        mostrar(`<span class="ico">${llama()}</span><span class="txt"><b>¡Racha de ${est.racha}!</b><small>${est.racha} aciertos seguidos</small></span><span class="mas">+${pts}</span>`, 'hito');
+        chispas();
+      }else{
+        mostrar(`<span class="ico">✓</span><span class="txt"><b>${opts.texto || azar(BIEN)}</b>${est.racha > 1 ? `<small>racha de ${est.racha}</small>` : ''}</span><span class="mas">+${pts}</span>`, 'bien');
+      }
+    }
+    function mal(opts){
+      opts = opts || {};
+      const tenia = est.racha;
+      est.racha = 0; guardar(); pintarChip();
+      marcarSay('say-no'); animar(document.getElementById('say'), 'say-mal');
+      vibrar([30,40,30]);
+      mostrar(`<span class="ico">✗</span><span class="txt"><b>${opts.texto || azar(MAL)}</b><small>${tenia > 2 ? `se cortó tu racha de ${tenia}; ` : ''}lee el mensaje de arriba</small></span>`, 'mal');
+    }
+    return {montar, bien, mal, resumen, estado: () => Object.assign({}, est)};
+  })();
+
   function esc(t){ return String(t).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 
   /* Rótulo de la lección: «Nivel 1 · Fundamentos · Unidad 2 · Ordenar la música». */
@@ -96,8 +212,94 @@
     const p = document.getElementById('proposito'); if(p) p.innerHTML = `<b>Para qué sirve esta unidad:</b> ${esc(proposito(id))}`;
     const r = document.getElementById('ruta'); if(r) r.innerHTML = ruta(id, instrumento, articulo);
     const n = document.getElementById('nav-lecc'); if(n) n.innerHTML = navegacion(id);
+    marcarVisitada(id);
+    menu(id);
+    Logro.montar();
+    /* Una dirección con #pantalla abre directamente esa pantalla. */
+    setTimeout(()=>{
+      const h = decodeURIComponent((location.hash || '').slice(1));
+      const t = h && document.querySelector(`.tab[data-paso="${h.replace(/"/g,'')}"]`);
+      if(t) t.click();
+    }, 0);
+  }
+
+  /* ---------- lecciones visitadas ---------- */
+  const CLAVE_VISTAS = 'tma.visitadas';
+  function visitadas(){ try{ return JSON.parse(localStorage.getItem(CLAVE_VISTAS) || '[]'); }catch(e){ return []; } }
+  function marcarVisitada(id){
+    try{ const v = visitadas(); if(!v.includes(id)){ v.push(id); localStorage.setItem(CLAVE_VISTAS, JSON.stringify(v)); } }catch(e){}
+  }
+
+  /* ---------- menú lateral ----------
+     Botón «Lecciones» arriba a la izquierda. Abre un panel con las pantallas
+     de la lección actual (las pestañas) y todas las lecciones del curso. */
+  function menu(id){
+    const barra = document.querySelector('.instr-bar');
+    if(!barra || document.getElementById('menu-abrir')) return;
+    const btn = document.createElement('button');
+    btn.id = 'menu-abrir'; btn.className = 'menu-abrir'; btn.type = 'button';
+    btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'menu-panel');
+    btn.innerHTML = '<span class="hamb" aria-hidden="true"><i></i><i></i><i></i></span>Lecciones';
+    barra.insertBefore(btn, barra.firstChild);
+
+    const fondo = document.createElement('div'); fondo.className = 'menu-fondo'; fondo.hidden = true;
+    const panel = document.createElement('nav'); panel.id = 'menu-panel'; panel.className = 'menu-panel';
+    panel.setAttribute('aria-label', 'Lecciones del curso'); panel.hidden = true;
+    document.body.appendChild(fondo); document.body.appendChild(panel);
+
+    const vistas = visitadas();
+    function pintar(){
+      const pestanas = Array.from(document.querySelectorAll('.tab[data-paso]'));
+      const actual = buscar(id);
+      let h = `<div class="menu-cab"><b>Teoría musical aplicada</b><button class="menu-cerrar" type="button" aria-label="Cerrar menú">×</button></div>`;
+      h += `<div class="menu-logro">${Logro.resumen()}</div>`;
+      if(pestanas.length){
+        h += `<p class="menu-tit">En esta lección${actual ? ': ' + esc(actual.t.titulo) : ''}</p><ol class="menu-pasos">`;
+        pestanas.forEach((t,i)=>{
+          const sel = t.getAttribute('aria-selected') === 'true';
+          h += `<li><button type="button" data-ir="${esc(t.dataset.paso)}" class="${sel ? 'aqui' : ''}"><span class="n">${i+1}</span>${esc(t.textContent.replace(/\(/,' ('))}</button></li>`;
+        });
+        h += `</ol>`;
+      }
+      h += `<p class="menu-tit">Todas las lecciones</p>`;
+      [1,2,3].forEach(nv=>{
+        h += `<p class="menu-nivel">${esc(NIVELES[nv])}</p>`;
+        UNIDADES.filter(u=> u.nivel===nv).forEach(u=>{
+          h += `<div class="menu-u"><span class="menu-un">Unidad ${u.n} · ${esc(u.titulo)}</span><ul>`;
+          u.temas.forEach(t=>{
+            if(t.id===id) h += `<li class="aqui"><span>${esc(t.titulo)}</span><small>estás aquí</small></li>`;
+            else if(t.archivo) h += `<li><a href="${enlace(t.archivo)}">${esc(t.titulo)}</a>${vistas.includes(t.id) ? '<small class="visto">✓ vista</small>' : ''}</li>`;
+            else h += `<li class="pend"><span>${esc(t.titulo)}</span><small>pronto</small></li>`;
+          });
+          h += `</ul></div>`;
+        });
+      });
+      panel.innerHTML = h;
+      panel.querySelector('.menu-cerrar').addEventListener('click', cerrar);
+      panel.querySelectorAll('[data-ir]').forEach(b=> b.addEventListener('click', ()=>{
+        const t = document.querySelector(`.tab[data-paso="${b.dataset.ir}"]`);
+        cerrar();
+        if(t){ t.click(); const s = document.getElementById('say') || t; s.scrollIntoView({behavior:'smooth', block:'start'}); }
+      }));
+    }
+    function abrir(){
+      pintar();
+      panel.hidden = false; fondo.hidden = false;
+      requestAnimationFrame(()=>{ panel.classList.add('abierto'); fondo.classList.add('abierto'); });
+      btn.setAttribute('aria-expanded', 'true');
+      const c = panel.querySelector('.menu-cerrar'); if(c) c.focus();
+    }
+    function cerrar(){
+      panel.classList.remove('abierto'); fondo.classList.remove('abierto');
+      btn.setAttribute('aria-expanded', 'false');
+      setTimeout(()=>{ panel.hidden = true; fondo.hidden = true; }, 220);
+    }
+    btn.addEventListener('click', abrir);
+    fondo.addEventListener('click', cerrar);
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !panel.hidden) cerrar(); });
   }
   const primera = () => hechas()[0].t.archivo;
 
   window.Curso = {NIVELES, UNIDADES, buscar, hechas, rotulo, proposito, ruta, navegacion, montar, primera, enlace};
+  window.Logro = Logro;
 })();

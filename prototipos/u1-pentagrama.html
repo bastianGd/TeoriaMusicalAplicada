@@ -588,6 +588,7 @@ function claveClic(m, s, f){
     return;
   }
   claveEtapa = 'listo';
+  Logro.bien({texto:'¡La encontraste!'});
   if(T) cardClaveTeclado(); else cardClaveCuerdas(m, pos);
 }
 function cardClaveCuerdas(m, pos){
@@ -660,6 +661,7 @@ function leerClic(m, s, f){
   if(m === esperada){
     resuelto = true;
     const aLaPrimera = intentos === 1;
+    Logro.bien({primera:aLaPrimera});
     if(paso==='leer' && aLaPrimera){ aciertos++; guardarAciertos(aciertos); actualizarCandado(); }
     if(paso==='adicionales' && aLaPrimera) aciertosAd++;
     obj.pos = pos;
@@ -680,6 +682,7 @@ function leerClic(m, s, f){
     return;
   }
   /* Error: decir qué se tocó. */
+  Logro.mal();
   const c = columna(m, pos, GRIS);
   if(pc(m) === pc(esperada)){
     const arriba = m > esperada;

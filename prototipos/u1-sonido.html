@@ -252,6 +252,7 @@ function preguntarRuido(){
 }
 function responderRuido(r){
   oidos.add('resp');
+  if(r==='a') Logro.bien(); else Logro.mal();
   say(r==='a'
     ? `<span class="big">Así es: A.</span> <span class="note">A tiene una nota que se reconoce; B no tiene ninguna.</span>`
     : `<span class="big">Elegiste B.</span> <span class="note">Vuelve a oírlos: A tiene una nota que se reconoce y se puede repetir; B es un soplido sin nota.</span>`);
@@ -358,6 +359,7 @@ function responderMisterio(i){
   intentos++;
   const ok = i === misterio;
   if(ok) aciertos++;
+  if(ok) Logro.bien(); else Logro.mal();
   const nm = x => Instrumento.LISTA[x].articulo;
   say(ok ? `<span class="big">Sí: era ${nm(misterio)}.</span> <span class="note">Pulsa «¿Quién toca?» para otro.</span>`
          : `<span class="big">Elegiste ${nm(i)}; era ${nm(misterio)}.</span> <span class="note">Vuelve a comparar y prueba con otro.</span>`);
@@ -435,6 +437,7 @@ function nuevoQuizRepetir(q){
 }
 function responderQuiz(r){
   if(!quiz) return;
+  if(r===quiz) Logro.bien(); else Logro.mal();
   const PORQUE = {ritmo:'solo había golpes sin nota', melodia:'las notas sonaban de a una, una tras otra', armonia:'sonaban varias notas a la vez'};
   say(r===quiz
     ? `<span class="big">Correcto: ${NOMBRE_EL[quiz]}.</span> <span class="note">${PORQUE[quiz].charAt(0).toUpperCase()+PORQUE[quiz].slice(1)}.</span>`

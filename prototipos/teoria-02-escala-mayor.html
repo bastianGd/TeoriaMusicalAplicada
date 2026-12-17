@@ -343,6 +343,7 @@ let paso = 'construir';
 let tonica = TONICAS[2];      // Re: empezar lejos de Do, para no confundir la escala con «las blancas»
 let colocados = [];           // construir: [{m, s, f}]
 let terminado = false;
+let erroresEscala = 0;      // errores al construir la escala actual (para los puntos)
 let respuestaVista = false;
 let letrasEtapa = 0;          // 0: Sol mayor · 1: Fa mayor · 2: regla
 
@@ -496,7 +497,7 @@ function pintarFormula(){
 /* ===== paso: construir ===== */
 function reiniciarConstruir(){
   pararTodo();
-  colocados = []; terminado = false; respuestaVista = false;
+  colocados = []; terminado = false; respuestaVista = false; erroresEscala = 0;
   limpiar(); card('');
   say(`<span class="big">Toca un ${tonica.n}: será tu punto de partida, el grado 1.</span> <span class="note">Después sube aplicando la receta, un paso a la vez.</span>`);
   pista(T ? `Elige el ${tonica.n} de la mitad izquierda del teclado, para que la escala completa quepa.`
@@ -507,6 +508,7 @@ function construirClic(m, s, f){
   if(terminado){ return; }
   if(colocados.length === 0){
     if(pc(m) !== tonica.pc){
+      Logro.mal();
       say(`<span class="big">Esa nota es ${NOM_SOST[pc(m)]}.</span> <span class="note">Buscabas un ${tonica.n} para empezar.</span>`);
       return;
     }
@@ -530,7 +532,8 @@ function construirClic(m, s, f){
     colocados.push({m,s,f});
     limpiar(); colocados.forEach((p,i)=> marcarColocado(p, i+1));
     pintarFormula();
-    if(colocados.length === 8){ terminarConstruir(); return; }
+    if(colocados.length === 8){ Logro.bien({primera:!erroresEscala, texto:'¡Escala completa!'}); terminarConstruir(); return; }
+    Logro.bien({chico:true});
     const sig = PASOS_ESC[k];
     say(`<span class="big">Grado ${k+1}: correcto.</span> <span class="note">Subiste ${distTexto(d)} desde el grado ${k}. El siguiente paso es ${pasoTexto(sig)}.</span>`);
     return;
@@ -540,6 +543,7 @@ function construirClic(m, s, f){
   if(d === 0) hecho = `Tocaste la misma altura del grado ${k}`;
   else if(d < 0) hecho = `Bajaste ${distTexto(-d)} desde el grado ${k}; la escala se construye subiendo`;
   else hecho = `Subiste ${distTexto(d)} desde el grado ${k}`;
+  erroresEscala++; Logro.mal();
   say(`<span class="big">${hecho}.</span> <span class="note">Del grado ${k} al ${k+1} la receta pide ${pasoTexto(pedido)}: ${pedido===1? `${unidad} pegad${T?'a':'o'}, sin nada en medio` : `deja ${T?'una tecla':'un traste'} en medio`}.</span>`);
   toca(prev.m, .5, .9, .35);
 }
@@ -656,6 +660,7 @@ function responderLetra(ej, t, esc, op){
   pararTodo();
   toca(base, 0, .9, .4); toca(base + ACUM[ej.grado-1], .45, 1.1, .45);
   const bien = op === ej.ok;
+  if(bien) Logro.bien(); else Logro.mal();
   const usadas = esc.slice(0,7).map(e=> e.letra);
   const conMal = esc.slice(0,7).map((e,i)=> i===ej.grado-1 ? ej.mal : e.nombre);
   say(bien

@@ -437,6 +437,8 @@ Estos requisitos salieron de construir los dos prototipos y valen para todo mód
 - **Toque humano.** Evitar la simetría y la rigidez excesivas: fichas levemente inclinadas, trazos con alguna irregularidad, ritmo visual que no sea una cuadrícula perfecta. El resultado no debe parecer generado 100 % por IA.
 - **Tipografía legible.** Letra sin serifa (sans-serif) en el texto corrido y con serifa solo en títulos y ninguna cursiva en párrafos: la cursiva elegante se confundía. Grises con contraste alto.
 - **Teléfono primero.** El mástil y el teclado se desplazan en horizontal y los controles son cómodos al tacto.
+- **Menú de lecciones.** Toda lección tiene un botón «Lecciones» que abre un panel lateral con sus pantallas y con todas las lecciones del curso, para saltar directo sin recorrer la clase. Una dirección con `#pantalla` abre esa pantalla.
+- **Acierto y error claros.** Cada respuesta evaluada muestra un aviso abajo (verde con ✓ o rojizo con ✗), ilumina o hace temblar el mensaje, y suma puntos (10 a la primera, 5 después, 2 por paso intermedio) y racha de aciertos seguidos, con celebración a las 3, 5, 10… El mensaje sigue diciendo qué se hizo en realidad. Sin sonidos extra: el audio queda para la música. Se guarda en el navegador.
 
 ### Tecnología y publicación (propuesta a confirmar)
 
