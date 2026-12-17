@@ -461,4 +461,31 @@
        notas:[C, G, C, G].map(x=> c(x, 4)), consejo:'Cuando salga, pídele a alguien que cante o toque la melodía mientras tú acompañas.'},
     ];
   };
+  D.R16 = inst=>{
+    const Q = (m, nombre, t, d)=> ({m, nombre, t, d});
+    const A = (ms, nombre, t, d)=> ({ms, m: ms[0], nombre, t, d});
+    let C, A7, Dm, G7, Cs, pasos1, pasos2;
+    if(inst === 'teclado'){
+      C = A([48,60,64,67],'C','izq. Do · der. Do-Mi-Sol',4); A7 = A([45,61,64,67],'A7','izq. La · der. Do♯-Mi-Sol',4);
+      Dm = A([50,62,65,69],'Dm','izq. Re · der. Re-Fa-La',4); G7 = A([43,59,62,65],'G7','izq. Sol · der. Si-Re-Fa',4);
+      Cs = A([49,61,64,67],'C♯°','izq. Do♯ · der. Do♯-Mi-Sol',4);
+      pasos1 = ['Mano izquierda: la fundamental. Mano derecha: el acorde en la posición más cercana.', 'De C a A7 la mano derecha solo cambia el Do por Do♯ (la tecla negra de al lado): esa es la nota de afuera.'];
+      pasos2 = ['La mano derecha hace lo mismo que en el ejercicio anterior; ahora la izquierda sube Do → Do♯ → Re.', 'Fíjate: C♯° y A7 tienen casi las mismas teclas en la mano derecha.'];
+    }else if(inst === 'guitarra'){
+      C = A([48,52,55,60,64],'C','x32010',4); A7 = A([45,52,55,61,64],'A7','x02020',4);
+      Dm = A([50,57,62,65],'Dm','xx0231',4); G7 = A([43,47,50,55,59,65],'G7','320001',4);
+      Cs = A([49,55,58,64],'C♯°','x4535x',4);
+      pasos1 = ['El número es el traste de cada cuerda, de la 6.ª a la 1.ª (x = no se toca, 0 = al aire).', 'A7 es como el Am pero levantando un dedo: la 3.ª cuerda queda al aire.', 'Un rasgueo al empezar cada compás y deja sonar.'];
+      pasos2 = ['C♯° se toca en los trastes 4 y 5, sin cuerdas al aire: apaga la 6.ª y la 1.ª.', 'Lleva una nota más (Si♭) que lo hace sonar más lleno; cumple la misma función de puente.'];
+    }else{
+      C = Q(36,'Do','3.ª · 3',4); A7 = Q(33,'La','3.ª · 0',4); Dm = Q(38,'Re','2.ª · 0',4); G7 = Q(31,'Sol','4.ª · 3',4); Cs = Q(37,'Do♯','3.ª · 4',4);
+      pasos1 = ['Tú tocas la fundamental de cada acorde, cuatro tiempos cada una.', 'Escucha a la guitarra: en el La, ella toca A7 y su Do♯ empuja hacia tu Re.'];
+      pasos2 = ['Ahora el bajo camina: Do (3.ª · 3), Do♯ (3.ª · 4), Re (2.ª · 0). Un dedo por traste.', 'Esa subida de semitono en semitono es lo que hace el disminuido de paso.'];
+    }
+    const c = x=> Object.assign({}, x);
+    return [
+      {titulo:'Con empujón: C – A7 – Dm – G7 – C', bpm:72, conPulso:true, pasos:pasos1, notas:[C, A7, Dm, G7, C].map(c), consejo:'Toca también la versión sin empujón (C – Am – Dm – G7 – C) y compara.'},
+      {titulo:'Con puente: C – C♯° – Dm – G7 – C', bpm:72, conPulso:true, pasos:pasos2, notas:[C, Cs, Dm, G7, C].map(c), consejo:'Cuando te salga, toca el C♯° solo dos tiempos: como es un pasillo, suena mejor corto.'},
+    ];
+  };
 })();

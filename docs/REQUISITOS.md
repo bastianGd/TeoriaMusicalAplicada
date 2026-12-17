@@ -316,7 +316,18 @@ Quiero que el alumno construya el círculo de quintas (*circle of fifths*) avanz
 
 **Como profesor, quiero** que el alumno entienda los acordes que se pueden usar fuera de la tonalidad: dominantes secundarios, sustitución tritonal y acordes disminuidos de paso.
 
-**Estado.** Ficha breve para el Nivel 3: el PO la detalla antes de pasarla al Dev, con ejemplos propios del curso.
+**Ubicación.** Unidad 8, primera lección del Nivel 3. Requiere R10, R15 y R18 (acorde 7 dominante y su tritono).
+
+**Estado.** Detallada por el Dev el 17-dic con libertad del PO (pendiente de su revisión).
+
+Quiero que el alumno, que ya sabe qué acordes salen de una tonalidad, use con criterio unos pocos acordes de afuera y reconozca su efecto de oído. Todo en Do mayor para que lo nuevo sea solo la nota de afuera.
+
+- **Dominantes secundarios.** Así como G7 empuja a C, cualquier acorde de la tonalidad (menos el vii°) puede tener su propio «empujón»: el acorde mayor con 7.ª que está una quinta arriba. En Do: A7 → Dm, B7 → Em, C7 → F, D7 → G, E7 → Am. Se escriben V7/ii, V7/iii, etc. Se señala la nota de afuera (Do♯ en A7) y se compara de oído la progresión con y sin el empujón. Práctica: encontrar el dominante de un acorde dado.
+- **Sustitución tritonal.** G7 y D♭7 comparten el tritono (Si–Fa, con Do♭ = Si por enarmonía), así que uno puede reemplazar al otro. Con D♭7 el bajo baja de semitono: Dm – D♭7 – C. Se presenta como un color típico de jazz y bossa, sin exigirlo en el instrumento.
+- **Disminuido de paso.** Entre dos acordes que están a un tono, un acorde disminuido sobre la nota del medio hace que el bajo suba de semitono en semitono: C – C♯° – Dm, F – F♯° – G.
+- **De oído.** Escuchar progresiones cortas y decir qué recurso usan: todo de la tonalidad, dominante secundario, disminuido de paso o sustituto tritonal.
+- **Ahora en tu instrumento.** C – A7 – Dm – G7 – C y C – C♯° – Dm – G7 – C con formas o fundamentales según el instrumento.
+- Fuera de alcance: intercambio modal y acordes prestados del menor (van con R17 o una revisión futura), dominantes secundarios en menor, ii–V secundarios, disminuidos con séptima en detalle.
 
 ### R17 · Herramientas de arreglo
 
