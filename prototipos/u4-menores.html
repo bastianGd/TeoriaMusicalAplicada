@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Las escalas menores — Teoría musical, Unidad 4</title>
+<style>
+  :root{
+    --bg:#15120f; --panel:#1e1915; --panel2:#251e19; --line:#3a2f26;
+    --ink:#f3ebe0; --ink-dim:#bdb2a5; --ink-soft:#948878;
+    --wood-a:#4a3425; --wood-b:#2b1d14; --fret:#b9a187;
+    --uno:#d9543f; --dos:#6fa8a0; --terc:#e0a63e; --neutro:#c9bdb0;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --kw:38px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.55; -webkit-text-size-adjust:100%}
+  .wrap{max-width:860px; margin:0 auto; padding:22px 16px 60px}
+
+  .kicker{font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 7px; font-weight:500}
+  h1{font-family:var(--serif); font-size:1.85rem; margin:0 0 10px; font-weight:600; letter-spacing:-.01em}
+  .squiggle{display:block; width:150px; height:7px; margin:-4px 0 14px 2px; opacity:.55}
+  .intro{color:var(--ink-dim); font-size:1rem; max-width:54ch; margin:0}
+  .intro b{color:var(--ink); font-weight:600}
+
+  nav{display:flex; gap:6px; flex-wrap:wrap; margin:26px 0 14px}
+  .tab{font-size:.86rem; color:var(--ink-dim); background:transparent; border:1px solid var(--line);
+       border-radius:999px; padding:7px 15px; cursor:pointer; transition:.15s; font-family:inherit}
+  .tab:hover{color:var(--ink); border-color:#5a4a3c}
+  .tab[aria-selected="true"]{background:var(--ink); color:#1a1511; border-color:var(--ink); font-weight:600}
+
+  .say{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--uno);
+       padding:12px 15px; border-radius:3px; margin:0 0 6px; font-size:.93rem; min-height:46px}
+  .say .big{font-family:var(--serif); font-size:1.18rem; color:var(--ink); margin-right:4px}
+  .say .note{color:var(--ink-dim); font-size:.9rem}
+  .pista{font-size:.78rem; color:var(--ink-soft); margin:0 0 18px; padding-left:3px}
+
+  .rotulo{display:flex; align-items:baseline; gap:9px; margin:22px 0 7px}
+  .rotulo h2{font-family:var(--serif); font-size:1.05rem; margin:0; font-weight:600; color:var(--ink)}
+  .rotulo span{font-size:.78rem; color:var(--ink-soft)}
+
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -16px; padding:0 16px 6px}
+
+  /* ---------- teclado ---------- */
+  .kb-box{min-width:calc(var(--kw) * 15 + 2px); position:relative}
+  .tiras{height:20px; position:relative; margin-bottom:5px}
+  .tira{position:absolute; top:0; height:18px; display:flex; align-items:center; justify-content:center;
+        font-size:.63rem; letter-spacing:.08em; border-radius:2px; color:#15120f; font-weight:700;
+        opacity:0; transition:opacity .18s}
+  .tiras.on .tira{opacity:1}
+  .tira.t{background:#8f8578}
+  .tira.s{background:var(--uno)}
+  .kb{position:relative; height:138px; display:flex; user-select:none}
+  .wk{width:var(--kw); flex:0 0 var(--kw); position:relative; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#fbf5ea,#e3d8c8); border-right:1px solid #a89982;
+      border-radius:0 0 5px 5px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+  .wk:first-child{border-left:1px solid #a89982}
+  .wk:hover{background:linear-gradient(#fffdf7,#ebe1d2)}
+  .wk .nm{position:absolute; bottom:7px; left:0; right:0; text-align:center; font-size:.66rem; color:#8b7c66; font-weight:600}
+  .bk{position:absolute; top:0; height:60%; z-index:3; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#3a322b,#120f0c); border-radius:0 0 4px 4px;
+      box-shadow:0 3px 5px rgba(0,0,0,.5)}
+  .bk:hover{background:linear-gradient(#4d4238,#1b1612)}
+  .bk .nm{position:absolute; bottom:5px; left:0; right:0; text-align:center; font-size:.58rem; color:#cdbfa8; opacity:0}
+  .bk.on .nm, .bk.ghost .nm{opacity:1}
+  .marca{position:absolute; left:50%; transform:translateX(-50%); z-index:4;
+         width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+         font-size:.64rem; font-weight:700; color:#15120f; opacity:0; transition:.14s}
+  .wk .marca{bottom:26px}
+  .bk .marca{bottom:24px; width:19px; height:19px; font-size:.58rem}
+  .on .marca{opacity:1}
+  .ghost .marca{opacity:.5; transform:translateX(-50%) scale(.84)}
+
+  /* ---------- mástil ---------- */
+  .neck-box{min-width:620px}
+  .fretnums{display:grid; grid-template-columns:44px repeat(12,1fr); margin-bottom:4px}
+  .fretnums span{text-align:center; font-size:.71rem; color:#998c7c; font-variant-numeric:tabular-nums}
+  .fretnums span.mark{color:#c3b19a; font-weight:600}
+  .neck{display:grid; grid-template-columns:44px repeat(12,1fr);
+        background:linear-gradient(177deg,var(--wood-a),var(--wood-b));
+        border-radius:4px 7px 7px 4px; overflow:hidden;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.45)}
+  .cell{position:relative; height:var(--ch,42px); border:0; background:transparent; cursor:pointer; padding:0;
+        display:flex; align-items:center; justify-content:center; border-right:1px solid rgba(185,161,135,.38)}
+  .cell[data-f="0"]{background:rgba(0,0,0,.28); border-right:4px solid #cfc3b0}
+  .cell:nth-child(13n){border-right:0}
+  .cell::before{content:""; position:absolute; left:0; right:0; top:50%; height:var(--th,2px);
+        background:linear-gradient(#ded5c7,#8c8176); transform:translateY(-50%); opacity:.75; pointer-events:none}
+  .cell.r0{--th:1.4px}
+  .dot{position:relative; z-index:2; width:26px; height:26px; border-radius:50%;
+       display:flex; align-items:center; justify-content:center; font-size:.63rem; font-weight:700;
+       color:#15120f; opacity:0; transform:scale(.6); transition:.13s; line-height:1}
+  .cell.on .dot{opacity:1; transform:scale(1)}
+  .cell.ghost .dot{opacity:.5; transform:scale(.8)}
+  .cell:hover .dot{opacity:.85; transform:scale(.92)}
+
+  .c-uno{background:var(--uno)} .c-dos{background:var(--dos)}
+  .c-terc{background:var(--terc)} .c-neutro{background:var(--neutro)}
+
+  .hint{font-size:.76rem; color:var(--ink-soft); margin:7px 0 0}
+
+  /* ---------- ficha ---------- */
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:4px;
+        padding:16px 17px; margin-top:22px; transform:rotate(-.3deg)}
+  .card h3{font-family:var(--serif); font-size:1.3rem; margin:0 0 3px; font-weight:600}
+  .card .sub{font-size:.78rem; color:var(--ink-dim); letter-spacing:.06em; text-transform:uppercase; margin:0 0 11px}
+  .card p{margin:0 0 9px; font-size:.93rem}
+  .card p:last-child{margin-bottom:0}
+  .card .nota-pie{border-top:1px dashed var(--line); padding-top:11px; margin-top:12px; color:#d8cbb8; font-size:.92rem}
+  .row{display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin:16px 0 0}
+  .btn{font-size:.84rem; background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+       border-radius:4px; padding:8px 13px; cursor:pointer; font-family:inherit}
+  .btn:hover{border-color:#6a5949}
+  .btn[aria-pressed="true"]{background:var(--ink); color:#1a1511; font-weight:600; border-color:var(--ink)}
+  .ruta{margin-top:40px; border-top:1px solid var(--line); padding-top:18px}
+  .ruta h4{font-family:var(--serif); font-size:1rem; margin:0 0 10px; font-weight:600}
+  .ruta ol{margin:0; padding-left:20px; font-size:.88rem; color:var(--ink-dim)}
+  .ruta li{margin-bottom:5px}
+  .ruta li b{color:var(--ink)}
+  .ruta li.hoy{color:var(--ink)}
+  footer{margin-top:34px; font-size:.78rem; color:var(--ink-soft)}
+
+  /* ---------- instrumento elegido (R0) ---------- */
+  .instr-bar{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;
+             font-size:.82rem; color:var(--ink-soft); margin:0 0 20px; padding-bottom:10px; border-bottom:1px dashed var(--line)}
+  .instr-bar b{color:var(--ink); font-weight:600}
+  .instr-bar a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px; padding:6px 2px}
+  .instr-bar a:hover{color:var(--ink)}
+  .tiras-m{height:20px; position:relative; margin-top:5px}
+  .tiras-m.on .tira{opacity:1}
+  .guitarra .neck{--ch:36px}
+  .guitarra .dot{width:24px; height:24px}
+</style>
+<style>
+  /* ---------- propio de la lección 2 ---------- */
+  :root{ --oct:#9b7fd1; }
+  .c-oct{background:var(--oct)}
+  .tonicas{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 4px}
+  .tonicas .btn{min-width:52px; padding:8px 10px}
+  .tonicas-rot{font-size:.8rem; color:var(--ink-soft); margin:16px 0 4px}
+  .formula{display:flex; gap:5px; flex-wrap:wrap; margin:12px 0 2px; align-items:center}
+  .formula .paso{font-size:.8rem; font-weight:700; min-width:30px; text-align:center; padding:4px 6px;
+                 border-radius:3px; background:#2c241e; color:var(--ink-soft); border:1px solid var(--line)}
+  .formula .paso.hecho{background:#8f8578; color:#15120f; border-color:#8f8578}
+  .formula .paso.hecho.s{background:var(--uno); border-color:var(--uno)}
+  .formula .paso.ahora{border-color:var(--ink); color:var(--ink); transform:translateY(-2px)}
+  .formula .eti{font-size:.76rem; color:var(--ink-soft); margin-right:4px}
+  .escala{display:flex; gap:4px; flex-wrap:nowrap; margin:10px 0 6px}
+  .escala span{display:inline-flex; flex-direction:column; align-items:center; flex:1 1 0; min-width:0; padding:5px 2px 4px;
+               border-radius:3px; background:var(--panel2); border:1px solid var(--line); font-size:.95rem}
+  .escala span small{font-size:.66rem; color:var(--ink-soft); margin-top:2px}
+  .escala span.alt{border-color:var(--terc); color:#f5d9a3}
+  .escala span.g1{box-shadow:inset 0 -3px 0 var(--uno)}
+  .escala span.g3{box-shadow:inset 0 -3px 0 var(--terc)}
+  .escala span.g5{box-shadow:inset 0 -3px 0 var(--dos)}
+  .escala span.g8{box-shadow:inset 0 -3px 0 var(--oct)}
+  .escala-rot{font-size:.76rem; color:var(--ink-soft); margin:10px 0 0}
+  table.grados{border-collapse:collapse; width:100%; margin:6px 0 4px; font-size:.92rem}
+  table.grados td{padding:7px 8px; border-top:1px solid var(--line)}
+  table.grados td:first-child{width:42px; text-align:center; font-weight:700}
+  table.grados tr{cursor:pointer}
+  table.grados tr:hover td{background:var(--panel2)}
+  table.grados .nn{color:var(--ink-dim)}
+  .siguiente{display:inline-block; margin-top:14px; color:var(--ink); text-decoration:underline; text-underline-offset:3px}
+  .nav-lecc{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:14px; font-size:.88rem}
+  .nav-lecc a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px; padding:6px 0}
+  .nav-lecc a:hover{color:var(--ink)}
+  .nav-lecc span{color:var(--ink-soft); padding:6px 0}
+  /* ---------- propio de «Las escalas menores» ---------- */
+  .escala span.cambia{border-color:var(--terc); background:#3a2f1c; color:#f5d9a3}
+  .formula .paso.hecho.tm{background:var(--terc); border-color:var(--terc); color:#15120f}
+  .opciones{display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 0}
+  .opciones .btn[aria-pressed="true"]{background:var(--ink); color:#1a1511}
+</style>
+
+<link rel="stylesheet" href="../comun/curso.css">
+</head>
+<body>
+<div class="wrap">
+
+  <p class="instr-bar"><span>Instrumento: <b id="instr-nombre"></b></span> <a id="instr-cambiar" href="../index.html">Cambiar instrumento</a></p>
+
+  <header>
+    <p class="kicker" id="kicker"></p>
+    <h1>Las escalas menores</h1>
+    <svg class="squiggle" viewBox="0 0 150 7" fill="none" aria-hidden="true">
+      <path d="M1 4.3c14-2.5 25 1.8 40-.6 14-2.4 24 2.1 38 .7 15-1.5 22 2 36-.3 10-1.6 19 .4 33 .9"
+            stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <p class="intro">La escala <b>menor</b> suena más oscura o melancólica que la mayor. Aquí descubres que no necesitas notas nuevas para armarla: basta con <b>empezar en otro lugar</b> de la escala mayor. Al final verás dos variantes que cambian una sola nota: la <b>armónica</b> y la <b>melódica</b>.</p>
+    <p class="proposito" id="proposito"></p>
+  </header>
+
+  <nav role="tablist">
+    <button class="tab" role="tab" data-paso="natural" aria-selected="true">Empezar en La</button>
+    <button class="tab" role="tab" data-paso="tercera" aria-selected="false">La tercera cambia todo</button>
+    <button class="tab" role="tab" data-paso="relativas" aria-selected="false">Otras relativas</button>
+    <button class="tab" role="tab" data-paso="armonica" aria-selected="false">Menor armónica</button>
+    <button class="tab" role="tab" data-paso="melodica" aria-selected="false">Menor melódica</button>
+  </nav>
+
+  <p class="say" id="say"></p>
+  <p class="pista" id="pista"></p>
+
+  <div id="zona"></div>
+
+  <!-- Solo se muestra una de las dos secciones: la del instrumento elegido. -->
+  <section id="sec-teclado" hidden>
+    <div class="rotulo"><h2>Teclado</h2><span id="rot-teclado"></span></div>
+    <div class="scroll"><div class="kb-box"><div class="kb" id="kb"></div></div></div>
+    <p class="hint">Dos octavas, de Do a Do. El número es el grado de la escala; el rojo, la tónica.</p>
+  </section>
+
+  <section id="sec-mastil" hidden>
+    <div class="rotulo"><h2 id="mastil-titulo"></h2><span>el número es el grado; el rojo, la tónica</span></div>
+    <div class="scroll"><div class="neck-box"><div class="fretnums" id="fretnums"></div><div class="neck" id="neck"></div></div></div>
+    <p class="hint" id="hint-mastil"></p>
+  </section>
+
+  <div id="zona2"></div>
+
+  <div class="row" id="botones">
+    <button class="btn" id="tgl-sonido" aria-pressed="true">Sonido</button>
+    <button class="btn" id="btn-escuchar">▶ Escuchar subiendo y bajando</button>
+  </div>
+
+  <div id="card-slot"></div>
+
+  <section class="practica" id="practica" data-leccion="R5" hidden></section>
+
+  <div class="ruta">
+    <h4>Por dónde va el curso</h4>
+    <ol id="ruta"></ol>
+    <div class="nav-lecc" id="nav-lecc"></div>
+  </div>
+
+  <footer id="pie"></footer>
+</div>
+
+<script src="../comun/instrumento.js"></script>
+<script src="../comun/sonido.js"></script>
+<script src="../comun/curso.js"></script>
+<script src="../comun/practica.js"></script>
+<script src="../comun/practica-lecciones.js"></script>
+<script>
+/* ===== instrumento elegido (R0) ===== */
+const AQUI = 'prototipos/u4-menores.html';
+const INSTR = Instrumento.exigir('../', AQUI);        // si no hay, lleva a elegir
+const MODO  = INSTR === 'teclado' ? 'teclado' : 'mastil';
+
+/* ===== datos musicales ===== */
+const NOM_SOST = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const BLANCAS_PC = [0,2,4,5,7,9,11];
+const LETRAS = ['Do','Re','Mi','Fa','Sol','La','Si'];
+const LETRA_PC = [0,2,4,5,7,9,11];
+const LETRAS_INT = {Do:'C',Re:'D',Mi:'E',Fa:'F',Sol:'G',La:'A',Si:'B'};
+/* La receta: tono, tono, semitono, tono, tono, tono, semitono (en semitonos). */
+const PASOS_ESC = [2,2,1,2,2,2,1];
+const ACUM = [0,2,4,5,7,9,11,12];
+const NOMBRES_GRADO = ['tónica','supertónica','mediante','subdominante','dominante','superdominante','sensible'];
+/* Las doce notas de partida, con el nombre que se usa para la tonalidad.
+   Se elige la escritura con menos alteraciones; Fa♯ y Sol♭ empatan (seis
+   cada una) y se muestra Fa♯. La enarmonía completa va en la Unidad 5.          */
+const TONICAS = [
+  {pc:0,  l:0, n:'Do'},  {pc:1,  l:1, n:'Re♭'}, {pc:2,  l:1, n:'Re'},
+  {pc:3,  l:2, n:'Mi♭'}, {pc:4,  l:2, n:'Mi'},  {pc:5,  l:3, n:'Fa'},
+  {pc:6,  l:3, n:'Fa♯'}, {pc:7,  l:4, n:'Sol'}, {pc:8,  l:5, n:'La♭'},
+  {pc:9,  l:5, n:'La'},  {pc:10, l:6, n:'Si♭'}, {pc:11, l:6, n:'Si'},
+];
+const SIGNO = {'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+
+/* Escribe la escala con una letra por grado: el grado i usa la letra
+   siguiente a la del grado anterior, y la alteración ajusta la altura. */
+function deletrear(t){
+  const out = [];
+  for(let i=0;i<8;i++){
+    const p = (t.pc + ACUM[i]) % 12;
+    const L = (t.l + i) % 7;
+    const alt = ((p - LETRA_PC[L] + 18) % 12) - 6;
+    out.push({pc:p, letra:LETRAS[L], alt, nombre:LETRAS[L] + SIGNO[String(alt)]});
+  }
+  return out;
+}
+const pc = m => ((m%12)+12)%12;
+
+/* ===== instrumentos ===== */
+const KB_BASE = 48;                 // Do3: el registro del Do central, para que el teclado no suene en la zona del bajo
+const N_BLANCAS = 15;
+const INSTRUMENTOS = {
+  bajo: {
+    nombre:'Bajo', articulo:'el bajo', aplicado:'Aplicado al bajo',
+    cuerdas:[ {name:'Sol', midi:43, th:1.4}, {name:'Re', midi:38, th:2}, {name:'La', midi:33, th:2.4}, {name:'Mi', midi:28, th:2.8} ],
+    pie:'Bajo en afinación estándar: Mi–La–Re–Sol, de la cuerda más grave a la más aguda.',
+    nivel2:'el mapa del mástil y cómo construir líneas de bajo sobre una progresión',
+  },
+  guitarra: {
+    nombre:'Guitarra', articulo:'la guitarra', aplicado:'Aplicado a la guitarra',
+    cuerdas:[ {name:'Mi aguda', midi:64, th:1}, {name:'Si', midi:59, th:1.2}, {name:'Sol', midi:55, th:1.5},
+              {name:'Re', midi:50, th:1.8}, {name:'La', midi:45, th:2.2}, {name:'Mi grave', midi:40, th:2.6} ],
+    pie:'Guitarra en afinación estándar: Mi–La–Re–Sol–Si–Mi, de la cuerda más grave a la más aguda.',
+    nivel2:'el mapa del mástil, las formas de acordes y arpegios, y un riff sobre una progresión',
+  },
+  teclado: {
+    nombre:'Teclado', articulo:'el teclado', aplicado:'Aplicado al teclado', cuerdas:[],
+    pie:'Teclado de Do3 a Do5 (el Do central es el Do4).',
+    nivel2:'el mapa del teclado, los acordes y sus inversiones, y el acompañamiento con la mano izquierda',
+  },
+};
+const CONF = INSTRUMENTOS[INSTR] || INSTRUMENTOS.bajo;
+const STRINGS = CONF.cuerdas;
+const FRETS = 12, INLAYS = [3,5,7,9,12];
+const KW = 38, BKW = 24;
+const midiOf = (s,f) => STRINGS[s].midi + f;
+const MIN_MIDI = MODO==='teclado' ? KB_BASE : Math.min(...STRINGS.map(s=>s.midi));
+const MAX_MIDI = MODO==='teclado' ? KB_BASE + 24 : Math.max(...STRINGS.map(s=>s.midi)) + FRETS;
+const art = CONF.articulo;
+const T = MODO==='teclado';
+const unidad  = T ? 'tecla' : 'traste';
+
+/* ===== sonido (comun/sonido.js) ===== */
+Sonido.configurar(INSTR);
+const pararTodo = Sonido.pararTodo;
+const toca = (midi, delay=0, dur=1.4, vol=.45) => Sonido.toca(midi, delay, dur, vol);
+function escucharEscala(midiTonica){
+  pararTodo();
+  const sube = ACUM.map(a=> midiTonica + a);
+  const todo = sube.concat(sube.slice(0,-1).reverse());
+  todo.forEach((m,i)=> toca(m, i*.36, .62, .42));
+}
+
+/* ===== construir teclado ===== */
+function blancaMidi(i){ return KB_BASE + Math.floor(i/7)*12 + BLANCAS_PC[i%7]; }
+function buildKB(){
+  const kb = document.getElementById('kb');
+  kb.innerHTML = '';
+  for(let i=0;i<N_BLANCAS;i++){
+    const m = blancaMidi(i);
+    const b = document.createElement('button');
+    b.className='wk'; b.dataset.m=m; b.dataset.def=NOM_SOST[pc(m)];
+    b.setAttribute('aria-label', NOM_SOST[pc(m)]+' del teclado');
+    b.innerHTML = `<span class="marca"></span><span class="nm">${NOM_SOST[pc(m)]}</span>`;
+    b.addEventListener('click', ()=> clic(m, null, null));
+    kb.appendChild(b);
+  }
+  for(let i=0;i<N_BLANCAS-1;i++){
+    if(![0,1,3,4,5].includes(i%7)) continue;
+    const m = blancaMidi(i)+1;
+    const b = document.createElement('button');
+    b.className='bk'; b.dataset.m=m; b.dataset.def=NOM_SOST[pc(m)];
+    b.style.left = ((i+1)*KW - BKW/2) + 'px';
+    b.style.width = BKW+'px';
+    b.setAttribute('aria-label', NOM_SOST[pc(m)]+' del teclado');
+    b.innerHTML = `<span class="marca"></span><span class="nm">${NOM_SOST[pc(m)]}</span>`;
+    b.addEventListener('click', ()=> clic(m, null, null));
+    kb.appendChild(b);
+  }
+}
+
+/* ===== construir mástil ===== */
+function buildNeck(){
+  document.getElementById('fretnums').innerHTML =
+    '<span>aire</span>' + Array.from({length:FRETS},(_,i)=>{
+      const f=i+1; return `<span class="${INLAYS.includes(f)?'mark':''}">${f}</span>`;
+    }).join('');
+  const neck = document.getElementById('neck');
+  neck.innerHTML='';
+  STRINGS.forEach((st,s)=>{
+    for(let f=0; f<=FRETS; f++){
+      const b=document.createElement('button');
+      b.className='cell';
+      b.style.setProperty('--th', st.th+'px');
+      b.dataset.s=s; b.dataset.f=f;
+      b.setAttribute('aria-label', `${NOM_SOST[pc(midiOf(s,f))]}, cuerda ${st.name}, ${f===0?'al aire':'traste '+f}`);
+      b.innerHTML='<span class="dot"></span>';
+      b.addEventListener('click', ()=> clic(midiOf(s,f), s, f));
+      neck.appendChild(b);
+    }
+  });
+}
+
+/* ===== pintar ===== */
+const colorGrado = g => g===1 ? 'c-uno' : g===3 ? 'c-terc' : g===5 ? 'c-dos' : g===8 ? 'c-oct' : 'c-neutro';
+function teclas(){ return Array.from(document.querySelectorAll('.wk,.bk')); }
+function celdas(){ return Array.from(document.querySelectorAll('.cell')); }
+function celda(s,f){ return document.querySelector(`.cell[data-s="${s}"][data-f="${f}"]`); }
+function limpiar(){
+  teclas().forEach(t=>{ t.classList.remove('on','ghost'); const m=t.querySelector('.marca'); m.textContent=''; m.className='marca';
+                        t.querySelector('.nm').textContent = t.dataset.def; });
+  celdas().forEach(c=>{ c.classList.remove('on','ghost'); const d=c.querySelector('.dot'); d.textContent=''; d.className='dot'; });
+}
+function marcarTecla(midi, txt, col, ghost, nombre){
+  const t = teclas().find(x=> +x.dataset.m === midi);
+  if(!t) return;
+  const m = t.querySelector('.marca');
+  m.textContent = txt; m.className = 'marca ' + col;
+  if(nombre) t.querySelector('.nm').textContent = nombre;
+  t.classList.remove('on','ghost'); t.classList.add(ghost?'ghost':'on');
+}
+function marcarCelda(c, txt, col, ghost){
+  if(!c) return;
+  const d=c.querySelector('.dot');
+  d.textContent = txt; d.className = 'dot '+col;
+  c.classList.remove('on','ghost'); c.classList.add(ghost?'ghost':'on');
+}
+/* Marca una nota colocada por el alumno, donde la tocó. */
+function marcarColocado(p, g, ghost){
+  const nom = deletrear(tonica)[g-1].nombre;
+  if(T) marcarTecla(p.m, String(g), colorGrado(g), ghost, nom);
+  else  marcarCelda(celda(p.s,p.f), String(g), colorGrado(g), ghost);
+}
+/* Marca la escala completa. En el teclado, una sola vez desde la tónica más
+   grave; en el mástil, todas las posiciones de sus notas. */
+function marcarEscala(t, conNombre, ghost){
+  const esc = deletrear(t);
+  if(T){
+    const m0 = KB_BASE + t.pc;
+    ACUM.forEach((a,i)=> marcarTecla(m0+a, String(i+1), colorGrado(i+1), ghost, esc[i].nombre));
+    return;
+  }
+  celdas().forEach(c=>{
+    const p = pc(midiOf(+c.dataset.s, +c.dataset.f));
+    const i = esc.slice(0,7).findIndex(e=> e.pc===p);
+    if(i<0) return;
+    marcarCelda(c, conNombre ? esc[i].nombre : String(i+1), colorGrado(i+1), ghost);
+  });
+}
+
+
+/* ===== escalas menores =====
+   Distancia desde la tónica de cada grado, en semitonos. */
+const ACUM_MAYOR = ACUM;
+const ACUM_MEN = {
+  natural:  [0,2,3,5,7,8,10,12],
+  armonica: [0,2,3,5,7,8,11,12],
+  melodica: [0,2,3,5,7,9,11,12],
+};
+const TON = (pcx, l) => ({pc:pcx, l, n:LETRAS[l] + SIGNO[String(((pcx - LETRA_PC[l] + 18) % 12) - 6)]});
+const DO = TON(0,0), LA = TON(9,5);
+/* Una letra por grado, para cualquier lista de distancias. */
+function deletrearCon(t, acum){
+  return acum.map((a, i)=>{
+    const p = (t.pc + a) % 12, L = (t.l + i) % 7, alt = ((p - LETRA_PC[L] + 18) % 12) - 6;
+    return {pc:p, letra:LETRAS[L], alt, nombre:LETRAS[L] + SIGNO[String(alt)]};
+  });
+}
+function patron(acum){ return acum.slice(1).map((a, i)=> { const d = a - acum[i]; return d === 1 ? 'S' : d === 2 ? 'T' : 'T½'; }); }
+function patronHTML(acum, rot, marcar){
+  return `<div class="formula"><span class="eti">${rot}</span>${patron(acum).map((p, i)=> `<span class="paso hecho${p === 'S' ? ' s' : ''}${p === 'T½' ? ' tm' : ''}${marcar && marcar.includes(i) ? ' ahora' : ''}">${p}</span>`).join('')}</div>`;
+}
+function filaNotas(esc, resaltar){
+  return `<div class="escala">${esc.map((e, i)=> `<span class="g${i+1}${e.alt ? ' alt' : ''}${resaltar && resaltar.includes(i) ? ' cambia' : ''}">${e.nombre}<small>${i+1}</small></span>`).join('')}</div>`;
+}
+/* Marca una escala en el instrumento: número de grado y la tónica en rojo.
+   resaltar: grados (índices) que cambiaron, en amarillo. */
+function marcar(t, acum, opts){
+  opts = opts || {};
+  limpiar();
+  const esc = deletrearCon(t, acum);
+  const col = i => opts.resaltar && opts.resaltar.includes(i) ? 'c-terc' : i === 0 || i === 7 ? 'c-uno' : 'c-neutro';
+  if(T){
+    const m0 = KB_BASE + t.pc;
+    acum.forEach((a, i)=> marcarTecla(m0 + a, String(i + 1), col(i), false, esc[i].nombre));
+    return esc;
+  }
+  celdas().forEach(c=>{
+    const p = pc(midiOf(+c.dataset.s, +c.dataset.f));
+    const i = esc.slice(0, 7).findIndex(e=> e.pc === p);
+    if(i < 0) return;
+    marcarCelda(c, opts.conNombre ? esc[i].nombre : String(i + 1), col(i), false);
+  });
+  return esc;
+}
+const base = t => (T ? KB_BASE : MIN_MIDI) + ((t.pc - pc(T ? KB_BASE : MIN_MIDI) + 12) % 12);
+/* Sube con acum y baja con acumBaja (la melódica baja como la natural). */
+function escuchar(t, acum, acumBaja){
+  pararTodo();
+  const m0 = base(t), sube = acum.map(a=> m0 + a), baja = (acumBaja || acum).map(a=> m0 + a).reverse().slice(1);
+  sube.concat(baja).forEach((m, i)=> toca(m, .05 + i * .36, .62, .42));
+}
+function intervalo(m1, m2){ pararTodo(); toca(m1, .05, 1.6, .42); toca(m2, .55, 1.6, .42); toca(m1, 1.25, 1.6, .36); toca(m2, 1.25, 1.6, .36); }
+
+/* ===== estado y textos ===== */
+let paso = 'natural', etapa = 0, intentos = 0, sonando = null;     // sonando: [t, acum, acumBaja] de «Escuchar»
+const $ = id => document.getElementById(id);
+function say(h){ $('say').innerHTML = h; }
+function pista(t){ $('pista').textContent = t || ''; }
+function card(h){ $('card-slot').innerHTML = h ? `<div class="card">${h}</div>` : ''; }
+function zona(h){ $('zona').innerHTML = h || ''; }
+function zona2(h){ $('zona2').innerHTML = h || ''; }
+const ing = t => `<span style="color:var(--ink-dim);font-size:1rem">${t}</span>`;
+let alTocar = null;          // qué hacer cuando el alumno toca una nota del instrumento
+function clic(m, s, f){
+  pararTodo(); toca(m, 0, 1.2, .45);
+  if(alTocar) alTocar(pc(m));
+}
+
+/* ===== 1 · empezar en La ===== */
+function pintarNatural(){
+  etapa = 0; intentos = 0;
+  const esc = marcar(DO, ACUM_MAYOR);
+  sonando = [DO, ACUM_MAYOR];
+  say(`<span class="big">Esta es Do mayor. Toca su grado 6.</span> <span class="note">Cuenta seis notas desde Do, contándolo como la primera.</span>`);
+  pista(`Toca la nota en ${T ? 'el teclado' : art}.`);
+  zona(filaNotas(esc) + patronHTML(ACUM_MAYOR, 'Do mayor:'));
+  zona2(''); card('');
+  alTocar = p => {
+    if(etapa !== 0) return;
+    if(p !== 9){ intentos++; Logro.mal(); const g = esc.findIndex(e=> e.pc === p); say(`<span class="big">${g >= 0 ? `Esa es ${esc[g].nombre}, el grado ${g + 1}.` : 'Esa nota no está en Do mayor.'}</span> <span class="note">Busca el grado 6.</span>`); return; }
+    Logro.bien({primera: intentos === 0});
+    etapa = 1; verComo('menor');
+  };
+}
+function verComo(cual){
+  const menor = cual === 'menor', t = menor ? LA : DO, acum = menor ? ACUM_MEN.natural : ACUM_MAYOR;
+  const esc = marcar(t, acum);
+  sonando = [t, acum];
+  say(menor
+    ? `<span class="big">La menor: las mismas siete notas, empezando en La.</span> <span class="note">Mira ${T ? 'el teclado' : 'el mástil'}: son exactamente las mismas posiciones que Do mayor. Solo cambió dónde está la tónica, la nota roja.</span>`
+    : `<span class="big">Do mayor: las mismas posiciones, con la tónica en Do.</span> <span class="note">Cambia el punto de partida y, con él, el orden de los pasos.</span>`);
+  pista('Cambia entre las dos y escucha la diferencia.');
+  zona(filaNotas(esc) + patronHTML(acum, menor ? 'La menor:' : 'Do mayor:'));
+  zona2(`<div class="opciones"><button class="btn" type="button" id="b-do" aria-pressed="${!menor}">Tónica en Do (mayor)</button><button class="btn" type="button" id="b-la" aria-pressed="${menor}">Tónica en La (menor)</button><button class="btn" type="button" id="b-sig">Siguiente: la tercera →</button></div>`);
+  $('b-do').addEventListener('click', ()=> verComo('mayor'));
+  $('b-la').addEventListener('click', ()=> verComo('menor'));
+  $('b-sig').addEventListener('click', ()=> setPaso('tercera'));
+  escuchar(t, acum);
+  card(`<h3>Menor natural ${ing('natural minor')}</h3><p class="sub">T S T T S T T</p>
+    <p>Es la escala mayor empezada en su grado 6. Por eso Do mayor y La menor son <b>relativas</b> (relative keys): comparten notas y armadura.</p>
+    <p class="nota-pie">Compara las recetas: mayor <b>T T S T T T S</b>, menor <b>T S T T S T T</b>. Es el mismo patrón, empezado en otro lugar.</p>`);
+}
+
+/* ===== 2 · la tercera ===== */
+let ejTer = null;
+const TONICAS_OIDO = [TON(0,0), TON(2,1), TON(4,2), TON(7,4), TON(9,5), TON(5,3)];
+function pintarTercera(){
+  etapa = 0; alTocar = null;
+  const esc = marcar(LA, ACUM_MEN.natural, {resaltar:[2]});
+  sonando = [LA, ACUM_MEN.natural];
+  say(`<span class="big">Lo que más cambia el carácter es el grado 3.</span> <span class="note">En Do mayor, de Do a Mi hay <b>4 semitonos</b>: una <b>tercera mayor</b>. En La menor, de La a Do hay <b>3</b>: una <b>tercera menor</b>. Un solo semitono de diferencia.</span>`);
+  pista('Escucha las dos terceras, y después prueba tu oído.');
+  zona(filaNotas(esc, [2]));
+  const mDo = base(DO), mLa = base(LA);
+  zona2(`<div class="opciones"><button class="btn" type="button" id="b-3M">▶ Do–Mi · tercera mayor</button><button class="btn" type="button" id="b-3m">▶ La–Do · tercera menor</button><button class="btn" type="button" id="b-prueba">Probar el oído →</button></div>`);
+  $('b-3M').addEventListener('click', ()=>{ marcar(DO, ACUM_MAYOR, {resaltar:[2]}); intervalo(mDo, mDo + 4); });
+  $('b-3m').addEventListener('click', ()=>{ marcar(LA, ACUM_MEN.natural, {resaltar:[2]}); intervalo(mLa, mLa + 3); });
+  $('b-prueba').addEventListener('click', ()=> nuevaTer());
+  card(`<h3>Tercera mayor y tercera menor</h3><p class="sub">4 semitonos · 3 semitonos</p>
+    <p>La tercera mayor suena luminosa; la menor, más oscura. Esa nota decide si una escala, o un acorde, se siente mayor o menor.</p>`);
+}
+function nuevaTer(){
+  intentos = 0;
+  const t = TONICAS_OIDO[Math.floor(Math.random() * TONICAS_OIDO.length)];
+  const men = Math.random() < .5;
+  ejTer = {t, men};
+  limpiar(); sonando = [t, men ? ACUM_MEN.natural : ACUM_MAYOR];
+  say(`<span class="big">Escucha: ¿escala mayor o menor?</span> <span class="note">Pregunta ${etapa + 1} de 4. Empieza en ${t.n}.</span>`);
+  pista('Las notas están ocultas. Fíjate en la tercera nota.');
+  zona('');
+  zona2(`<div class="opciones"><button class="btn" type="button" data-r="may">Mayor</button><button class="btn" type="button" data-r="men">Menor</button></div>`);
+  document.querySelectorAll('[data-r]').forEach(b=> b.addEventListener('click', ()=> responderTer(b.dataset.r === 'men')));
+  setTimeout(()=> escuchar(t, sonando[1]), 250);
+}
+function responderTer(men){
+  const {t} = ejTer;
+  if(men !== ejTer.men){ intentos++; Logro.mal(); say(`<span class="big">Escúchala otra vez.</span> <span class="note">Compara la tercera nota con la primera: ¿suena luminosa (mayor) u oscura (menor)?</span>`); escuchar(t, sonando[1]); return; }
+  Logro.bien({primera: intentos === 0});
+  const esc = marcar(t, sonando[1], {resaltar:[2]});
+  say(`<span class="big">${t.n} ${ejTer.men ? 'menor' : 'mayor'}.</span> <span class="note">De ${esc[0].nombre} a ${esc[2].nombre}: ${ejTer.men ? '3 semitonos, tercera menor' : '4 semitonos, tercera mayor'}.</span>`);
+  pista('');
+  zona(filaNotas(esc, [2]));
+  etapa++;
+  zona2(`<div class="opciones"><button class="btn" type="button" id="b-sig">${etapa < 4 ? 'Otra →' : 'Siguiente: otras relativas →'}</button></div>`);
+  $('b-sig').addEventListener('click', ()=> etapa < 4 ? nuevaTer() : setPaso('relativas'));
+}
+
+/* ===== 3 · otras relativas ===== */
+const MAYORES_REL = [TON(7,4), TON(5,3), TON(2,1), TON(10,6), TON(9,5), TON(3,2)];
+let ejRel = null;
+function pintarRelativas(){ etapa = 0; nuevaRel(); }
+function nuevaRel(){
+  intentos = 0;
+  let t; do{ t = MAYORES_REL[Math.floor(Math.random() * MAYORES_REL.length)]; }while(ejRel && t === ejRel);
+  ejRel = t;
+  const esc = marcar(t, ACUM_MAYOR);
+  sonando = [t, ACUM_MAYOR];
+  say(`<span class="big">${t.n} mayor. Toca la tónica de su relativa menor.</span> <span class="note">Pregunta ${etapa + 1} de 3. Es el grado 6.</span>`);
+  pista(`Toca la nota en ${T ? 'el teclado' : art}.`);
+  zona(filaNotas(esc)); zona2(''); card('');
+  alTocar = p => {
+    if(p !== esc[5].pc){ intentos++; Logro.mal(); const g = esc.findIndex(e=> e.pc === p); say(`<span class="big">${g >= 0 ? `Esa es ${esc[g].nombre}, el grado ${g + 1}.` : 'Esa nota no está en la escala.'}</span> <span class="note">Cuenta seis notas desde ${t.n}.</span>`); return; }
+    alTocar = null;
+    Logro.bien({primera: intentos === 0});
+    const tm = TON(esc[5].pc, (t.l + 5) % 7);
+    const em = marcar(tm, ACUM_MEN.natural);
+    sonando = [tm, ACUM_MEN.natural];
+    escuchar(tm, ACUM_MEN.natural);
+    say(`<span class="big">${tm.n} menor: la relativa de ${t.n} mayor.</span> <span class="note">Mismas notas${esc.some(e=> e.alt) ? ` (con ${esc.slice(0,7).filter(e=> e.alt).map(e=> e.nombre).join(', ')})` : ''}, otra tónica. Mira cómo la nota roja se movió y las demás quedaron en su lugar.</span>`);
+    pista('');
+    zona(filaNotas(em) + patronHTML(ACUM_MEN.natural, `${tm.n} menor:`));
+    etapa++;
+    zona2(`<div class="opciones"><button class="btn" type="button" id="b-sig">${etapa < 3 ? 'Otra →' : 'Siguiente: menor armónica →'}</button></div>`);
+    $('b-sig').addEventListener('click', ()=> etapa < 3 ? nuevaRel() : setPaso('armonica'));
+  };
+}
+
+/* ===== 4 · menor armónica ===== */
+function pintarArmonica(){
+  etapa = 0; intentos = 0;
+  const esc = marcar(LA, ACUM_MEN.natural);
+  sonando = [LA, ACUM_MEN.natural];
+  say(`<span class="big">En La menor natural, del grado 7 (Sol) al 8 (La) hay un tono.</span> <span class="note">La <b>menor armónica</b> sube el grado 7 un semitono, para que quede pegado a la tónica. ¿Qué nota sube? Tócala.</span>`);
+  pista('Es la nota justo antes de la tónica final.');
+  zona(filaNotas(esc) + patronHTML(ACUM_MEN.natural, 'Natural:', [6]));
+  zona2(''); card('');
+  alTocar = p => {
+    if(p !== 7){ intentos++; Logro.mal(); say(`<span class="big">Esa no.</span> <span class="note">Busca el grado 7: Sol.</span>`); return; }
+    alTocar = null;
+    Logro.bien({primera: intentos === 0});
+    verArmonica();
+  };
+}
+function verArmonica(){
+  const esc = marcar(LA, ACUM_MEN.armonica, {resaltar:[6]});
+  sonando = [LA, ACUM_MEN.armonica];
+  escuchar(LA, ACUM_MEN.armonica);
+  say(`<span class="big">La menor armónica: Sol pasa a Sol♯.</span> <span class="note">Una sola nota distinta de la natural. Entre Fa y Sol♯ queda un salto de tono y medio, que le da su sonido «exótico».</span>`);
+  pista('');
+  zona(filaNotas(esc, [6]) + patronHTML(ACUM_MEN.natural, 'Natural:') + patronHTML(ACUM_MEN.armonica, 'Armónica:', [5, 6]));
+  zona2(`<div class="opciones"><button class="btn" type="button" id="b-nat">▶ Natural</button><button class="btn" type="button" id="b-arm">▶ Armónica</button><button class="btn" type="button" id="b-sig">Siguiente: menor melódica →</button></div>`);
+  $('b-nat').addEventListener('click', ()=>{ marcar(LA, ACUM_MEN.natural); sonando = [LA, ACUM_MEN.natural]; escuchar(LA, ACUM_MEN.natural); });
+  $('b-arm').addEventListener('click', ()=>{ marcar(LA, ACUM_MEN.armonica, {resaltar:[6]}); sonando = [LA, ACUM_MEN.armonica]; escuchar(LA, ACUM_MEN.armonica); });
+  $('b-sig').addEventListener('click', ()=> setPaso('melodica'));
+  card(`<h3>Menor armónica ${ing('harmonic minor')}</h3><p class="sub">la natural con el grado 7 elevado</p>
+    <p>La nota pegada a la tónica se llama <b>sensible</b> (leading tone): «empuja» hacia la tónica y hace que el final suene más conclusivo. La mayor la tiene; la menor natural no.</p>
+    <p class="nota-pie">Se llama armónica porque nace de los acordes: con Sol♯, el acorde sobre el grado 5 pasa a ser mayor. Lo verás en la Unidad 7.</p>`);
+}
+
+/* ===== 5 · menor melódica ===== */
+function pintarMelodica(){
+  etapa = 0; intentos = 0;
+  const esc = marcar(LA, ACUM_MEN.armonica, {resaltar:[6]});
+  sonando = [LA, ACUM_MEN.armonica];
+  say(`<span class="big">Parte de la armónica. La <b>melódica</b> sube una nota más, para suavizar el salto de tono y medio.</span> <span class="note">¿Cuál? Toca la nota que, al subirla, deja todo en tonos y semitonos.</span>`);
+  pista('Mira el paso T½ de la receta: está entre el grado 6 y el 7.');
+  zona(filaNotas(esc, [6]) + patronHTML(ACUM_MEN.armonica, 'Armónica:', [5]));
+  zona2(''); card('');
+  alTocar = p => {
+    if(p !== 5){ intentos++; Logro.mal(); say(`<span class="big">Esa no.</span> <span class="note">El salto grande está entre Fa y Sol♯. Si subes Sol♯ se aleja de la tónica: sube la otra.</span>`); return; }
+    alTocar = null;
+    Logro.bien({primera: intentos === 0});
+    verMelodica();
+  };
+}
+function verMelodica(){
+  const esc = marcar(LA, ACUM_MEN.melodica, {resaltar:[5, 6]});
+  sonando = [LA, ACUM_MEN.melodica, ACUM_MEN.natural];
+  escuchar(LA, ACUM_MEN.melodica, ACUM_MEN.natural);
+  say(`<span class="big">La menor melódica: Fa♯ y Sol♯ al subir.</span> <span class="note">Respecto de la armónica cambia una sola nota (Fa → Fa♯). Al <b>bajar</b> se toca la natural: así suena en el ejemplo.</span>`);
+  pista('');
+  zona(filaNotas(esc, [5, 6]) + patronHTML(ACUM_MEN.natural, 'Natural:') + patronHTML(ACUM_MEN.armonica, 'Armónica:') + patronHTML(ACUM_MEN.melodica, 'Melódica:', [4, 5]));
+  zona2(`<div class="opciones"><button class="btn" type="button" id="b-nat">▶ Natural</button><button class="btn" type="button" id="b-arm">▶ Armónica</button><button class="btn" type="button" id="b-mel">▶ Melódica</button></div>`);
+  $('b-nat').addEventListener('click', ()=>{ marcar(LA, ACUM_MEN.natural); sonando = [LA, ACUM_MEN.natural]; escuchar(LA, ACUM_MEN.natural); });
+  $('b-arm').addEventListener('click', ()=>{ marcar(LA, ACUM_MEN.armonica, {resaltar:[6]}); sonando = [LA, ACUM_MEN.armonica]; escuchar(LA, ACUM_MEN.armonica); });
+  $('b-mel').addEventListener('click', ()=>{ marcar(LA, ACUM_MEN.melodica, {resaltar:[5, 6]}); sonando = [LA, ACUM_MEN.melodica, ACUM_MEN.natural]; escuchar(LA, ACUM_MEN.melodica, ACUM_MEN.natural); });
+  card(`<h3>Las tres menores</h3><p class="sub">cada una cambia una sola nota</p>
+    <p><b>Natural</b>: la relativa de la mayor. <b>Armónica</b>: la natural con el 7 elevado. <b>Melódica</b>: la armónica con el 6 también elevado, solo al subir.</p>
+    <p class="nota-pie">En el jazz la melódica se toca igual al subir y al bajar. En este curso usamos la versión clásica: al bajar, natural.</p>`);
+}
+
+/* ===== pasos ===== */
+function setPaso(p){
+  pararTodo();
+  paso = p; etapa = 0; intentos = 0; alTocar = null;
+  document.querySelectorAll('.tab').forEach(t=> t.setAttribute('aria-selected', String(t.dataset.paso===p)));
+  zona(''); zona2(''); card(''); pista('');
+  if(p==='natural') pintarNatural();
+  else if(p==='tercera') pintarTercera();
+  else if(p==='relativas') pintarRelativas();
+  else if(p==='armonica') pintarArmonica();
+  else if(p==='melodica') pintarMelodica();
+}
+document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=> setPaso(t.dataset.paso)));
+$('btn-escuchar').addEventListener('click', ()=>{ if(sonando) escuchar(...sonando); });
+$('tgl-sonido').addEventListener('click', e=>{
+  Sonido.activo = !Sonido.activo;
+  if(!Sonido.activo) pararTodo();
+  e.currentTarget.setAttribute('aria-pressed', String(Sonido.activo));
+});
+
+/* ===== arranque: solo el instrumento elegido ===== */
+if(INSTR){
+  document.body.classList.add(INSTR);
+  $('instr-nombre').textContent = CONF.nombre;
+  $('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
+  $('pie').textContent = CONF.pie;
+  Curso.montar('R5', INSTR, art);
+  if(T){ $('sec-teclado').hidden = false; buildKB(); }
+  else{
+    $('sec-mastil').hidden = false;
+    $('mastil-titulo').textContent = CONF.nombre;
+    $('hint-mastil').textContent = 'Se marcan todas las posiciones de la escala en los primeros doce trastes. La forma no cambia entre una escala mayor y su relativa menor: solo se mueve la tónica.';
+    buildNeck();
+  }
+  setPaso('natural');
+}
+</script>
+</body>
+</html>

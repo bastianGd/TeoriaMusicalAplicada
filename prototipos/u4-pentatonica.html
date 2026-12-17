@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pentatónica y cromática — Teoría musical, Unidad 4</title>
+<style>
+  :root{
+    --bg:#15120f; --panel:#1e1915; --panel2:#251e19; --line:#3a2f26;
+    --ink:#f3ebe0; --ink-dim:#bdb2a5; --ink-soft:#948878;
+    --wood-a:#4a3425; --wood-b:#2b1d14; --fret:#b9a187;
+    --uno:#d9543f; --dos:#6fa8a0; --terc:#e0a63e; --neutro:#c9bdb0;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --kw:38px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.55; -webkit-text-size-adjust:100%}
+  .wrap{max-width:860px; margin:0 auto; padding:22px 16px 60px}
+
+  .kicker{font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 7px; font-weight:500}
+  h1{font-family:var(--serif); font-size:1.85rem; margin:0 0 10px; font-weight:600; letter-spacing:-.01em}
+  .squiggle{display:block; width:150px; height:7px; margin:-4px 0 14px 2px; opacity:.55}
+  .intro{color:var(--ink-dim); font-size:1rem; max-width:54ch; margin:0}
+  .intro b{color:var(--ink); font-weight:600}
+
+  nav{display:flex; gap:6px; flex-wrap:wrap; margin:26px 0 14px}
+  .tab{font-size:.86rem; color:var(--ink-dim); background:transparent; border:1px solid var(--line);
+       border-radius:999px; padding:7px 15px; cursor:pointer; transition:.15s; font-family:inherit}
+  .tab:hover{color:var(--ink); border-color:#5a4a3c}
+  .tab[aria-selected="true"]{background:var(--ink); color:#1a1511; border-color:var(--ink); font-weight:600}
+
+  .say{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--uno);
+       padding:12px 15px; border-radius:3px; margin:0 0 6px; font-size:.93rem; min-height:46px}
+  .say .big{font-family:var(--serif); font-size:1.18rem; color:var(--ink); margin-right:4px}
+  .say .note{color:var(--ink-dim); font-size:.9rem}
+  .pista{font-size:.78rem; color:var(--ink-soft); margin:0 0 18px; padding-left:3px}
+
+  .rotulo{display:flex; align-items:baseline; gap:9px; margin:22px 0 7px}
+  .rotulo h2{font-family:var(--serif); font-size:1.05rem; margin:0; font-weight:600; color:var(--ink)}
+  .rotulo span{font-size:.78rem; color:var(--ink-soft)}
+
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -16px; padding:0 16px 6px}
+
+  /* ---------- teclado ---------- */
+  .kb-box{min-width:calc(var(--kw) * 15 + 2px); position:relative}
+  .tiras{height:20px; position:relative; margin-bottom:5px}
+  .tira{position:absolute; top:0; height:18px; display:flex; align-items:center; justify-content:center;
+        font-size:.63rem; letter-spacing:.08em; border-radius:2px; color:#15120f; font-weight:700;
+        opacity:0; transition:opacity .18s}
+  .tiras.on .tira{opacity:1}
+  .tira.t{background:#8f8578}
+  .tira.s{background:var(--uno)}
+  .kb{position:relative; height:138px; display:flex; user-select:none}
+  .wk{width:var(--kw); flex:0 0 var(--kw); position:relative; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#fbf5ea,#e3d8c8); border-right:1px solid #a89982;
+      border-radius:0 0 5px 5px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+  .wk:first-child{border-left:1px solid #a89982}
+  .wk:hover{background:linear-gradient(#fffdf7,#ebe1d2)}
+  .wk .nm{position:absolute; bottom:7px; left:0; right:0; text-align:center; font-size:.66rem; color:#8b7c66; font-weight:600}
+  .bk{position:absolute; top:0; height:60%; z-index:3; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#3a322b,#120f0c); border-radius:0 0 4px 4px;
+      box-shadow:0 3px 5px rgba(0,0,0,.5)}
+  .bk:hover{background:linear-gradient(#4d4238,#1b1612)}
+  .bk .nm{position:absolute; bottom:5px; left:0; right:0; text-align:center; font-size:.58rem; color:#cdbfa8; opacity:0}
+  .bk.on .nm, .bk.ghost .nm{opacity:1}
+  .marca{position:absolute; left:50%; transform:translateX(-50%); z-index:4;
+         width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+         font-size:.64rem; font-weight:700; color:#15120f; opacity:0; transition:.14s}
+  .wk .marca{bottom:26px}
+  .bk .marca{bottom:24px; width:19px; height:19px; font-size:.58rem}
+  .on .marca{opacity:1}
+  .ghost .marca{opacity:.5; transform:translateX(-50%) scale(.84)}
+
+  /* ---------- mástil ---------- */
+  .neck-box{min-width:620px}
+  .fretnums{display:grid; grid-template-columns:44px repeat(12,1fr); margin-bottom:4px}
+  .fretnums span{text-align:center; font-size:.71rem; color:#998c7c; font-variant-numeric:tabular-nums}
+  .fretnums span.mark{color:#c3b19a; font-weight:600}
+  .neck{display:grid; grid-template-columns:44px repeat(12,1fr);
+        background:linear-gradient(177deg,var(--wood-a),var(--wood-b));
+        border-radius:4px 7px 7px 4px; overflow:hidden;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.45)}
+  .cell{position:relative; height:var(--ch,42px); border:0; background:transparent; cursor:pointer; padding:0;
+        display:flex; align-items:center; justify-content:center; border-right:1px solid rgba(185,161,135,.38)}
+  .cell[data-f="0"]{background:rgba(0,0,0,.28); border-right:4px solid #cfc3b0}
+  .cell:nth-child(13n){border-right:0}
+  .cell::before{content:""; position:absolute; left:0; right:0; top:50%; height:var(--th,2px);
+        background:linear-gradient(#ded5c7,#8c8176); transform:translateY(-50%); opacity:.75; pointer-events:none}
+  .cell.r0{--th:1.4px}
+  .dot{position:relative; z-index:2; width:26px; height:26px; border-radius:50%;
+       display:flex; align-items:center; justify-content:center; font-size:.63rem; font-weight:700;
+       color:#15120f; opacity:0; transform:scale(.6); transition:.13s; line-height:1}
+  .cell.on .dot{opacity:1; transform:scale(1)}
+  .cell.ghost .dot{opacity:.5; transform:scale(.8)}
+  .cell:hover .dot{opacity:.85; transform:scale(.92)}
+
+  .c-uno{background:var(--uno)} .c-dos{background:var(--dos)}
+  .c-terc{background:var(--terc)} .c-neutro{background:var(--neutro)}
+
+  .hint{font-size:.76rem; color:var(--ink-soft); margin:7px 0 0}
+
+  /* ---------- ficha ---------- */
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:4px;
+        padding:16px 17px; margin-top:22px; transform:rotate(-.3deg)}
+  .card h3{font-family:var(--serif); font-size:1.3rem; margin:0 0 3px; font-weight:600}
+  .card .sub{font-size:.78rem; color:var(--ink-dim); letter-spacing:.06em; text-transform:uppercase; margin:0 0 11px}
+  .card p{margin:0 0 9px; font-size:.93rem}
+  .card p:last-child{margin-bottom:0}
+  .card .nota-pie{border-top:1px dashed var(--line); padding-top:11px; margin-top:12px; color:#d8cbb8; font-size:.92rem}
+  .row{display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin:16px 0 0}
+  .btn{font-size:.84rem; background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+       border-radius:4px; padding:8px 13px; cursor:pointer; font-family:inherit}
+  .btn:hover{border-color:#6a5949}
+  .btn[aria-pressed="true"]{background:var(--ink); color:#1a1511; font-weight:600; border-color:var(--ink)}
+  .ruta{margin-top:40px; border-top:1px solid var(--line); padding-top:18px}
+  .ruta h4{font-family:var(--serif); font-size:1rem; margin:0 0 10px; font-weight:600}
+  .ruta ol{margin:0; padding-left:20px; font-size:.88rem; color:var(--ink-dim)}
+  .ruta li{margin-bottom:5px}
+  .ruta li b{color:var(--ink)}
+  .ruta li.hoy{color:var(--ink)}
+  footer{margin-top:34px; font-size:.78rem; color:var(--ink-soft)}
+
+  /* ---------- instrumento elegido (R0) ---------- */
+  .instr-bar{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;
+             font-size:.82rem; color:var(--ink-soft); margin:0 0 20px; padding-bottom:10px; border-bottom:1px dashed var(--line)}
+  .instr-bar b{color:var(--ink); font-weight:600}
+  .instr-bar a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px; padding:6px 2px}
+  .instr-bar a:hover{color:var(--ink)}
+  .tiras-m{height:20px; position:relative; margin-top:5px}
+  .tiras-m.on .tira{opacity:1}
+  .guitarra .neck{--ch:36px}
+  .guitarra .dot{width:24px; height:24px}
+</style>
+<style>
+  /* ---------- propio de la lección 2 ---------- */
+  :root{ --oct:#9b7fd1; }
+  .c-oct{background:var(--oct)}
+  .tonicas{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 4px}
+  .tonicas .btn{min-width:52px; padding:8px 10px}
+  .tonicas-rot{font-size:.8rem; color:var(--ink-soft); margin:16px 0 4px}
+  .formula{display:flex; gap:5px; flex-wrap:wrap; margin:12px 0 2px; align-items:center}
+  .formula .paso{font-size:.8rem; font-weight:700; min-width:30px; text-align:center; padding:4px 6px;
+                 border-radius:3px; background:#2c241e; color:var(--ink-soft); border:1px solid var(--line)}
+  .formula .paso.hecho{background:#8f8578; color:#15120f; border-color:#8f8578}
+  .formula .paso.hecho.s{background:var(--uno); border-color:var(--uno)}
+  .formula .paso.ahora{border-color:var(--ink); color:var(--ink); transform:translateY(-2px)}
+  .formula .eti{font-size:.76rem; color:var(--ink-soft); margin-right:4px}
+  .escala{display:flex; gap:4px; flex-wrap:nowrap; margin:10px 0 6px}
+  .escala span{display:inline-flex; flex-direction:column; align-items:center; flex:1 1 0; min-width:0; padding:5px 2px 4px;
+               border-radius:3px; background:var(--panel2); border:1px solid var(--line); font-size:.95rem}
+  .escala span small{font-size:.66rem; color:var(--ink-soft); margin-top:2px}
+  .escala span.alt{border-color:var(--terc); color:#f5d9a3}
+  .escala span.g1{box-shadow:inset 0 -3px 0 var(--uno)}
+  .escala span.g3{box-shadow:inset 0 -3px 0 var(--terc)}
+  .escala span.g5{box-shadow:inset 0 -3px 0 var(--dos)}
+  .escala span.g8{box-shadow:inset 0 -3px 0 var(--oct)}
+  .escala-rot{font-size:.76rem; color:var(--ink-soft); margin:10px 0 0}
+  table.grados{border-collapse:collapse; width:100%; margin:6px 0 4px; font-size:.92rem}
+  table.grados td{padding:7px 8px; border-top:1px solid var(--line)}
+  table.grados td:first-child{width:42px; text-align:center; font-weight:700}
+  table.grados tr{cursor:pointer}
+  table.grados tr:hover td{background:var(--panel2)}
+  table.grados .nn{color:var(--ink-dim)}
+  .siguiente{display:inline-block; margin-top:14px; color:var(--ink); text-decoration:underline; text-underline-offset:3px}
+  .nav-lecc{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:14px; font-size:.88rem}
+  .nav-lecc a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px; padding:6px 0}
+  .nav-lecc a:hover{color:var(--ink)}
+  .nav-lecc span{color:var(--ink-soft); padding:6px 0}
+  /* ---------- propio de «Las escalas menores» ---------- */
+  .escala span.cambia{border-color:var(--terc); background:#3a2f1c; color:#f5d9a3}
+  .formula .paso.hecho.tm{background:var(--terc); border-color:var(--terc); color:#15120f}
+  .opciones{display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 0}
+  .opciones .btn[aria-pressed="true"]{background:var(--ink); color:#1a1511}
+  .escala span.fuera{opacity:.35; text-decoration:line-through}
+  .escala.crom{gap:2px}
+  .escala.crom span{font-size:.72rem; padding:4px 0 3px}
+  .pulso-vis{display:flex; gap:8px; align-items:center; margin:12px 0 4px; font-size:.86rem; color:var(--ink-dim)}
+  .pulso-vis i{width:22px; height:22px; border-radius:50%; background:#3a3029; border:1px solid #5a4a3c; transition:background .05s, transform .05s}
+  .pulso-vis i.on{background:var(--uno); transform:scale(1.2)}
+  .pulso-vis b{font-size:1.4rem; color:var(--ink); font-variant-numeric:tabular-nums}
+  .btn.grande{font-size:1.05rem; padding:14px 22px}
+</style>
+
+<link rel="stylesheet" href="../comun/curso.css">
+</head>
+<body>
+<div class="wrap">
+
+  <p class="instr-bar"><span>Instrumento: <b id="instr-nombre"></b></span> <a id="instr-cambiar" href="../index.html">Cambiar instrumento</a></p>
+
+  <header>
+    <p class="kicker" id="kicker"></p>
+    <h1>Pentatónica y cromática</h1>
+    <svg class="squiggle" viewBox="0 0 150 7" fill="none" aria-hidden="true">
+      <path d="M1 4.3c14-2.5 25 1.8 40-.6 14-2.4 24 2.1 38 .7 15-1.5 22 2 36-.3 10-1.6 19 .4 33 .9"
+            stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <p class="intro">La <b>pentatónica</b> es una escala de solo <b>cinco notas</b>. Sale de quitar a la escala mayor (o a la menor) las dos notas que más chocan. Por eso casi nada suena mal con ella, y es la escala con la que mucha gente empieza a <b>improvisar</b>. Al final verás la <b>cromática</b>: las doce notas seguidas, de semitono en semitono.</p>
+    <p class="proposito" id="proposito"></p>
+  </header>
+
+  <nav role="tablist">
+    <button class="tab" role="tab" data-paso="mayor" aria-selected="true">Pentatónica mayor</button>
+    <button class="tab" role="tab" data-paso="roces" aria-selected="false">¿Por qué esas dos?</button>
+    <button class="tab" role="tab" data-paso="menor" aria-selected="false">Pentatónica menor</button>
+    <button class="tab" role="tab" data-paso="improvisar" aria-selected="false">Improvisa</button>
+    <button class="tab" role="tab" data-paso="cromatica" aria-selected="false">La cromática</button>
+  </nav>
+
+  <p class="say" id="say"></p>
+  <p class="pista" id="pista"></p>
+
+  <div id="zona"></div>
+
+  <!-- Solo se muestra una de las dos secciones: la del instrumento elegido. -->
+  <section id="sec-teclado" hidden>
+    <div class="rotulo"><h2>Teclado</h2><span id="rot-teclado"></span></div>
+    <div class="scroll"><div class="kb-box"><div class="kb" id="kb"></div></div></div>
+    <p class="hint">Dos octavas, de Do a Do. El número es el grado de la escala; el rojo, la tónica.</p>
+  </section>
+
+  <section id="sec-mastil" hidden>
+    <div class="rotulo"><h2 id="mastil-titulo"></h2><span>el número es el grado; el rojo, la tónica</span></div>
+    <div class="scroll"><div class="neck-box"><div class="fretnums" id="fretnums"></div><div class="neck" id="neck"></div></div></div>
+    <p class="hint" id="hint-mastil"></p>
+  </section>
+
+  <div id="zona2"></div>
+
+  <div class="row" id="botones">
+    <button class="btn" id="tgl-sonido" aria-pressed="true">Sonido</button>
+    <button class="btn" id="btn-escuchar">▶ Escuchar subiendo y bajando</button>
+  </div>
+
+  <div id="card-slot"></div>
+
+  <section class="practica" id="practica" data-leccion="R6" hidden></section>
+
+  <div class="ruta">
+    <h4>Por dónde va el curso</h4>
+    <ol id="ruta"></ol>
+    <div class="nav-lecc" id="nav-lecc"></div>
+  </div>
+
+  <footer id="pie"></footer>
+</div>
+
+<script src="../comun/instrumento.js"></script>
+<script src="../comun/sonido.js"></script>
+<script src="../comun/curso.js"></script>
+<script src="../comun/practica.js"></script>
+<script src="../comun/practica-lecciones.js"></script>
+<script>
+/* ===== instrumento elegido (R0) ===== */
+const AQUI = 'prototipos/u4-pentatonica.html';
+const INSTR = Instrumento.exigir('../', AQUI);        // si no hay, lleva a elegir
+const MODO  = INSTR === 'teclado' ? 'teclado' : 'mastil';
+
+/* ===== datos musicales ===== */
+const NOM_SOST = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const BLANCAS_PC = [0,2,4,5,7,9,11];
+const LETRAS = ['Do','Re','Mi','Fa','Sol','La','Si'];
+const LETRA_PC = [0,2,4,5,7,9,11];
+const LETRAS_INT = {Do:'C',Re:'D',Mi:'E',Fa:'F',Sol:'G',La:'A',Si:'B'};
+/* La receta: tono, tono, semitono, tono, tono, tono, semitono (en semitonos). */
+const PASOS_ESC = [2,2,1,2,2,2,1];
+const ACUM = [0,2,4,5,7,9,11,12];
+const NOMBRES_GRADO = ['tónica','supertónica','mediante','subdominante','dominante','superdominante','sensible'];
+/* Las doce notas de partida, con el nombre que se usa para la tonalidad.
+   Se elige la escritura con menos alteraciones; Fa♯ y Sol♭ empatan (seis
+   cada una) y se muestra Fa♯. La enarmonía completa va en la Unidad 5.          */
+const TONICAS = [
+  {pc:0,  l:0, n:'Do'},  {pc:1,  l:1, n:'Re♭'}, {pc:2,  l:1, n:'Re'},
+  {pc:3,  l:2, n:'Mi♭'}, {pc:4,  l:2, n:'Mi'},  {pc:5,  l:3, n:'Fa'},
+  {pc:6,  l:3, n:'Fa♯'}, {pc:7,  l:4, n:'Sol'}, {pc:8,  l:5, n:'La♭'},
+  {pc:9,  l:5, n:'La'},  {pc:10, l:6, n:'Si♭'}, {pc:11, l:6, n:'Si'},
+];
+const SIGNO = {'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'};
+
+/* Escribe la escala con una letra por grado: el grado i usa la letra
+   siguiente a la del grado anterior, y la alteración ajusta la altura. */
+function deletrear(t){
+  const out = [];
+  for(let i=0;i<8;i++){
+    const p = (t.pc + ACUM[i]) % 12;
+    const L = (t.l + i) % 7;
+    const alt = ((p - LETRA_PC[L] + 18) % 12) - 6;
+    out.push({pc:p, letra:LETRAS[L], alt, nombre:LETRAS[L] + SIGNO[String(alt)]});
+  }
+  return out;
+}
+const pc = m => ((m%12)+12)%12;
+
+/* ===== instrumentos ===== */
+const KB_BASE = 48;                 // Do3: el registro del Do central, para que el teclado no suene en la zona del bajo
+const N_BLANCAS = 15;
+const INSTRUMENTOS = {
+  bajo: {
+    nombre:'Bajo', articulo:'el bajo', aplicado:'Aplicado al bajo',
+    cuerdas:[ {name:'Sol', midi:43, th:1.4}, {name:'Re', midi:38, th:2}, {name:'La', midi:33, th:2.4}, {name:'Mi', midi:28, th:2.8} ],
+    pie:'Bajo en afinación estándar: Mi–La–Re–Sol, de la cuerda más grave a la más aguda.',
+    nivel2:'el mapa del mástil y cómo construir líneas de bajo sobre una progresión',
+  },
+  guitarra: {
+    nombre:'Guitarra', articulo:'la guitarra', aplicado:'Aplicado a la guitarra',
+    cuerdas:[ {name:'Mi aguda', midi:64, th:1}, {name:'Si', midi:59, th:1.2}, {name:'Sol', midi:55, th:1.5},
+              {name:'Re', midi:50, th:1.8}, {name:'La', midi:45, th:2.2}, {name:'Mi grave', midi:40, th:2.6} ],
+    pie:'Guitarra en afinación estándar: Mi–La–Re–Sol–Si–Mi, de la cuerda más grave a la más aguda.',
+    nivel2:'el mapa del mástil, las formas de acordes y arpegios, y un riff sobre una progresión',
+  },
+  teclado: {
+    nombre:'Teclado', articulo:'el teclado', aplicado:'Aplicado al teclado', cuerdas:[],
+    pie:'Teclado de Do3 a Do5 (el Do central es el Do4).',
+    nivel2:'el mapa del teclado, los acordes y sus inversiones, y el acompañamiento con la mano izquierda',
+  },
+};
+const CONF = INSTRUMENTOS[INSTR] || INSTRUMENTOS.bajo;
+const STRINGS = CONF.cuerdas;
+const FRETS = 12, INLAYS = [3,5,7,9,12];
+const KW = 38, BKW = 24;
+const midiOf = (s,f) => STRINGS[s].midi + f;
+const MIN_MIDI = MODO==='teclado' ? KB_BASE : Math.min(...STRINGS.map(s=>s.midi));
+const MAX_MIDI = MODO==='teclado' ? KB_BASE + 24 : Math.max(...STRINGS.map(s=>s.midi)) + FRETS;
+const art = CONF.articulo;
+const T = MODO==='teclado';
+const unidad  = T ? 'tecla' : 'traste';
+
+/* ===== sonido (comun/sonido.js) ===== */
+Sonido.configurar(INSTR);
+const pararTodo = Sonido.pararTodo;
+const toca = (midi, delay=0, dur=1.4, vol=.45) => Sonido.toca(midi, delay, dur, vol);
+function escucharEscala(midiTonica){
+  pararTodo();
+  const sube = ACUM.map(a=> midiTonica + a);
+  const todo = sube.concat(sube.slice(0,-1).reverse());
+  todo.forEach((m,i)=> toca(m, i*.36, .62, .42));
+}
+
+/* ===== construir teclado ===== */
+function blancaMidi(i){ return KB_BASE + Math.floor(i/7)*12 + BLANCAS_PC[i%7]; }
+function buildKB(){
+  const kb = document.getElementById('kb');
+  kb.innerHTML = '';
+  for(let i=0;i<N_BLANCAS;i++){
+    const m = blancaMidi(i);
+    const b = document.createElement('button');
+    b.className='wk'; b.dataset.m=m; b.dataset.def=NOM_SOST[pc(m)];
+    b.setAttribute('aria-label', NOM_SOST[pc(m)]+' del teclado');
+    b.innerHTML = `<span class="marca"></span><span class="nm">${NOM_SOST[pc(m)]}</span>`;
+    b.addEventListener('click', ()=> clic(m, null, null));
+    kb.appendChild(b);
+  }
+  for(let i=0;i<N_BLANCAS-1;i++){
+    if(![0,1,3,4,5].includes(i%7)) continue;
+    const m = blancaMidi(i)+1;
+    const b = document.createElement('button');
+    b.className='bk'; b.dataset.m=m; b.dataset.def=NOM_SOST[pc(m)];
+    b.style.left = ((i+1)*KW - BKW/2) + 'px';
+    b.style.width = BKW+'px';
+    b.setAttribute('aria-label', NOM_SOST[pc(m)]+' del teclado');
+    b.innerHTML = `<span class="marca"></span><span class="nm">${NOM_SOST[pc(m)]}</span>`;
+    b.addEventListener('click', ()=> clic(m, null, null));
+    kb.appendChild(b);
+  }
+}
+
+/* ===== construir mástil ===== */
+function buildNeck(){
+  document.getElementById('fretnums').innerHTML =
+    '<span>aire</span>' + Array.from({length:FRETS},(_,i)=>{
+      const f=i+1; return `<span class="${INLAYS.includes(f)?'mark':''}">${f}</span>`;
+    }).join('');
+  const neck = document.getElementById('neck');
+  neck.innerHTML='';
+  STRINGS.forEach((st,s)=>{
+    for(let f=0; f<=FRETS; f++){
+      const b=document.createElement('button');
+      b.className='cell';
+      b.style.setProperty('--th', st.th+'px');
+      b.dataset.s=s; b.dataset.f=f;
+      b.setAttribute('aria-label', `${NOM_SOST[pc(midiOf(s,f))]}, cuerda ${st.name}, ${f===0?'al aire':'traste '+f}`);
+      b.innerHTML='<span class="dot"></span>';
+      b.addEventListener('click', ()=> clic(midiOf(s,f), s, f));
+      neck.appendChild(b);
+    }
+  });
+}
+
+/* ===== pintar ===== */
+const colorGrado = g => g===1 ? 'c-uno' : g===3 ? 'c-terc' : g===5 ? 'c-dos' : g===8 ? 'c-oct' : 'c-neutro';
+function teclas(){ return Array.from(document.querySelectorAll('.wk,.bk')); }
+function celdas(){ return Array.from(document.querySelectorAll('.cell')); }
+function celda(s,f){ return document.querySelector(`.cell[data-s="${s}"][data-f="${f}"]`); }
+function limpiar(){
+  teclas().forEach(t=>{ t.classList.remove('on','ghost'); const m=t.querySelector('.marca'); m.textContent=''; m.className='marca';
+                        t.querySelector('.nm').textContent = t.dataset.def; });
+  celdas().forEach(c=>{ c.classList.remove('on','ghost'); const d=c.querySelector('.dot'); d.textContent=''; d.className='dot'; });
+}
+function marcarTecla(midi, txt, col, ghost, nombre){
+  const t = teclas().find(x=> +x.dataset.m === midi);
+  if(!t) return;
+  const m = t.querySelector('.marca');
+  m.textContent = txt; m.className = 'marca ' + col;
+  if(nombre) t.querySelector('.nm').textContent = nombre;
+  t.classList.remove('on','ghost'); t.classList.add(ghost?'ghost':'on');
+}
+function marcarCelda(c, txt, col, ghost){
+  if(!c) return;
+  const d=c.querySelector('.dot');
+  d.textContent = txt; d.className = 'dot '+col;
+  c.classList.remove('on','ghost'); c.classList.add(ghost?'ghost':'on');
+}
+/* Marca una nota colocada por el alumno, donde la tocó. */
+function marcarColocado(p, g, ghost){
+  const nom = deletrear(tonica)[g-1].nombre;
+  if(T) marcarTecla(p.m, String(g), colorGrado(g), ghost, nom);
+  else  marcarCelda(celda(p.s,p.f), String(g), colorGrado(g), ghost);
+}
+/* Marca la escala completa. En el teclado, una sola vez desde la tónica más
+   grave; en el mástil, todas las posiciones de sus notas. */
+function marcarEscala(t, conNombre, ghost){
+  const esc = deletrear(t);
+  if(T){
+    const m0 = KB_BASE + t.pc;
+    ACUM.forEach((a,i)=> marcarTecla(m0+a, String(i+1), colorGrado(i+1), ghost, esc[i].nombre));
+    return;
+  }
+  celdas().forEach(c=>{
+    const p = pc(midiOf(+c.dataset.s, +c.dataset.f));
+    const i = esc.slice(0,7).findIndex(e=> e.pc===p);
+    if(i<0) return;
+    marcarCelda(c, conNombre ? esc[i].nombre : String(i+1), colorGrado(i+1), ghost);
+  });
+}
+
+
+/* ===== escalas menores =====
+   Distancia desde la tónica de cada grado, en semitonos. */
+const ACUM_MAYOR = ACUM;
+const ACUM_MEN = {
+  natural:  [0,2,3,5,7,8,10,12],
+  armonica: [0,2,3,5,7,8,11,12],
+  melodica: [0,2,3,5,7,9,11,12],
+};
+const TON = (pcx, l) => ({pc:pcx, l, n:LETRAS[l] + SIGNO[String(((pcx - LETRA_PC[l] + 18) % 12) - 6)]});
+const DO = TON(0,0), LA = TON(9,5);
+/* Una letra por grado, para cualquier lista de distancias. */
+function deletrearCon(t, acum){
+  return acum.map((a, i)=>{
+    const p = (t.pc + a) % 12, L = (t.l + i) % 7, alt = ((p - LETRA_PC[L] + 18) % 12) - 6;
+    return {pc:p, letra:LETRAS[L], alt, nombre:LETRAS[L] + SIGNO[String(alt)]};
+  });
+}
+function patron(acum){ return acum.slice(1).map((a, i)=> { const d = a - acum[i]; return d === 1 ? 'S' : d === 2 ? 'T' : 'T½'; }); }
+function patronHTML(acum, rot, marcar){
+  return `<div class="formula"><span class="eti">${rot}</span>${patron(acum).map((p, i)=> `<span class="paso hecho${p === 'S' ? ' s' : ''}${p === 'T½' ? ' tm' : ''}${marcar && marcar.includes(i) ? ' ahora' : ''}">${p}</span>`).join('')}</div>`;
+}
+function filaNotas(esc, resaltar){
+  return `<div class="escala">${esc.map((e, i)=> `<span class="g${i+1}${e.alt ? ' alt' : ''}${resaltar && resaltar.includes(i) ? ' cambia' : ''}">${e.nombre}<small>${i+1}</small></span>`).join('')}</div>`;
+}
+/* Marca una escala en el instrumento: número de grado y la tónica en rojo.
+   resaltar: grados (índices) que cambiaron, en amarillo. */
+function marcar(t, acum, opts){
+  opts = opts || {};
+  limpiar();
+  const esc = deletrearCon(t, acum);
+  const col = i => opts.resaltar && opts.resaltar.includes(i) ? 'c-terc' : i === 0 || i === 7 ? 'c-uno' : 'c-neutro';
+  if(T){
+    const m0 = KB_BASE + t.pc;
+    acum.forEach((a, i)=> marcarTecla(m0 + a, String(i + 1), col(i), false, esc[i].nombre));
+    return esc;
+  }
+  celdas().forEach(c=>{
+    const p = pc(midiOf(+c.dataset.s, +c.dataset.f));
+    const i = esc.slice(0, 7).findIndex(e=> e.pc === p);
+    if(i < 0) return;
+    marcarCelda(c, opts.conNombre ? esc[i].nombre : String(i + 1), col(i), false);
+  });
+  return esc;
+}
+const base = t => (T ? KB_BASE : MIN_MIDI) + ((t.pc - pc(T ? KB_BASE : MIN_MIDI) + 12) % 12);
+/* Sube con acum y baja con acumBaja (la melódica baja como la natural). */
+function escuchar(t, acum, acumBaja){
+  pararTodo();
+  const m0 = base(t), sube = acum.map(a=> m0 + a), baja = (acumBaja || acum).map(a=> m0 + a).reverse().slice(1);
+  sube.concat(baja).forEach((m, i)=> toca(m, .05 + i * .36, .62, .42));
+}
+function intervalo(m1, m2){ pararTodo(); toca(m1, .05, 1.6, .42); toca(m2, .55, 1.6, .42); toca(m1, 1.25, 1.6, .36); toca(m2, 1.25, 1.6, .36); }
+
+/* ===== estado y textos ===== */
+let paso = 'natural', etapa = 0, intentos = 0, sonando = null;     // sonando: [t, acum, acumBaja] de «Escuchar»
+const $ = id => document.getElementById(id);
+function say(h){ $('say').innerHTML = h; }
+function pista(t){ $('pista').textContent = t || ''; }
+function card(h){ $('card-slot').innerHTML = h ? `<div class="card">${h}</div>` : ''; }
+function zona(h){ $('zona').innerHTML = h || ''; }
+function zona2(h){ $('zona2').innerHTML = h || ''; }
+const ing = t => `<span style="color:var(--ink-dim);font-size:1rem">${t}</span>`;
+let alTocar = null;          // qué hacer cuando el alumno toca una nota del instrumento
+function clic(m, s, f){
+  pararTodo(); toca(m, 0, 1.2, .45);
+  if(alTocar) alTocar(pc(m));
+}
+
+/* ===== pentatónica =====
+   Grados que quedan y su distancia desde la tónica. */
+const PENTA = {
+  mayor:{grados:[1,2,3,5,6,8], acum:[0,2,4,7,9,12], quitar:[4,7]},
+  menor:{grados:[1,2,3,4,5,6,7,8], acum:ACUM_MEN.natural, quedan:[1,3,4,5,7,8], quitar:[2,6]},
+};
+/* Escala con sus grados: la letra de cada nota sale de su número de grado. */
+function deletrearG(t, acum, grados){
+  return acum.map((a, i)=>{
+    const p = (t.pc + a) % 12, L = (t.l + grados[i] - 1) % 7, alt = ((p - LETRA_PC[L] + 18) % 12) - 6;
+    return {pc:p, letra:LETRAS[L], alt, nombre:LETRAS[L] + SIGNO[String(alt)], g:grados[i]};
+  });
+}
+const rotG = (g, menor) => menor && [3,6,7].includes(g) ? '♭' + g : String(g);
+/* Marca en el instrumento las notas dadas, con su grado y la tónica en rojo. */
+function marcarG(t, esc, opts){
+  opts = opts || {};
+  limpiar();
+  const col = e => opts.resaltar && opts.resaltar.includes(e.g) ? 'c-terc' : e.g === 1 || e.g === 8 ? 'c-uno' : 'c-neutro';
+  const etq = e => opts.nombres ? e.nombre : rotG(e.g, opts.menor);
+  if(T){
+    const m0 = KB_BASE + t.pc;
+    esc.forEach(e=>{ const a = ((e.pc - t.pc + 12) % 12) + (e.g === 8 ? 12 : 0); marcarTecla(m0 + a, etq(e), col(e), false, e.nombre); });
+    return;
+  }
+  celdas().forEach(c=>{
+    const p = pc(midiOf(+c.dataset.s, +c.dataset.f));
+    const e = esc.find(x=> x.pc === p && x.g !== 8);
+    if(e) marcarCelda(c, etq(e), col(e), false);
+  });
+}
+function filaG(esc, opts){
+  opts = opts || {};
+  return `<div class="escala">${esc.map(e=> `<span class="g${e.g}${e.alt ? ' alt' : ''}${opts.fuera && opts.fuera.includes(e.g) ? ' fuera' : ''}">${e.nombre}<small>${rotG(e.g, opts.menor)}</small></span>`).join('')}</div>`;
+}
+function pasosDe(esc){
+  const ms = []; esc.forEach((e, i)=> ms.push(i === 0 ? e.pc : ms[i-1] + ((e.pc - ms[i-1]) % 12 + 12) % 12 || ms[i-1] + 12));
+  return ms.slice(1).map((m, i)=> m - ms[i]);
+}
+function pasosHTML(esc, rot){
+  const d = pasosDe(esc);
+  return `<div class="formula"><span class="eti">${rot}</span>${d.map(x=> `<span class="paso hecho${x === 1 ? ' s' : x === 3 ? ' tm' : ''}">${x === 1 ? 'S' : x === 2 ? 'T' : x === 3 ? 'T½' : x}</span>`).join('')}</div>`;
+}
+function tocarLista(t, esc, bpm){
+  pararTodo();
+  const m0 = base(t), p = 60 / (bpm || 160);
+  const sube = esc.map(e=> m0 + ((e.pc - t.pc + 12) % 12) + (e.g === 8 ? 12 : 0));
+  sube.concat(sube.slice(0, -1).reverse()).forEach((m, i)=> toca(m, .05 + i * p, p * 1.6, .42));
+}
+
+/* ===== 1 · pentatónica mayor: quitar dos notas ===== */
+let quitadas = [];
+function pintarQuitar(menor){
+  intentos = 0; quitadas = [];
+  const t = menor ? LA : DO, P = menor ? PENTA.menor : PENTA.mayor;
+  const completa = deletrearG(t, menor ? ACUM_MEN.natural : ACUM_MAYOR, [1,2,3,4,5,6,7,8]);
+  const pintar = ()=>{
+    const quedan = completa.filter(e=> !quitadas.includes(e.g));
+    marcarG(t, quedan, {menor});
+    sonando = ()=> tocarLista(t, quedan);
+    zona(filaG(completa, {fuera:quitadas, menor}) + pasosHTML(quedan, quitadas.length === 2 ? 'Quedan:' : 'Pasos:'));
+    return quedan;
+  };
+  pintar();
+  say(`<span class="big">${menor ? 'La menor natural' : 'Do mayor'}: quítale dos notas.</span> <span class="note">${menor
+      ? 'Ahora los semitonos (S) están entre <b>Si–Do</b> y <b>Mi–Fa</b>. De cada par sale una nota: la que <b>no</b> es parte del acorde de La menor (La, Do, Mi). Tócalas en el instrumento.'
+      : 'La pentatónica tiene cinco notas. En Do mayor hay dos semitonos (S): <b>Mi–Fa</b> y <b>Si–Do</b>. De cada par sale una nota: la que <b>no</b> es parte del acorde de Do (Do, Mi, Sol). Tócalas en el instrumento.'}</span>`);
+  pista(menor ? 'Del par Si–Do, ¿cuál no está en La, Do, Mi? ¿Y del par Mi–Fa?' : 'Del par Mi–Fa, ¿cuál no está en Do, Mi, Sol? ¿Y del par Si–Do?');
+  zona2(''); card('');
+  alTocar = p => {
+    const e = completa.find(x=> x.pc === p && x.g !== 8);
+    if(!e) return;
+    if(quitadas.includes(e.g)) return;
+    if(!P.quitar.includes(e.g)){
+      intentos++; Logro.mal();
+      say(`<span class="big">${e.nombre} se queda.</span> <span class="note">${menor
+        ? (e.g === 1 ? 'Es la tónica: nunca se quita.' : `De los pares Si–Do y Mi–Fa sale la nota que <b>no</b> es parte del acorde de La menor (La, Do, Mi). Prueba con el grado ${P.quitar.find(g=> !quitadas.includes(g))}.`)
+        : (e.g === 1 ? 'Es la tónica: nunca se quita.' : `Busca los pares que están a un semitono: Mi–Fa y Si–Do. De cada par sale la que no es parte del acorde de Do (Do, Mi, Sol). Prueba con el grado ${P.quitar.find(g=> !quitadas.includes(g))}.`)}</span>`);
+      return;
+    }
+    quitadas.push(e.g);
+    Logro.bien({chico:true, texto:`Sale ${e.nombre}`});
+    const quedan = pintar();
+    if(quitadas.length < 2){ say(`<span class="big">Fuera ${e.nombre}.</span> <span class="note">Falta una.</span>`); return; }
+    alTocar = null;
+    Logro.bien({primera: intentos === 0, texto: menor ? '¡Pentatónica menor!' : '¡Pentatónica mayor!'});
+    tocarLista(t, quedan);
+    say(`<span class="big">${menor ? 'La pentatónica menor' : 'Do pentatónica mayor'}: ${quedan.slice(0, 5).map(x=> x.nombre).join(', ')}.</span> <span class="note">Grados ${menor ? '1, ♭3, 4, 5, ♭7' : '1, 2, 3, 5, 6'}. Mira los pasos: ya no hay ninguna <b>S</b>.</span>`);
+    pista('');
+    zona2(`<div class="opciones">${menor ? '<button class="btn" type="button" id="b-do">Tónica en Do</button><button class="btn" type="button" id="b-la">Tónica en La</button>' : ''}<button class="btn" type="button" id="b-sig">${menor ? 'Siguiente: improvisar →' : 'Siguiente: sin roces →'}</button></div>`);
+    $('b-sig').addEventListener('click', ()=> setPaso(menor ? 'improvisar' : 'roces'));
+    if(menor){
+      const dom = deletrearG(DO, PENTA.mayor.acum, PENTA.mayor.grados);
+      $('b-do').addEventListener('click', ()=>{ marcarG(DO, dom); zona(filaG(dom) + pasosHTML(dom, 'Do pentatónica mayor:')); sonando = ()=> tocarLista(DO, dom); tocarLista(DO, dom); });
+      $('b-la').addEventListener('click', ()=>{ marcarG(LA, quedan, {menor:true}); zona(filaG(quedan, {menor:true}) + pasosHTML(quedan, 'La pentatónica menor:')); sonando = ()=> tocarLista(LA, quedan); tocarLista(LA, quedan); });
+      card(`<h3>Pentatónica menor ${ing('minor pentatonic')}</h3><p class="sub">1 ♭3 4 5 ♭7</p>
+        <p>La pentatónica menor de La usa <b>las mismas cinco notas</b> que la pentatónica mayor de Do: La, Do, Re, Mi, Sol. Cambia solo cuál es la tónica, igual que con las relativas.</p>
+        <p class="nota-pie">Es la escala más usada para improvisar en rock, blues y pop. ${T ? 'En el teclado son casi todas blancas.' : 'En el mástil forma una «caja» muy cómoda de tocar.'}</p>`);
+    }else{
+      card(`<h3>Pentatónica mayor ${ing('major pentatonic')}</h3><p class="sub">1 2 3 5 6 · «penta» = cinco</p>
+        <p>Salieron el 4 (Fa) y el 7 (Si): justo las dos notas que estaban a un semitono de su vecina.</p>`);
+    }
+  };
+}
+
+/* ===== 2 · sin roces ===== */
+function pintarRoces(){
+  alTocar = null;
+  const dom = deletrearG(DO, PENTA.mayor.acum, PENTA.mayor.grados);
+  marcarG(DO, dom); sonando = ()=> tocarLista(DO, dom);
+  say(`<span class="big">Sin semitonos no hay roces.</span> <span class="note">Dos notas a un semitono, tocadas juntas, «chocan». La pentatónica no tiene ese par: cualquier combinación de sus notas suena bien. Por eso es tan segura para improvisar.</span>`);
+  pista('Escucha la diferencia y después toca notas al azar.');
+  zona(filaG(dom) + pasosHTML(dom, 'Pasos:'));
+  const m0 = base(DO);
+  zona2(`<div class="opciones"><button class="btn" type="button" id="b-roce">▶ Mi y Fa juntas (roce)</button><button class="btn" type="button" id="b-ok">▶ Mi y Sol juntas</button></div>
+    <div class="opciones"><button class="btn" type="button" id="b-az7">▶ 8 notas al azar de Do mayor</button><button class="btn" type="button" id="b-az5">▶ 8 notas al azar de la pentatónica</button></div>
+    <div class="opciones"><button class="btn" type="button" id="b-sig">Siguiente: la pentatónica menor →</button></div>`);
+  const juntas = (a, b)=>{ pararTodo(); toca(m0 + a, .05, 2.2, .4); toca(m0 + b, .05, 2.2, .4); };
+  $('b-roce').addEventListener('click', ()=> juntas(4, 5));
+  $('b-ok').addEventListener('click', ()=> juntas(4, 7));
+  const azar = acum => { pararTodo(); for(let i=0;i<8;i++){ const a = acum[Math.floor(Math.random() * (acum.length - 1))]; toca(m0 + a, .05 + i * .3, 1.4, .36); if(i % 2) toca(m0 + acum[Math.floor(Math.random() * (acum.length - 1))], .05 + i * .3, 1.2, .3); } };
+  $('b-az7').addEventListener('click', ()=> azar(ACUM_MAYOR));
+  $('b-az5').addEventListener('click', ()=> azar(PENTA.mayor.acum));
+  $('b-sig').addEventListener('click', ()=> setPaso('menor'));
+  card(`<h3>Por qué suena «segura»</h3><p class="sub">ningún paso de semitono</p>
+    <p>Entre sus notas solo hay tonos y saltos de tono y medio. Ninguna queda a un semitono de otra, así que ninguna combinación «choca».</p>
+    <p class="nota-pie">El roce no es malo: es tensión, y la música la usa a propósito. Pero para empezar a improvisar, la pentatónica te deja tocar sin miedo a equivocarte.</p>`);
+}
+
+/* ===== 4 · improvisar sobre el metrónomo ===== */
+const BPM_IMP = 80, PULSOS_IMP = 8;
+let grabando = null;
+const LINEA = [[0,1],[3,1],[5,1],[7,1],[5,.5],[3,.5],[0,1],[10,-12,1],[0,2]];   // [distancia, (octava), tiempos]
+function pintarImprovisar(){
+  alTocar = null; grabando = null;
+  const pm = deletrearG(LA, [0,3,5,7,10,12], [1,3,4,5,7,8]);
+  marcarG(LA, pm, {menor:true});
+  sonando = ()=> tocarLista(LA, pm);
+  say(`<span class="big">Improvisa: toca cualquier nota marcada, al ritmo del metrónomo.</span> <span class="note">Solo están marcadas las cinco notas de La pentatónica menor. No hay notas «equivocadas»: elige las que quieras, una por golpe o más rápido.</span>`);
+  pista(`Primero escucha el ejemplo. Después dale a «Grabar»: el metrónomo cuenta 4 y tienes 2 compases (8 golpes) para tocar en ${T ? 'el teclado' : art} de la pantalla.`);
+  zona(filaG(pm, {menor:true}));
+  zona2(`<div class="pulso-vis"><i id="pulso-luz"></i><span id="imp-estado">Listo</span></div>
+    <div class="opciones"><button class="btn" type="button" id="b-ej">▶ Escuchar un ejemplo</button><button class="btn grande" type="button" id="b-grabar">● Grabar</button></div>`);
+  $('b-ej').addEventListener('click', ejemploLinea);
+  $('b-grabar').addEventListener('click', grabar);
+  card('');
+}
+function metroImp(t0, n, cuenta){
+  const p = 60 / BPM_IMP, luz = $('pulso-luz');
+  for(let i=0;i<n;i++){
+    Sonido.golpe(t0 + i * p, i % 4 === 0 ? 'acento' : 'pulso', .8);
+    setTimeout(()=>{ if(luz){ luz.classList.add('on'); setTimeout(()=> luz.classList.remove('on'), 110); } if(cuenta && i < 4 && $('imp-estado')) $('imp-estado').textContent = String(i + 1); }, (t0 + i * p) * 1000);
+  }
+}
+function ejemploLinea(){
+  pararTodo();
+  const p = 60 / BPM_IMP, m0 = base(LA);
+  metroImp(.05, 4 + PULSOS_IMP, true);
+  let t = .05 + 4 * p;
+  LINEA.forEach(x=>{ const [a, b, c] = x.length === 3 ? x : [x[0], 0, x[1]]; toca(m0 + a + b, t, p * c * 1.05, .48); t += p * c; });
+}
+function grabar(){
+  pararTodo();
+  const p = 60 / BPM_IMP, inicio = performance.now() + (.05 + 4 * p) * 1000, fin = inicio + PULSOS_IMP * p * 1000;
+  grabando = {inicio, fin, notas:[]};
+  metroImp(.05, 4 + PULSOS_IMP, true);
+  $('imp-estado').textContent = 'Cuenta: 1, 2, 3, 4…';
+  const pm = [0,3,5,7,10].map(a=> (LA.pc + a) % 12);
+  alTocar = pcx => {
+    const ahora = performance.now();
+    if(!grabando || ahora < grabando.inicio - 150 || ahora > grabando.fin + 150) return;
+    grabando.notas.push({pc:pcx, dentro: pm.includes(pcx), t:(ahora - grabando.inicio) / 1000});
+    $('imp-estado').textContent = `¡Tocando! ${grabando.notas.length} nota${grabando.notas.length === 1 ? '' : 's'}`;
+  };
+  setTimeout(()=>{ $('imp-estado').textContent = '¡Ahora!'; }, inicio - performance.now());
+  setTimeout(terminarGrabacion, fin - performance.now() + 250);
+}
+function terminarGrabacion(){
+  if(!grabando) return;
+  const notas = grabando.notas, dentro = notas.filter(n=> n.dentro).length, fuera = notas.length - dentro;
+  alTocar = null; grabando = null;
+  $('imp-estado').textContent = 'Listo';
+  if(notas.length < 4){
+    Logro.mal({texto:'Toca un poco más'});
+    say(`<span class="big">Tocaste ${notas.length} nota${notas.length === 1 ? '' : 's'}.</span> <span class="note">Intenta al menos cuatro, una por golpe del metrónomo. Dale a «Grabar» otra vez.</span>`);
+    return;
+  }
+  Logro.bien({texto:'¡Improvisaste!'});
+  say(`<span class="big">¡Tocaste ${notas.length} notas${fuera ? `, ${dentro} de la pentatónica` : ', todas de la pentatónica'}!</span> <span class="note">${fuera ? 'Las que salieron de la escala pueden sonar con roce: está bien, también se usan, pero para empezar quédate en las marcadas.' : 'Así de simple es empezar a improvisar: elegir notas de la escala y tocarlas a tiempo.'} Graba otra vez y prueba repetir una idea corta dos veces.</span>`);
+  card(`<h3>Una idea para improvisar</h3><p class="sub">pregunta y respuesta</p><p>Toca tres o cuatro notas que «pregunten» (termina en cualquier nota) y repite la idea terminando en <b>La</b>, la tónica: suena a «respuesta».</p>`);
+}
+
+/* ===== 5 · la escala cromática ===== */
+const CROM_SUBE = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si','Do'];
+const CROM_BAJA = ['Do','Si','Si♭','La','La♭','Sol','Sol♭','Fa','Mi','Mi♭','Re','Re♭','Do'];
+function pintarCromatica(){
+  alTocar = null; intentos = 0;
+  limpiar();
+  if(T){ for(let i=0;i<=12;i++) marcarTecla(KB_BASE + i, String(i), i % 12 === 0 ? 'c-uno' : 'c-neutro', false, CROM_SUBE[i]); }
+  else celdas().forEach(c=>{ const p = pc(midiOf(+c.dataset.s, +c.dataset.f)); marcarCelda(c, NOM_SOST[p].replace('♯', '#'), p === 0 ? 'c-uno' : 'c-neutro', false); });
+  const m0 = base(DO);
+  const tocarC = ()=>{ pararTodo(); for(let i=0;i<=24;i++){ const a = i <= 12 ? i : 24 - i; toca(m0 + a, .05 + i * .22, .4, .38); } };
+  sonando = tocarC;
+  say(`<span class="big">La escala cromática usa <b>todas</b> las notas: cada paso es un semitono.</span> <span class="note">Al subir se suele escribir con sostenidos; al bajar, con bemoles.</span>`);
+  pista(T ? 'Mira el teclado: todas las teclas, blancas y negras, están marcadas.' : 'Mira el mástil: todos los trastes están marcados. Es tocar traste por traste.');
+  zona(`<p class="escala-rot">Subiendo</p><div class="escala crom">${CROM_SUBE.map(n=> `<span>${n}</span>`).join('')}</div>
+        <p class="escala-rot">Bajando</p><div class="escala crom">${CROM_BAJA.map(n=> `<span>${n}</span>`).join('')}</div>`);
+  zona2(`<div class="opciones"><button class="btn" type="button" id="b-crom">▶ Subir y bajar</button></div>
+    <p class="escala-rot">¿Cuántas notas distintas tiene la escala cromática?</p>
+    <div class="opciones"><button class="btn" type="button" data-r="7">7</button><button class="btn" type="button" data-r="12">12</button><button class="btn" type="button" data-r="13">13</button></div>`);
+  $('b-crom').addEventListener('click', tocarC);
+  document.querySelectorAll('[data-r]').forEach(b=> b.addEventListener('click', ()=>{
+    if(b.dataset.r !== '12'){ intentos++; Logro.mal(); say(`<span class="big">${b.dataset.r} no.</span> <span class="note">${b.dataset.r === '13' ? 'El Do del final es el mismo Do, una octava más agudo: no cuenta como nota distinta.' : '7 son las naturales; faltan las alteradas.'}</span>`); return; }
+    Logro.bien({primera: intentos === 0});
+    say(`<span class="big">12 notas distintas.</span> <span class="note">Son las doce de la lección de tonos y semitonos: con ellas se arma todo lo demás.</span>`);
+    card(`<h3>Escala cromática ${ing('chromatic scale')}</h3><p class="sub">doce semitonos seguidos</p>
+      <p>No tiene tónica «natural» ni suena mayor ni menor: es la regla completa. Se usa sobre todo para <b>pasar</b> de una nota a otra (notas de paso) y para ejercitar los dedos.</p>`);
+  }));
+  card('');
+}
+
+/* ===== pasos ===== */
+function setPaso(p){
+  pararTodo();
+  paso = p; etapa = 0; intentos = 0; alTocar = null; grabando = null;
+  document.querySelectorAll('.tab').forEach(t=> t.setAttribute('aria-selected', String(t.dataset.paso===p)));
+  zona(''); zona2(''); card(''); pista('');
+  if(p==='mayor') pintarQuitar(false);
+  else if(p==='roces') pintarRoces();
+  else if(p==='menor') pintarQuitar(true);
+  else if(p==='improvisar') pintarImprovisar();
+  else if(p==='cromatica') pintarCromatica();
+}
+document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=> setPaso(t.dataset.paso)));
+$('btn-escuchar').addEventListener('click', ()=>{ if(typeof sonando === 'function') sonando(); });
+$('tgl-sonido').addEventListener('click', e=>{
+  Sonido.activo = !Sonido.activo;
+  if(!Sonido.activo) pararTodo();
+  e.currentTarget.setAttribute('aria-pressed', String(Sonido.activo));
+});
+
+/* ===== arranque: solo el instrumento elegido ===== */
+if(INSTR){
+  document.body.classList.add(INSTR);
+  $('instr-nombre').textContent = CONF.nombre;
+  $('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
+  $('pie').textContent = CONF.pie;
+  Curso.montar('R6', INSTR, art);
+  if(T){ $('sec-teclado').hidden = false; buildKB(); }
+  else{
+    $('sec-mastil').hidden = false;
+    $('mastil-titulo').textContent = CONF.nombre;
+    $('hint-mastil').textContent = 'Se marcan todas las posiciones de la escala en los primeros doce trastes. Toca cualquier punto para escucharlo.';
+    buildNeck();
+  }
+  setPaso('mayor');
+}
+</script>
+</body>
+</html>

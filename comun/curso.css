@@ -1,0 +1,127 @@
+/* Ruta del curso y rótulos compartidos (comun/curso.js). */
+.proposito{font-size:.86rem; color:var(--ink-dim); margin:12px 0 0; padding:8px 11px; border:1px dashed var(--line); border-radius:3px; max-width:56ch}
+.proposito b{color:var(--ink); font-weight:600}
+.ruta > ol{list-style:none; padding-left:0}
+.ruta > ol > li{margin-bottom:12px}
+.ruta-u{list-style:none; padding-left:12px; margin:6px 0 0; border-left:1px solid var(--line)}
+.ruta-u li{margin-bottom:5px; font-size:.86rem; color:var(--ink-dim)}
+.ruta-u .u{color:var(--ink-soft)}
+.ruta-u .pend{color:var(--ink-soft)}
+.ruta-u a{color:var(--ink); text-decoration:underline; text-underline-offset:3px}
+.ruta-u li.taller{color:var(--ink-soft); font-style:normal}
+.nav-lecc{display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-top:14px; font-size:.88rem}
+.nav-lecc a{color:var(--ink); text-decoration:underline; text-underline-offset:3px; padding:6px 0}
+.nav-lecc span{color:var(--ink-soft); padding:6px 0}
+
+/* ---------- menú lateral (comun/curso.js) ---------- */
+.instr-bar{align-items:center}
+.menu-abrir{display:inline-flex; align-items:center; gap:8px; font:inherit; font-size:.84rem; color:var(--ink); background:var(--panel2);
+  border:1px solid var(--line); border-radius:4px; padding:7px 11px; cursor:pointer}
+.menu-abrir:hover{border-color:#6a5949}
+.hamb{display:inline-flex; flex-direction:column; gap:3px}
+.hamb i{display:block; width:14px; height:2px; background:currentColor; border-radius:1px}
+.hamb i:nth-child(2){width:11px}
+.menu-fondo{position:fixed; inset:0; background:rgba(8,6,4,.55); z-index:50; opacity:0; transition:opacity .2s}
+.menu-fondo.abierto{opacity:1}
+.menu-panel{position:fixed; top:0; left:0; bottom:0; width:min(330px, 86vw); z-index:51; overflow-y:auto; -webkit-overflow-scrolling:touch;
+  background:var(--panel); border-right:1px solid var(--line); box-shadow:8px 0 30px rgba(0,0,0,.5);
+  padding:14px 16px 40px; transform:translateX(-102%); transition:transform .22s ease-out}
+.menu-panel.abierto{transform:none}
+.menu-cab{display:flex; justify-content:space-between; align-items:center; font-family:var(--serif); font-size:1.05rem; margin-bottom:10px}
+.menu-cerrar{font-size:1.6rem; line-height:1; background:none; border:0; color:var(--ink-dim); cursor:pointer; padding:2px 8px}
+.menu-sobre{font-size:.8rem; margin:-4px 0 10px; color:var(--ink-soft)}
+.menu-sobre a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px}
+.menu-logro{display:flex; flex-wrap:wrap; gap:6px 14px; font-size:.82rem; color:var(--ink-dim); padding:9px 10px; border:1px dashed var(--line); border-radius:4px; margin-bottom:6px}
+.menu-logro b{color:var(--ink)}
+.menu-logro .mejor{flex-basis:100%; font-size:.74rem; color:var(--ink-soft)}
+.menu-tit{font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); margin:18px 0 6px}
+.menu-pasos{list-style:none; margin:0; padding:0}
+.menu-pasos button{display:flex; align-items:center; gap:10px; width:100%; text-align:left; font:inherit; font-size:.9rem; color:var(--ink);
+  background:transparent; border:0; border-radius:4px; padding:9px 8px; cursor:pointer}
+.menu-pasos button:hover{background:var(--panel2)}
+.menu-pasos button.aqui{background:var(--panel2); box-shadow:inset 3px 0 0 var(--ink)}
+.menu-pasos .n{flex:0 0 22px; height:22px; border-radius:50%; border:1px solid var(--line); display:inline-flex; align-items:center; justify-content:center; font-size:.72rem; color:var(--ink-dim)}
+.menu-nivel{font-family:var(--serif); font-size:.95rem; margin:14px 0 4px; color:var(--ink)}
+.menu-u{margin:0 0 8px; padding-left:10px; border-left:1px solid var(--line)}
+.menu-un{display:block; font-size:.76rem; color:var(--ink-soft); margin:6px 0 2px}
+.menu-u ul{list-style:none; margin:0; padding:0}
+.menu-u li{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-size:.88rem; padding:5px 0}
+.menu-u li a{color:var(--ink); text-decoration:underline; text-underline-offset:3px}
+.menu-u li.aqui span{color:var(--ink); font-weight:600}
+.menu-u li.pend span{color:var(--ink-soft)}
+.menu-u li small{font-size:.7rem; color:var(--ink-soft); white-space:nowrap}
+.menu-u li small.visto{color:#8fc07f}
+
+/* ---------- aciertos, puntos y racha ---------- */
+.logro-chip{display:inline-flex; gap:10px; align-items:center; font-size:.82rem; color:var(--ink-dim); margin-left:auto; margin-right:4px}
+.logro-chip span{display:inline-flex; align-items:center; gap:3px}
+.logro-chip b{color:var(--ink); font-variant-numeric:tabular-nums}
+.logro-chip svg, .menu-logro svg, .logro-aviso svg{width:15px; height:15px; vertical-align:-2px}
+.estrella{fill:#e0a63e}
+.llama{fill:#6b5d4f}
+.rch.viva .llama, .menu-logro .llama, .logro-aviso .llama{fill:#e8863a}
+.chip-sube{animation:chipSube .6s ease-out}
+@keyframes chipSube{0%{transform:scale(1)} 35%{transform:scale(1.22)} 100%{transform:scale(1)}}
+
+.say{transition:border-color .2s, background .2s}
+.say-bien{animation:sayBien .9s ease-out}
+@keyframes sayBien{0%{background:#24331f; border-left-color:#7fbf6a; transform:scale(1)} 20%{transform:scale(1.015)} 100%{transform:scale(1)}}
+.say-mal{animation:sayMal .5s ease-in-out}
+@keyframes sayMal{0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(6px)} 60%{transform:translateX(-4px)} 80%{transform:translateX(2px)}}
+
+.logro-aviso{position:fixed; left:50%; bottom:16px; z-index:40; width:min(420px, calc(100vw - 24px)); display:flex; align-items:center; gap:12px;
+  padding:12px 16px; border-radius:10px; pointer-events:none; opacity:0; transform:translate(-50%, 24px) scale(.96);
+  transition:opacity .2s, transform .25s cubic-bezier(.2,1.4,.4,1); box-shadow:0 10px 28px rgba(0,0,0,.5); font-size:.95rem}
+.logro-aviso.visible{opacity:1; transform:translate(-50%, 0) scale(1)}
+.logro-aviso .ico{flex:0 0 34px; height:34px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1.15rem; font-weight:700}
+.logro-aviso .txt{display:flex; flex-direction:column; line-height:1.25; flex:1}
+.logro-aviso .txt small{font-size:.76rem; opacity:.85; margin-top:2px}
+.logro-aviso .mas{font-weight:700; font-size:1rem; font-variant-numeric:tabular-nums}
+.logro-aviso.bien, .logro-aviso.hito{background:#2b3d26; border:1px solid #5f8f50; color:#eaf5e2}
+.logro-aviso.bien .ico{background:#7fbf6a; color:#15200f}
+.logro-aviso.hito .ico{background:#3a2a1a; border:1px solid #e8863a}
+.logro-aviso.hito .ico svg{width:20px; height:20px}
+.logro-aviso.visible.bien .ico, .logro-aviso.visible.hito .ico{animation:icoPop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes icoPop{0%{transform:scale(.3)} 100%{transform:scale(1)}}
+.logro-aviso.mal{background:#3a2422; border:1px solid #b9675a; color:#f7e6e1}
+.logro-aviso.mal .ico{background:#d0786a; color:#2a1412}
+.say.say-ok{border-left-color:#7fbf6a; background:#1f2a1c}
+.say.say-no{border-left-color:#d0786a; background:#2a1d1b}
+.logro-chispa{position:fixed; z-index:60; width:7px; height:7px; border-radius:2px; pointer-events:none; animation:chispa .85s ease-out forwards}
+@keyframes chispa{0%{transform:translate(-50%,-50%) scale(1); opacity:1} 100%{transform:translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.4) rotate(160deg); opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  .say-bien,.say-mal,.chip-sube,.logro-aviso .ico{animation:none !important}
+  .menu-panel,.logro-aviso{transition:none}
+}
+
+/* Menú fijo en pantallas anchas */
+@media (min-width: 1100px){
+  body.menu-fijo{padding-left:320px}
+  body.menu-fijo .menu-panel{width:300px; transform:none; transition:none; box-shadow:none}
+  body.menu-fijo .menu-abrir, body.menu-fijo .menu-cerrar, body.menu-fijo .menu-fondo{display:none}
+}
+
+/* ---------- «Ahora en tu instrumento» (comun/practica.js) ---------- */
+.practica{margin:34px 0 8px; padding:18px 16px 8px; background:var(--panel); border:1px solid var(--line); border-top:3px solid #7fbf6a; border-radius:4px}
+.prac-tit{font-family:var(--serif); font-size:1.35rem; font-weight:500; margin:0 0 6px}
+.prac-intro{color:var(--ink-dim); font-size:.92rem; margin:0 0 14px; max-width:56ch}
+.prac-ej{border-top:1px dashed var(--line); padding:14px 0 12px}
+.prac-cab{display:flex; align-items:center; gap:10px}
+.prac-cab h4{margin:0; font-size:1rem; font-weight:600}
+.prac-n{flex:none; display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; border:1px solid var(--line); font-size:.82rem; color:var(--ink-dim)}
+.prac-ej.listo .prac-n{background:#7fbf6a; border-color:#7fbf6a; color:#16210f; font-weight:700}
+.prac-pasos{margin:10px 0 10px; padding-left:20px; font-size:.92rem; color:var(--ink-dim)}
+.prac-pasos li{margin-bottom:5px}
+.prac-pasos b{color:var(--ink)}
+.prac-notas{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 12px}
+.prac-nota{display:flex; flex-direction:column; align-items:center; min-width:46px; padding:6px 7px; border:1px solid var(--line); border-radius:4px; background:var(--panel2); transition:background .12s, transform .12s}
+.prac-nota b{font-size:.92rem}
+.prac-nota small{font-size:.7rem; color:var(--ink-soft); white-space:nowrap}
+.prac-nota.suena{background:#f3ebe0; color:#1a1511; transform:translateY(-2px)}
+.prac-nota.suena small{color:#4a3f35}
+.prac-botones,.prac-autoeval{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.prac-autoeval{margin-top:10px; font-size:.88rem; color:var(--ink-dim)}
+.prac-metro[aria-pressed="true"]{background:var(--ink); color:#1a1511}
+.prac-si{border-color:#5d8a4f}
+.prac-consejo{margin:10px 0 0; font-size:.88rem; padding:8px 11px; border-left:3px solid #7fbf6a; background:var(--panel2); border-radius:2px}
+@media (prefers-reduced-motion: reduce){ .prac-nota{transition:none} .prac-nota.suena{transform:none} }

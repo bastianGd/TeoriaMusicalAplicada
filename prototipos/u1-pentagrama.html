@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El pentagrama y las claves — Teoría musical, Unidad 1</title>
+<style>
+  :root{
+    --bg:#15120f; --panel:#1e1915; --panel2:#251e19; --line:#3a2f26;
+    --ink:#f3ebe0; --ink-dim:#bdb2a5; --ink-soft:#948878;
+    --wood-a:#4a3425; --wood-b:#2b1d14; --fret:#b9a187;
+    --uno:#d9543f; --dos:#6fa8a0; --terc:#e0a63e; --neutro:#c9bdb0;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --kw:38px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.55; -webkit-text-size-adjust:100%}
+  .wrap{max-width:860px; margin:0 auto; padding:22px 16px 60px}
+
+  .kicker{font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 7px; font-weight:500}
+  h1{font-family:var(--serif); font-size:1.85rem; margin:0 0 10px; font-weight:600; letter-spacing:-.01em}
+  .squiggle{display:block; width:150px; height:7px; margin:-4px 0 14px 2px; opacity:.55}
+  .intro{color:var(--ink-dim); font-size:1rem; max-width:54ch; margin:0}
+  .intro b{color:var(--ink); font-weight:600}
+
+  nav{display:flex; gap:6px; flex-wrap:wrap; margin:26px 0 14px}
+  .tab{font-size:.86rem; color:var(--ink-dim); background:transparent; border:1px solid var(--line);
+       border-radius:999px; padding:7px 15px; cursor:pointer; transition:.15s; font-family:inherit}
+  .tab:hover{color:var(--ink); border-color:#5a4a3c}
+  .tab[aria-selected="true"]{background:var(--ink); color:#1a1511; border-color:var(--ink); font-weight:600}
+
+  .say{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--uno);
+       padding:12px 15px; border-radius:3px; margin:0 0 6px; font-size:.93rem; min-height:46px}
+  .say .big{font-family:var(--serif); font-size:1.18rem; color:var(--ink); margin-right:4px}
+  .say .note{color:var(--ink-dim); font-size:.9rem}
+  .pista{font-size:.78rem; color:var(--ink-soft); margin:0 0 18px; padding-left:3px}
+
+  .rotulo{display:flex; align-items:baseline; gap:9px; margin:22px 0 7px}
+  .rotulo h2{font-family:var(--serif); font-size:1.05rem; margin:0; font-weight:600; color:var(--ink)}
+  .rotulo span{font-size:.78rem; color:var(--ink-soft)}
+
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -16px; padding:0 16px 6px}
+
+  /* ---------- teclado ---------- */
+  .kb-box{min-width:calc(var(--kw) * 15 + 2px); position:relative}
+  .tiras{height:20px; position:relative; margin-bottom:5px}
+  .tira{position:absolute; top:0; height:18px; display:flex; align-items:center; justify-content:center;
+        font-size:.63rem; letter-spacing:.08em; border-radius:2px; color:#15120f; font-weight:700;
+        opacity:0; transition:opacity .18s}
+  .tiras.on .tira{opacity:1}
+  .tira.t{background:#8f8578}
+  .tira.s{background:var(--uno)}
+  .kb{position:relative; height:138px; display:flex; user-select:none}
+  .wk{width:var(--kw); flex:0 0 var(--kw); position:relative; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#fbf5ea,#e3d8c8); border-right:1px solid #a89982;
+      border-radius:0 0 5px 5px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+  .wk:first-child{border-left:1px solid #a89982}
+  .wk:hover{background:linear-gradient(#fffdf7,#ebe1d2)}
+  .wk .nm{position:absolute; bottom:7px; left:0; right:0; text-align:center; font-size:.66rem; color:#8b7c66; font-weight:600}
+  .bk{position:absolute; top:0; height:60%; z-index:3; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#3a322b,#120f0c); border-radius:0 0 4px 4px;
+      box-shadow:0 3px 5px rgba(0,0,0,.5)}
+  .bk:hover{background:linear-gradient(#4d4238,#1b1612)}
+  .bk .nm{position:absolute; bottom:5px; left:0; right:0; text-align:center; font-size:.58rem; color:#cdbfa8; opacity:0}
+  .bk.on .nm, .bk.ghost .nm{opacity:1}
+  .marca{position:absolute; left:50%; transform:translateX(-50%); z-index:4;
+         width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+         font-size:.64rem; font-weight:700; color:#15120f; opacity:0; transition:.14s}
+  .wk .marca{bottom:26px}
+  .bk .marca{bottom:24px; width:19px; height:19px; font-size:.58rem}
+  .on .marca{opacity:1}
+  .ghost .marca{opacity:.5; transform:translateX(-50%) scale(.84)}
+
+  /* ---------- mástil ---------- */
+  .neck-box{min-width:620px}
+  .fretnums{display:grid; grid-template-columns:44px repeat(12,1fr); margin-bottom:4px}
+  .fretnums span{text-align:center; font-size:.71rem; color:#998c7c; font-variant-numeric:tabular-nums}
+  .fretnums span.mark{color:#c3b19a; font-weight:600}
+  .neck{display:grid; grid-template-columns:44px repeat(12,1fr);
+        background:linear-gradient(177deg,var(--wood-a),var(--wood-b));
+        border-radius:4px 7px 7px 4px; overflow:hidden;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.45)}
+  .cell{position:relative; height:var(--ch,42px); border:0; background:transparent; cursor:pointer; padding:0;
+        display:flex; align-items:center; justify-content:center; border-right:1px solid rgba(185,161,135,.38)}
+  .cell[data-f="0"]{background:rgba(0,0,0,.28); border-right:4px solid #cfc3b0}
+  .cell:nth-child(13n){border-right:0}
+  .cell::before{content:""; position:absolute; left:0; right:0; top:50%; height:var(--th,2px);
+        background:linear-gradient(#ded5c7,#8c8176); transform:translateY(-50%); opacity:.75; pointer-events:none}
+  .cell.r0{--th:1.4px}
+  .dot{position:relative; z-index:2; width:26px; height:26px; border-radius:50%;
+       display:flex; align-items:center; justify-content:center; font-size:.63rem; font-weight:700;
+       color:#15120f; opacity:0; transform:scale(.6); transition:.13s; line-height:1}
+  .cell.on .dot{opacity:1; transform:scale(1)}
+  .cell.ghost .dot{opacity:.5; transform:scale(.8)}
+  .cell:hover .dot{opacity:.85; transform:scale(.92)}
+
+  .c-uno{background:var(--uno)} .c-dos{background:var(--dos)}
+  .c-terc{background:var(--terc)} .c-neutro{background:var(--neutro)}
+
+  .hint{font-size:.76rem; color:var(--ink-soft); margin:7px 0 0}
+
+  /* ---------- ficha ---------- */
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:4px;
+        padding:16px 17px; margin-top:22px; transform:rotate(-.3deg)}
+  .card h3{font-family:var(--serif); font-size:1.3rem; margin:0 0 3px; font-weight:600}
+  .card .sub{font-size:.78rem; color:var(--ink-dim); letter-spacing:.06em; text-transform:uppercase; margin:0 0 11px}
+  .card p{margin:0 0 9px; font-size:.93rem}
+  .card p:last-child{margin-bottom:0}
+  .card .nota-pie{border-top:1px dashed var(--line); padding-top:11px; margin-top:12px; color:#d8cbb8; font-size:.92rem}
+  .row{display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin:16px 0 0}
+  .btn{font-size:.84rem; background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+       border-radius:4px; padding:8px 13px; cursor:pointer; font-family:inherit}
+  .btn:hover{border-color:#6a5949}
+  .btn[aria-pressed="true"]{background:var(--ink); color:#1a1511; font-weight:600; border-color:var(--ink)}
+  .ruta{margin-top:40px; border-top:1px solid var(--line); padding-top:18px}
+  .ruta h4{font-family:var(--serif); font-size:1rem; margin:0 0 10px; font-weight:600}
+  .ruta ol{margin:0; padding-left:20px; font-size:.88rem; color:var(--ink-dim)}
+  .ruta li{margin-bottom:5px}
+  .ruta li b{color:var(--ink)}
+  .ruta li.hoy{color:var(--ink)}
+  footer{margin-top:34px; font-size:.78rem; color:var(--ink-soft)}
+
+  /* ---------- instrumento elegido (R0) ---------- */
+  .instr-bar{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;
+             font-size:.82rem; color:var(--ink-soft); margin:0 0 20px; padding-bottom:10px; border-bottom:1px dashed var(--line)}
+  .instr-bar b{color:var(--ink); font-weight:600}
+  .instr-bar a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px; padding:6px 2px}
+  .instr-bar a:hover{color:var(--ink)}
+  .tiras-m{height:20px; position:relative; margin-top:5px}
+  .tiras-m.on .tira{opacity:1}
+  .guitarra .neck{--ch:36px}
+  .guitarra .dot{width:24px; height:24px}
+</style>
+<link rel="stylesheet" href="../comun/curso.css">
+<script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow.js" onerror="window.__noVex=true"></script>
+<style>
+  /* ---------- propio de «El pentagrama y las claves» ---------- */
+  .partitura{background:#f4ece0; border-radius:3px; box-shadow:0 2px 10px rgba(0,0,0,.35); overflow-x:auto; transform:rotate(-.2deg); min-height:60px}
+  .partitura svg{display:block}
+  .staff-fallback{padding:14px; color:#6b5f52; font-size:.85rem; margin:0}
+  .cap{font-size:.8rem; color:var(--ink-dim); margin:8px 0 0; padding-left:3px}
+  .cap b{color:var(--ink); font-weight:600}
+  .tab[aria-disabled="true"]{opacity:.55}
+  .tab .cand{font-size:.72rem; margin-left:4px}
+  .progreso{display:flex; gap:4px; margin:10px 0 2px}
+  .progreso i{flex:1 1 0; height:7px; border-radius:2px; background:#2c241e; border:1px solid var(--line)}
+  .progreso i.si{background:#8f8578; border-color:#8f8578}
+  .cell .dot.nombre{font-size:.56rem; font-weight:600; color:#efe4d4; background:rgba(201,189,176,.2); box-shadow:inset 0 0 0 1px rgba(201,189,176,.35)}
+  .cell.nom .dot{opacity:1; transform:scale(.86)}
+  .cell.nom.on .dot, .cell.nom.ghost .dot{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="instr-bar"><span>Instrumento: <b id="instr-nombre"></b></span> <a id="instr-cambiar" href="../index.html">Cambiar instrumento</a></p>
+
+  <header>
+    <p class="kicker" id="kicker"></p>
+    <h1>El pentagrama y las claves</h1>
+    <svg class="squiggle" viewBox="0 0 150 7" fill="none" aria-hidden="true">
+      <path d="M1 3.4c12 2.6 27-1.8 41 .2 13 1.9 22-2.3 37-.9 16 1.5 22 2.6 37 .1 11-1.9 16 .3 33 1.2"
+            stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <p class="intro" id="intro"></p>
+    <p class="proposito" id="proposito"></p>
+  </header>
+
+  <nav role="tablist">
+    <button class="tab" role="tab" data-paso="subir" aria-selected="true">Subir y bajar</button>
+    <button class="tab" role="tab" data-paso="clave" aria-selected="false">La clave</button>
+    <button class="tab" role="tab" data-paso="leer" aria-selected="false">Leer notas</button>
+    <button class="tab" role="tab" data-paso="adicionales" aria-selected="false">Líneas adicionales<span class="cand" id="cand"></span></button>
+  </nav>
+
+  <p class="say" id="say"></p>
+  <p class="pista" id="pista"></p>
+
+  <div class="partitura" id="partitura" aria-live="polite"></div>
+  <p class="cap" id="cap"></p>
+
+  <section id="sec-teclado" hidden>
+    <div class="rotulo"><h2>Teclado</h2><span></span></div>
+    <div class="scroll"><div class="kb-box" id="kb-box"><div class="kb" id="kb"></div></div></div>
+    <p class="hint">De Sol2 a Fa5: todo lo que cabe en el pentagrama doble. El Do central es el Do4.</p>
+  </section>
+
+  <section id="sec-mastil" hidden>
+    <div class="rotulo"><h2 id="mastil-titulo"></h2><span></span></div>
+    <div class="scroll">
+      <div class="neck-box">
+        <div class="fretnums" id="fretnums"></div>
+        <div class="neck" id="neck"></div>
+      </div>
+    </div>
+    <p class="hint" id="hint-mastil"></p>
+  </section>
+
+  <div class="row" id="botones">
+    <button class="btn" id="tgl-sonido" aria-pressed="true">Sonido</button>
+    <button class="btn" id="tgl-nombres" aria-pressed="true" hidden>Nombres en el mástil</button>
+    <button class="btn" id="btn-otro" hidden>Otra nota</button>
+    <button class="btn" id="btn-borrar" hidden>Borrar</button>
+  </div>
+
+  <div id="card-slot"></div>
+
+  <section class="practica" id="practica" data-leccion="R7" hidden></section>
+
+  <div class="ruta">
+    <h4>Por dónde va el curso</h4>
+    <ol id="ruta"></ol>
+    <div class="nav-lecc" id="nav-lecc"></div>
+  </div>
+
+  <footer id="pie"></footer>
+</div>
+
+<script src="../comun/instrumento.js"></script>
+<script src="../comun/sonido.js"></script>
+<script src="../comun/curso.js"></script>
+<script src="../comun/practica.js"></script>
+<script src="../comun/practica-lecciones.js"></script>
+<script>
+/* ===== instrumento elegido (R0) ===== */
+const AQUI = 'prototipos/u1-pentagrama.html';
+const INSTR = Instrumento.exigir('../', AQUI);
+const T = INSTR === 'teclado';
+
+/* ===== datos musicales ===== */
+/* Una nota escrita se guarda como «escalón» d = octava*7 + letra (Do=0 … Si=6),
+   más una alteración (0 o 1 = sostenido). Do4 es d = 28. */
+const LETRAS = ['Do','Re','Mi','Fa','Sol','La','Si'];
+const LETRA_PC = [0,2,4,5,7,9,11];
+const VF_LETRA = ['c','d','e','f','g','a','b'];
+const NOM_SOST = ['Do','Do♯','Re','Re♯','Mi','Fa','Fa♯','Sol','Sol♯','La','La♯','Si'];
+const pc = m => ((m%12)+12)%12;
+const midiDeD = (d, alt=0) => 12*(Math.floor(d/7)+1) + LETRA_PC[d%7] + alt;
+function escrita(w){                 // altura escrita (midi) -> {d, alt}
+  const p = pc(w), o = Math.floor(w/12) - 1;
+  let l = LETRA_PC.indexOf(p), alt = 0;
+  if(l < 0){ l = LETRA_PC.indexOf(p-1); alt = 1; }
+  return {d: o*7 + l, alt};
+}
+const nombreD = (d, alt=0) => LETRAS[d%7] + (alt ? '♯' : '');
+const conOctava = (d, alt=0) => nombreD(d, alt) + Math.floor(d/7);
+/* Línea inferior de cada pentagrama: Sol2 en clave de fa, Mi4 en clave de sol. */
+const BASE = {bass:18, treble:30};
+const dentro = (clef, d) => d >= BASE[clef] && d <= BASE[clef] + 8;
+function lugar(clef, d){
+  const k = d - BASE[clef];
+  if(k >= 0 && k <= 8) return k % 2 === 0 ? `en la ${k/2+1}.ª línea` : `en el ${(k+1)/2===1 ? '1.er' : (k+1)/2+'.º'} espacio`;
+  return k < 0 ? 'debajo del pentagrama' : 'encima del pentagrama';
+}
+
+/* ===== instrumentos ===== */
+const INSTRUMENTOS = {
+  bajo: {
+    nombre:'Bajo', articulo:'el bajo', clave:'bass', transp:12,
+    cuerdas:[ {name:'Sol', midi:43, th:1.4}, {name:'Re', midi:38, th:2}, {name:'La', midi:33, th:2.4}, {name:'Mi', midi:28, th:2.8} ],
+    pie:'Bajo en afinación estándar: Mi–La–Re–Sol, de la cuerda más grave a la más aguda.',
+    cap:'<b>Clave de fa.</b> El bajo se escribe una octava más arriba de como suena: lo que lees aquí suena una octava más grave.',
+    intro:'En la tablatura ya sabes <b>dónde</b> se toca una nota. El pentagrama dice <b>qué nota es y qué tan aguda</b>. Aquí los ves juntos, y tocas primero: el nombre de cada signo llega después.',
+    // la nota que marca la clave: Fa3 escrito (4.ª línea), suena Fa2
+    claveD:24, claveNombre:'clave de fa', claveIng:'bass clef', grave:28,
+    adicionales:[16,17,27,28,29,30],
+  },
+  guitarra: {
+    nombre:'Guitarra', articulo:'la guitarra', clave:'treble', transp:12,
+    cuerdas:[ {name:'Mi aguda', midi:64, th:1}, {name:'Si', midi:59, th:1.2}, {name:'Sol', midi:55, th:1.5},
+              {name:'Re', midi:50, th:1.8}, {name:'La', midi:45, th:2.2}, {name:'Mi grave', midi:40, th:2.6} ],
+    pie:'Guitarra en afinación estándar: Mi–La–Re–Sol–Si–Mi, de la cuerda más grave a la más aguda.',
+    cap:'<b>Clave de sol.</b> La guitarra se escribe una octava más arriba de como suena: lo que lees aquí suena una octava más grave.',
+    intro:'En la tablatura ya sabes <b>dónde</b> se toca una nota. El pentagrama dice <b>qué nota es y qué tan aguda</b>. Aquí los ves juntos, y tocas primero: el nombre de cada signo llega después.',
+    claveD:32, claveNombre:'clave de sol', claveIng:'treble clef', grave:40,
+    adicionales:[23,24,25,26,27,28,29,39,40,41,42],
+  },
+  teclado: {
+    nombre:'Teclado', articulo:'el teclado', clave:null, transp:0, cuerdas:[],
+    pie:'Teclado de Sol2 a Fa5 (el Do central es el Do4).',
+    cap:'<b>Pentagrama doble:</b> arriba clave de sol, abajo clave de fa. El teclado suena tal como se escribe.',
+    intro:'El pentagrama dice <b>qué nota es y qué tan aguda</b>. En el teclado se leen dos a la vez, uno para cada zona. Tocas primero: el nombre de cada signo llega después.',
+    grave:60,
+    adicionales:[['treble',27],['treble',28],['treble',29],['bass',27],['bass',28],['bass',29]],
+  },
+};
+const CONF = INSTRUMENTOS[INSTR] || INSTRUMENTOS.bajo;
+const STRINGS = CONF.cuerdas;
+const TRANSP = CONF.transp;
+const FRETS = 12, INLAYS = [3,5,7,9,12];
+const KW = 38, BKW = 24;
+const KB_MIN = 43, KB_MAX = 77;      // Sol2 a Fa5
+const midiOf = (s,f) => STRINGS[s].midi + f;
+const art = CONF.articulo;
+const claveDe = w => T ? (w >= 60 ? 'treble' : 'bass') : CONF.clave;
+const META = 8;                     // aciertos a la primera para abrir las líneas adicionales
+const CLAVE_GUARDADO = 'tma.r7.aciertos';
+
+/* ===== sonido (comun/sonido.js) ===== */
+Sonido.configurar(INSTR);
+const pararTodo = Sonido.pararTodo;
+const toca = (midi, delay=0, dur=1.4, vol=.45) => Sonido.toca(midi, delay, dur, vol);
+
+/* ===== estado ===== */
+let paso = 'subir';
+let seq = [];                       // notas tocadas en «Subir y bajar»
+let distintas = new Set();
+let claveEtapa = '';                // teclado: 'treble' y luego 'bass'; cuerdas: CONF.clave; 'listo'
+let objetivo = null;                // {clef, d}
+let intentos = 0;
+let resuelto = false;
+let adEtapa = 'intro';              // 'intro' | 'practica'
+let aciertosAd = 0;
+let nombres = true;
+function leerAciertos(){ try{ return +(localStorage.getItem(CLAVE_GUARDADO) || 0) || 0; }catch(e){ return aciertosMem; } }
+let aciertosMem = 0;
+function guardarAciertos(n){ aciertosMem = n; try{ localStorage.setItem(CLAVE_GUARDADO, String(n)); }catch(e){} }
+let aciertos = 0;
+
+/* ===== pentagrama y tablatura (VexFlow) ===== */
+const INK = '#2b2319', GRIS = '#9a8d7c';
+function hayVex(){ return !window.__noVex && typeof Vex !== 'undefined' && Vex.Flow; }
+const vexKey = it => VF_LETRA[it.d%7] + (it.alt ? '#' : '') + '/' + Math.floor(it.d/7);
+let ultimoDibujo = null;
+/* items: columnas {clef, d, alt, col, pos:{s,f}}. Una columna vacía es {}. */
+function dibujar(items, conTab){
+  ultimoDibujo = [items, conTab];
+  const div = document.getElementById('partitura');
+  div.innerHTML = '';
+  if(!hayVex()){
+    div.innerHTML = '<p class="staff-fallback">No se pudo cargar el pentagrama. Revisa la conexión a internet y recarga la página.</p>';
+    return;
+  }
+  const VF = Vex.Flow;
+  const ancho = Math.max(300, Math.min(div.clientWidth || 340, 640));
+  const tab = !T && conTab;
+  const yTab = INSTR==='guitarra' ? 96 : 66;
+  const alto = T ? 250 : tab ? yTab + 40 + 13*STRINGS.length + 6 : 150;
+  try{
+    const r = new VF.Renderer(div, VF.Renderer.Backends.SVG);
+    r.resize(ancho, alto);
+    const ctx = r.getContext();
+    const ajustar = st => { const h = Math.ceil(st.getBottomY()) + 4; if(h !== alto) r.resize(ancho, h); };
+    ctx.setFillStyle(INK); ctx.setStrokeStyle(INK);
+    const x = T ? 22 : 8, w = ancho - x - 10;
+    const pent = [];
+    if(T){
+      pent.push({st:new VF.Stave(x, 6, w).addClef('treble'), clef:'treble'});
+      pent.push({st:new VF.Stave(x, 126, w).addClef('bass'), clef:'bass'});
+    }else{
+      pent.push({st:new VF.Stave(x, INSTR==='guitarra' ? 14 : 6, w).addClef(CONF.clave), clef:CONF.clave});
+      if(tab){ const tb = new VF.TabStave(x, yTab, w); tb.setNumLines(STRINGS.length); tb.addTabGlyph(); pent.push({st:tb, tab:true}); }
+    }
+    const inicio = Math.max(...pent.map(o=> o.st.getNoteStartX()));
+    ajustar(pent[pent.length-1].st);
+    pent.forEach(o=>{ o.st.setNoteStartX(inicio); o.st.setContext(ctx).draw(); });
+    if(T){
+      new VF.StaveConnector(pent[0].st, pent[1].st).setType('brace').setContext(ctx).draw();
+      new VF.StaveConnector(pent[0].st, pent[1].st).setType('singleLeft').setContext(ctx).draw();
+    }
+    if(!items.length) return;
+    const voces = pent.map(o=>{
+      const notas = items.map(it=>{
+        const col = it.col || INK;
+        if(o.tab){
+          if(!it.pos) return new VF.GhostNote({duration:'w'});
+          const tn = new VF.TabNote({positions:[{str:it.pos.s+1, fret:it.pos.f}], duration:'w'});
+          tn.setStyle({fillStyle:col, strokeStyle:col});
+          return tn;
+        }
+        if(it.d === undefined || it.clef !== o.clef) return new VF.GhostNote({duration:'w'});
+        const sn = new VF.StaveNote({clef:o.clef, keys:[vexKey(it)], duration:'w'});
+        if(it.alt) sn.addModifier(new VF.Accidental('#'), 0);
+        sn.setStyle({fillStyle:col, strokeStyle:col});
+        sn.setLedgerLineStyle({strokeStyle:col, fillStyle:col});
+        return sn;
+      });
+      const v = new VF.Voice({num_beats:4*items.length, beat_value:4}).setStrict(false);
+      v.addTickables(notas);
+      return v;
+    });
+    const fmt = new VF.Formatter();
+    voces.forEach(v=> fmt.joinVoices([v]));
+    fmt.format(voces, Math.max(60, x + w - inicio - 24));
+    voces.forEach((v,i)=> v.draw(ctx, pent[i].st));
+  }catch(e){
+    console.warn(e);
+    div.innerHTML = '<p class="staff-fallback">No se pudo dibujar el pentagrama en este tamaño de pantalla.</p>';
+  }
+}
+let anchoPrevio = 0;
+window.addEventListener('resize', ()=>{
+  const a = document.getElementById('partitura').clientWidth;
+  if(ultimoDibujo && Math.abs(a - anchoPrevio) > 30){ anchoPrevio = a; dibujar(...ultimoDibujo); }
+});
+
+/* ===== construir teclado y mástil ===== */
+function buildKB(){
+  const kb = document.getElementById('kb');
+  kb.innerHTML = '';
+  const blancas = [];
+  for(let m=KB_MIN; m<=KB_MAX; m++) if(LETRA_PC.includes(pc(m))) blancas.push(m);
+  document.getElementById('kb-box').style.minWidth = (blancas.length*KW + 2) + 'px';
+  blancas.forEach(m=>{
+    const b = document.createElement('button');
+    b.className='wk'; b.dataset.m=m; b.dataset.def=NOM_SOST[pc(m)];
+    b.setAttribute('aria-label', NOM_SOST[pc(m)] + (Math.floor(m/12)-1) + ' del teclado');
+    b.innerHTML = `<span class="marca"></span><span class="nm">${m===60 ? 'Do4' : NOM_SOST[pc(m)]}</span>`;
+    b.dataset.def = m===60 ? 'Do4' : NOM_SOST[pc(m)];
+    b.addEventListener('click', ()=> clic(m, null, null));
+    kb.appendChild(b);
+  });
+  blancas.forEach((m,i)=>{
+    const n = m+1;
+    if(n > KB_MAX || LETRA_PC.includes(pc(n))) return;
+    const b = document.createElement('button');
+    b.className='bk'; b.dataset.m=n; b.dataset.def=NOM_SOST[pc(n)];
+    b.style.left = ((i+1)*KW - BKW/2) + 'px'; b.style.width = BKW+'px';
+    b.setAttribute('aria-label', NOM_SOST[pc(n)] + (Math.floor(n/12)-1) + ' del teclado');
+    b.innerHTML = `<span class="marca"></span><span class="nm">${NOM_SOST[pc(n)]}</span>`;
+    b.addEventListener('click', ()=> clic(n, null, null));
+    kb.appendChild(b);
+  });
+}
+function buildNeck(){
+  document.getElementById('fretnums').innerHTML =
+    '<span>aire</span>' + Array.from({length:FRETS},(_,i)=>{ const f=i+1; return `<span class="${INLAYS.includes(f)?'mark':''}">${f}</span>`; }).join('');
+  const neck = document.getElementById('neck');
+  neck.innerHTML='';
+  STRINGS.forEach((st,s)=>{
+    for(let f=0; f<=FRETS; f++){
+      const b=document.createElement('button');
+      b.className='cell'; b.style.setProperty('--th', st.th+'px');
+      b.dataset.s=s; b.dataset.f=f;
+      b.setAttribute('aria-label', `${NOM_SOST[pc(midiOf(s,f))]}, cuerda ${st.name}, ${f===0?'al aire':'traste '+f}`);
+      b.innerHTML='<span class="dot"></span>';
+      b.addEventListener('click', ()=> clic(midiOf(s,f), s, f));
+      neck.appendChild(b);
+    }
+  });
+}
+
+/* ===== pintar en el instrumento ===== */
+function teclas(){ return Array.from(document.querySelectorAll('.wk,.bk')); }
+function celdas(){ return Array.from(document.querySelectorAll('.cell')); }
+function celda(s,f){ return document.querySelector(`.cell[data-s="${s}"][data-f="${f}"]`); }
+/* Sin marcas. En el mástil deja, si están activados, los nombres de las notas
+   naturales en gris: lo que se practica aquí es leer, no memorizar el mástil. */
+function limpiar(){
+  teclas().forEach(t=>{ t.classList.remove('on','ghost'); const m=t.querySelector('.marca'); m.textContent=''; m.className='marca'; t.querySelector('.nm').textContent=t.dataset.def; });
+  celdas().forEach(c=>{
+    c.classList.remove('on','ghost','nom');
+    const d=c.querySelector('.dot'); d.textContent=''; d.className='dot';
+    const m = midiOf(+c.dataset.s, +c.dataset.f);
+    if(nombres && LETRA_PC.includes(pc(m))){ c.classList.add('nom'); d.textContent = NOM_SOST[pc(m)]; d.className = 'dot nombre c-neutro'; }
+  });
+}
+function marcarTecla(midi, txt, col, ghost){
+  const t = teclas().find(x=> +x.dataset.m === midi);
+  if(!t) return;
+  const m = t.querySelector('.marca'); m.textContent = txt; m.className = 'marca ' + col;
+  t.classList.remove('on','ghost'); t.classList.add(ghost?'ghost':'on');
+}
+function marcarCelda(c, txt, col, ghost){
+  if(!c) return;
+  const d=c.querySelector('.dot'); d.textContent = txt; d.className = 'dot '+col;
+  c.classList.remove('on','ghost'); c.classList.add(ghost?'ghost':'on');
+}
+function posiciones(midi){
+  const out = [];
+  STRINGS.forEach((st,s)=>{ const f = midi - st.midi; if(f>=0 && f<=FRETS) out.push({s,f}); });
+  return out;
+}
+function marcarAltura(midi, txt, col, ghost){
+  if(T){ marcarTecla(midi, txt, col, ghost); return; }
+  posiciones(midi).forEach(p=> marcarCelda(celda(p.s,p.f), txt, col, ghost));
+}
+function posicionGrave(midi){
+  let mejor=null;
+  for(let s=STRINGS.length-1; s>=0; s--){ const f=midi-STRINGS[s].midi; if(f>=0 && f<=7) return {s,f}; }
+  posiciones(midi).forEach(p=>{ if(!mejor || p.f<mejor.f) mejor=p; });
+  return mejor;
+}
+const textoPos = p => p.f===0 ? `cuerda ${STRINGS[p.s].name} al aire` : `cuerda ${STRINGS[p.s].name}, traste ${p.f}`;
+
+/* ===== textos ===== */
+function say(h){ document.getElementById('say').innerHTML = h; }
+function pista(t){ document.getElementById('pista').textContent = t || ''; }
+function card(h){ document.getElementById('card-slot').innerHTML = h ? `<div class="card">${h}</div>` : ''; }
+const octavaTxt = INSTR==='bajo' ? 'el bajo' : 'la guitarra';
+function barra(n, total){ return `<div class="progreso">${Array.from({length:total},(_,i)=>`<i class="${i<n?'si':''}"></i>`).join('')}</div>`; }
+function actualizarCandado(){
+  const t = document.querySelector('.tab[data-paso="adicionales"]');
+  const abierto = aciertos >= META;
+  t.setAttribute('aria-disabled', String(!abierto));
+  document.getElementById('cand').textContent = abierto ? '' : `(${Math.min(aciertos,META)}/${META})`;
+}
+
+/* Columna para dibujar una altura sonora tocada en el instrumento. */
+function columna(m, pos, col){
+  const w = m + TRANSP, e = escrita(w);
+  return {clef:claveDe(w), d:e.d, alt:e.alt, col, pos};
+}
+
+/* ===== paso 1: subir y bajar ===== */
+/* Las notas naturales que caben en las cinco líneas, en alturas sonoras. */
+function naturalesDentro(){
+  const out = [];
+  const claves = T ? ['bass','treble'] : [CONF.clave];
+  claves.forEach(c=>{ for(let d=BASE[c]; d<=BASE[c]+8; d++) out.push(midiDeD(d) - TRANSP); });
+  return out;
+}
+function pintarSubir(){
+  pararTodo(); limpiar();
+  seq = []; distintas = new Set();
+  naturalesDentro().forEach(m=> T ? marcarTecla(m, '', 'c-neutro', true) : (p=> p && marcarCelda(celda(p.s,p.f), NOM_SOST[pc(m)], 'c-neutro', true))(posicionGrave(m)));
+  dibujar([], true);
+  say(`<span class="big">Toca las notas marcadas, de la más grave a la más aguda.</span> <span class="note">Mira dónde aparece cada una${T ? '' : ' y qué dice la línea de abajo'}.</span>`);
+  pista(T ? 'Las marcas están en las teclas blancas que caben en los dos grupos de cinco líneas. Empieza por la izquierda.'
+          : 'Las marcas son las notas que caben en las cinco líneas. Empieza por la más grave, a la izquierda.');
+  card('');
+  document.getElementById('btn-borrar').hidden = false;
+}
+function subirClic(m, s, f){
+  const pos = T ? null : (s===null ? posicionGrave(m) : {s,f});
+  const c = columna(m, pos);
+  if(!dentro(c.clef, c.d)){
+    say(`<span class="big">${nombreD(c.d, c.alt)}</span> <span class="note">Esta nota queda fuera de las cinco líneas. Por ahora usa las marcadas; las de afuera llegan en la última pantalla.</span>`);
+    return;
+  }
+  seq.push(c); if(seq.length > 6) seq.shift();
+  dibujar(seq, true);
+  if(!c.alt) distintas.add(c.clef + c.d);
+  const pentTxt = T ? (c.clef==='treble' ? ' del pentagrama de arriba' : ' del pentagrama de abajo') : '';
+  say(`<span class="big">${nombreD(c.d, c.alt)}</span> <span class="note">${lugar(c.clef, c.d)}${pentTxt}.${c.alt ? ' El signo ♯ delante dice que no es una nota natural; esos signos llegan en la Unidad 2.' : ''}${pos ? ' Abajo, la tablatura: ' + textoPos(pos) + '.' : ''}</span>`);
+  if(distintas.size >= 5 && !document.querySelector('#card-slot .card')) cardPentagrama();
+}
+function cardPentagrama(){
+  card(`<h3>El pentagrama <span style="color:var(--ink-dim);font-size:1rem">staff</span></h3>
+    <p class="sub">cinco líneas y cuatro espacios</p>
+    <p>Las cinco líneas donde aparecen tus notas son el <b>pentagrama</b> (staff). Se cuentan de abajo arriba: la 1.ª línea es la de más abajo. Entre ellas quedan cuatro <b>espacios</b> (spaces).</p>
+    <p>Lo que viste al tocar: cuanto más aguda la nota, más arriba se escribe. Y de una nota natural a la siguiente (Sol, La, Si…) se pasa de una línea al espacio de encima, y de ese espacio a la línea siguiente, sin saltarse ninguno.</p>
+    <p class="nota-pie">${T
+      ? 'Viste dos pentagramas: el de abajo para la zona grave del teclado y el de arriba para la aguda. Cómo se sabe qué nota va en cada línea está en la pantalla siguiente.'
+      : 'Debajo está la tablatura: dice dónde tocaste, cuerda y traste. El pentagrama dice qué nota es y qué tan aguda. Uno no reemplaza al otro.'}</p>
+    <div class="row"><button class="btn" id="btn-sig">Siguiente: la clave →</button></div>`);
+  document.getElementById('btn-sig').addEventListener('click', ()=> setPaso('clave'));
+}
+
+/* ===== paso 2: la clave ===== */
+function pintarClave(){
+  pararTodo(); limpiar(); card('');
+  claveEtapa = T ? 'treble' : CONF.clave;
+  pedirClave();
+}
+function dClave(clef){ return clef==='treble' ? 32 : 24; }   // Sol4 (2.ª línea) y Fa3 (4.ª línea)
+function pedirClave(extra){
+  const d = dClave(claveEtapa);
+  const marca = {clef:claveEtapa, d, alt:0, col:GRIS};
+  dibujar(extra ? [marca, extra] : [marca], true);
+  const signo = claveEtapa==='treble'
+    ? 'El signo del principio del pentagrama' + (T ? ' de arriba' : '') + ' da vueltas alrededor de una línea'
+    : 'El signo del principio del pentagrama' + (T ? ' de abajo' : '') + ' tiene dos puntos, uno a cada lado de una línea';
+  say(`<span class="big">${signo}. ¿Qué nota se escribe en esa línea?</span> <span class="note">Toca notas hasta que una caiga justo donde está la nota gris.</span>`);
+  pista('Si tu nota queda por debajo de la gris, sube; si queda por encima, baja.');
+}
+function claveClic(m, s, f){
+  if(claveEtapa==='listo') return;
+  const pos = T ? null : (s===null ? posicionGrave(m) : {s,f});
+  const c = columna(m, pos);
+  const meta = dClave(claveEtapa);
+  if(c.clef !== claveEtapa){
+    say(`<span class="big">${nombreD(c.d, c.alt)}</span> <span class="note">Esta nota se escribe en el otro pentagrama. La línea buscada está en el ${claveEtapa==='treble' ? 'de arriba: toca más agudo' : 'de abajo: toca más grave'}.</span>`);
+    return;
+  }
+  if(c.d !== meta || c.alt){
+    pedirClave(dentro(c.clef, c.d) ? c : null);
+    const dir = c.d < meta ? 'más arriba: toca más agudo' : 'más abajo: toca más grave';
+    const mismaLetra = (c.d % 7) === (meta % 7) && !c.alt;
+    say(`<span class="big">${nombreD(c.d, c.alt)}</span> <span class="note">${mismaLetra
+      ? `Es la misma letra, pero en otra octava: ${dentro(c.clef,c.d) ? lugar(c.clef, c.d) : 'fuera de las cinco líneas'}. Busca otra nota con ese nombre, ${c.d < meta ? 'más aguda' : 'más grave'}.`
+      : `Cae ${lugar(c.clef, c.d)}. La línea de la nota gris está ${dir}.`}</span>`);
+    return;
+  }
+  c.col = INK;
+  dibujar([c], true);
+  if(T && claveEtapa==='treble'){
+    claveEtapa = 'bass';
+    say(`<span class="big">Sol.</span> <span class="note">La línea que rodea ese signo es la del Sol. Ahora el pentagrama de abajo.</span>`);
+    setTimeout(()=>{ if(paso==='clave' && claveEtapa==='bass') pedirClave(); }, 1600);
+    return;
+  }
+  claveEtapa = 'listo';
+  Logro.bien({texto:'¡La encontraste!'});
+  if(T) cardClaveTeclado(); else cardClaveCuerdas(m, pos);
+}
+function cardClaveCuerdas(m, pos){
+  const fa = CONF.clave==='bass';
+  const n = fa ? 'Fa' : 'Sol';
+  say(`<span class="big">${n}.</span> <span class="note">Esa línea es la del ${n}, ${fa ? 'la 4.ª' : 'la 2.ª'}.</span>`);
+  card(`<h3>La ${CONF.claveNombre} <span style="color:var(--ink-dim);font-size:1rem">${CONF.claveIng}</span></h3>
+    <p class="sub">el signo que dice qué nota va en cada línea</p>
+    <p>Las cinco líneas solas no dicen nada: la <b>clave</b> (clef) es la que les pone nombre. ${fa
+      ? 'La <b>clave de fa</b> pone sus dos puntos a cada lado de la 4.ª línea: esa línea es Fa.'
+      : 'La <b>clave de sol</b> enrosca su espiral en la 2.ª línea: esa línea es Sol.'} Desde ahí se nombran las demás, paso a paso: ${fa ? 'Sol en el espacio de arriba, Mi en el de abajo' : 'La en el espacio de arriba, Fa en el de abajo'}, y así.</p>
+    <p class="nota-pie">Tocaste ${n} en la ${textoPos(pos)}. Esa nota se escribe en la línea de la clave, pero <b>suena una octava más grave de lo que se lee</b>: ${octavaTxt} se escribe una octava más arriba de como suena. Es un <b>instrumento transpositor</b> (transposing instrument). Se hace para que casi todas sus notas quepan en el pentagrama sin líneas de más. Debajo de cada pentagrama de esta lección lo tienes recordado.</p>
+    <div class="row"><button class="btn" id="btn-sig">Siguiente: leer notas →</button></div>`);
+  document.getElementById('btn-sig').addEventListener('click', ()=> setPaso('leer'));
+}
+function cardClaveTeclado(){
+  dibujar([{clef:'treble', d:32, alt:0}, {clef:'bass', d:24, alt:0}], false);
+  say(`<span class="big">Fa.</span> <span class="note">La línea entre los dos puntos es la del Fa.</span>`);
+  card(`<h3>Las claves <span style="color:var(--ink-dim);font-size:1rem">clefs</span></h3>
+    <p class="sub">el signo que dice qué nota va en cada línea</p>
+    <p>Las cinco líneas solas no dicen nada: la <b>clave</b> (clef) les pone nombre. Arriba está la <b>clave de sol</b> (treble clef): su espiral se enrosca en la 2.ª línea, que es Sol. Abajo está la <b>clave de fa</b> (bass clef): sus dos puntos rodean la 4.ª línea, que es Fa. Desde esas dos líneas se nombran todas las demás, paso a paso.</p>
+    <p>Los dos pentagramas unidos por la llave forman el <b>pentagrama doble</b> (grand staff): el de arriba suele ser para la mano derecha y el de abajo para la izquierda. El teclado suena tal como se escribe.</p>
+    <p class="nota-pie">Entre los dos queda el Do central (Do4), el que está marcado en el teclado. No cabe en ninguno de los dos: se escribe con una línea corta propia, que verás al final.</p>
+    <div class="row"><button class="btn" id="btn-sig">Siguiente: leer notas →</button></div>`);
+  document.getElementById('btn-sig').addEventListener('click', ()=> setPaso('leer'));
+}
+
+/* ===== paso 3 y 4: leer notas ===== */
+function sortear(pool, previo){
+  for(let k=0;k<50;k++){
+    const o = pool[Math.floor(Math.random()*pool.length)];
+    if(!previo || o.clef!==previo.clef || o.d!==previo.d) return o;
+  }
+  return pool[0];
+}
+function poolPentagrama(){
+  const out = [];
+  (T ? ['bass','treble'] : [CONF.clave]).forEach(c=>{ for(let d=BASE[c]; d<=BASE[c]+8; d++) out.push({clef:c, d}); });
+  return out;
+}
+function poolAdicionales(){
+  return CONF.adicionales.map(x=> Array.isArray(x) ? {clef:x[0], d:x[1]} : {clef:CONF.clave, d:x});
+}
+function nuevaNota(){
+  pararTodo(); limpiar(); card('');
+  const ad = paso==='adicionales';
+  const pool = ad && Math.random() < .6 ? poolAdicionales() : poolPentagrama();
+  objetivo = sortear(pool, objetivo);
+  intentos = 0; resuelto = false;
+  dibujar([{clef:objetivo.clef, d:objetivo.d, alt:0}], true);
+  say(`<span class="big">¿Qué nota es? Tócala en ${art}.</span> <span class="note">${T ? 'Mira primero en qué pentagrama está.' : 'Cualquier lugar donde suene esa nota vale.'}</span>`);
+  pista(T ? 'Cuenta líneas y espacios desde la línea de la clave: Sol arriba, Fa abajo.'
+          : `Cuenta líneas y espacios desde la línea de la clave (${CONF.clave==='bass' ? 'Fa, la 4.ª' : 'Sol, la 2.ª'}). Y recuerda que suena una octava más grave de lo que se lee.`);
+  pintarProgreso();
+}
+function pintarProgreso(extra){
+  if(paso==='leer'){
+    card(`${extra || ''}<p class="sub" style="margin-top:${extra?'12px':'0'}">aciertos a la primera: ${Math.min(aciertos,META)} de ${META}${aciertos>=META ? ' · líneas adicionales abiertas' : ' para abrir las líneas adicionales'}</p>${barra(Math.min(aciertos,META), META)}`);
+  }else{
+    card(`${extra || ''}<p class="sub" style="margin-top:${extra?'12px':'0'}">aciertos con líneas adicionales: ${aciertosAd}</p>`);
+  }
+}
+function leerClic(m, s, f){
+  if(!objetivo || resuelto) return;
+  intentos++;
+  const esperada = midiDeD(objetivo.d) - TRANSP;
+  const pos = T ? null : (s===null ? posicionGrave(m) : {s,f});
+  const obj = {clef:objetivo.clef, d:objetivo.d, alt:0};
+  const nom = nombreD(objetivo.d);
+  if(m === esperada){
+    resuelto = true;
+    const aLaPrimera = intentos === 1;
+    Logro.bien({primera:aLaPrimera});
+    if(paso==='leer' && aLaPrimera){ aciertos++; guardarAciertos(aciertos); actualizarCandado(); }
+    if(paso==='adicionales' && aLaPrimera) aciertosAd++;
+    obj.pos = pos;
+    dibujar([obj], true);
+    limpiar();
+    if(T) marcarTecla(m, nom, 'c-neutro', false);
+    else{ posiciones(m).forEach(p=> marcarCelda(celda(p.s,p.f), nom, 'c-neutro', true)); marcarCelda(celda(pos.s,pos.f), nom, 'c-neutro', false); }
+    const otras = T ? [] : posiciones(m).filter(p=> p.s!==pos.s || p.f!==pos.f);
+    const lugarTxt = dentro(objetivo.clef, objetivo.d) ? lugar(objetivo.clef, objetivo.d) : (objetivo.d < BASE[objetivo.clef] ? 'debajo del pentagrama' : 'encima del pentagrama');
+    say(`<span class="big">Correcto: ${nom}.</span> <span class="note">Está ${lugarTxt}${T ? (objetivo.clef==='treble' ? ', en el pentagrama de arriba' : ', en el de abajo') : ''}.${otras.length ? ` También suena igual en ${otras.map(textoPos).join(' y en ')}: cualquiera vale.` : ''}</span>`);
+    let extra = '';
+    if(paso==='leer' && aciertos === META && aLaPrimera){
+      extra = `<h3>Ya lees las cinco líneas</h3><p>Con ${META} aciertos a la primera se abre la última pantalla: las notas que quedan fuera del pentagrama.</p>
+        <div class="row"><button class="btn" id="btn-ad">Ir a líneas adicionales →</button></div>`;
+    }
+    pintarProgreso(extra);
+    const b = document.getElementById('btn-ad'); if(b) b.addEventListener('click', ()=> setPaso('adicionales'));
+    return;
+  }
+  /* Error: decir qué se tocó. */
+  Logro.mal();
+  const c = columna(m, pos, GRIS);
+  if(pc(m) === pc(esperada)){
+    const arriba = m > esperada;
+    if(TRANSP && m === esperada + TRANSP){
+      say(`<span class="big">Es ${nom}, pero una octava más aguda.</span> <span class="note">Tocaste el ${nom} tal como se lee. ${octavaTxt[0].toUpperCase()+octavaTxt.slice(1)} suena una octava más grave de lo que se escribe: busca el ${nom} una octava más abajo.</span>`);
+    }else{
+      say(`<span class="big">Es ${nom}, pero una octava más ${arriba ? 'aguda' : 'grave'}.</span> <span class="note">El nombre está bien; prueba con otro ${nom}, más ${arriba ? 'grave' : 'agudo'}.</span>`);
+    }
+    return;
+  }
+  const mismo = c.clef === objetivo.clef && (dentro(c.clef, c.d) || paso==='adicionales');
+  dibujar(mismo ? [obj, c] : [obj], true);
+  let txt;
+  if(c.alt) txt = `Tocaste ${nombreD(c.d, c.alt)}, una nota con sostenido. La nota escrita es natural: no lleva ningún signo delante.`;
+  else if(c.clef !== objetivo.clef) txt = `Tocaste ${nombreD(c.d)}, que se escribe en el otro pentagrama. La nota está en el ${objetivo.clef==='treble' ? 'de arriba' : 'de abajo'}.`;
+  else{
+    const dif = c.d - objetivo.d;
+    const pasos = Math.abs(dif);
+    txt = `Tocaste ${nombreD(c.d)}, que se escribe ${pasos===1 ? 'un paso' : pasos+' pasos'} más ${dif>0 ? 'arriba' : 'abajo'}${mismo ? ' (la nota gris)' : ''}. Prueba de nuevo.`;
+  }
+  say(`<span class="big">Esa no.</span> <span class="note">${txt}</span>`);
+}
+
+/* ===== paso 4: líneas adicionales ===== */
+function pintarAdicionales(){
+  pararTodo(); limpiar(); card('');
+  objetivo = null;
+  if(aciertos < META){
+    dibujar([], true);
+    say(`<span class="big">Esta pantalla se abre con ${META} aciertos a la primera en «Leer notas».</span> <span class="note">Llevas ${aciertos}. Primero las cinco líneas y los cuatro espacios; después, lo que queda fuera.</span>`);
+    pista('');
+    card(`${barra(aciertos, META)}<div class="row"><button class="btn" id="btn-ir">Ir a leer notas →</button></div>`);
+    document.getElementById('btn-ir').addEventListener('click', ()=> setPaso('leer'));
+    document.getElementById('btn-otro').hidden = true;
+    return;
+  }
+  if(adEtapa === 'practica'){ document.getElementById('btn-otro').hidden = false; nuevaNota(); return; }
+  document.getElementById('btn-otro').hidden = true;
+  dibujar([], true);
+  if(T){
+    marcarTecla(60, '', 'c-neutro', true);
+    say(`<span class="big">Toca el Do4 marcado, en el medio del teclado.</span> <span class="note">Es el Do central. Mira dónde se escribe.</span>`);
+  }else{
+    say(`<span class="big">Toca la cuerda Mi${INSTR==='guitarra' ? ' grave' : ''} al aire: la nota más grave ${INSTR==='bajo' ? 'del bajo' : 'de la guitarra'}.</span> <span class="note">Mira dónde se escribe.</span>`);
+    marcarCelda(celda(STRINGS.length-1, 0), 'Mi', 'c-neutro', true);
+  }
+  pista('');
+}
+function adicionalesClic(m, s, f){
+  if(aciertos < META) return;
+  if(adEtapa === 'practica'){ leerClic(m, s, f); return; }
+  const pos = T ? null : (s===null ? posicionGrave(m) : {s,f});
+  if(m !== CONF.grave){
+    say(`<span class="big">Esa no.</span> <span class="note">${T ? 'Busca el Do4 marcado en gris.' : 'Busca la cuerda más gruesa, sin pisar ningún traste.'}</span>`);
+    return;
+  }
+  if(T){
+    dibujar([{clef:'treble', d:28, alt:0}, {}, {clef:'bass', d:28, alt:0}], false);
+    say(`<span class="big">Do central.</span> <span class="note">A la izquierda, escrito en el pentagrama de arriba; a la derecha, en el de abajo. Es la misma tecla.</span>`);
+  }else{
+    const c = columna(m, pos);
+    dibujar([c], true);
+    say(`<span class="big">Mi.</span> <span class="note">Está debajo del pentagrama, con ${INSTR==='bajo' ? 'una línea corta' : 'tres líneas cortas'}.</span>`);
+  }
+  card(`<h3>Líneas adicionales <span style="color:var(--ink-dim);font-size:1rem">ledger lines</span></h3>
+    <p class="sub">para las notas que no caben</p>
+    <p>${T
+      ? 'El Do central queda justo entre los dos pentagramas. Para escribirlo se dibuja una línea corta que alarga el pentagrama solo para esa nota: una <b>línea adicional</b> (ledger line). Puede ir una línea por debajo del pentagrama de arriba o una por encima del de abajo: suena igual.'
+      : `${INSTR==='bajo' ? 'El Mi al aire' : 'El Mi grave al aire'} queda por debajo de las cinco líneas. Para escribirlo se dibuja${INSTR==='bajo' ? ' una línea corta' : 'n líneas cortas'} que alarga${INSTR==='bajo' ? '' : 'n'} el pentagrama solo para esa nota: ${INSTR==='bajo' ? 'es una <b>línea adicional</b>' : 'son <b>líneas adicionales</b>'} (ledger lines).`}</p>
+    <p>Se leen igual que el resto: línea, espacio, línea, siguiendo el orden de las notas. Solo hay que contar con cuidado, porque las líneas cortas no siguen a la vista.</p>
+    <div class="row"><button class="btn" id="btn-prac">Practicar con líneas adicionales</button></div>`);
+  document.getElementById('btn-prac').addEventListener('click', ()=>{ adEtapa = 'practica'; pintarAdicionales(); });
+}
+
+/* ===== interacción común ===== */
+function clic(m, s, f){
+  pararTodo();
+  toca(m, 0, 1.1, .45);
+  if(paso==='subir') subirClic(m, s, f);
+  else if(paso==='clave') claveClic(m, s, f);
+  else if(paso==='leer') leerClic(m, s, f);
+  else if(paso==='adicionales') adicionalesClic(m, s, f);
+}
+function setPaso(p){
+  pararTodo();
+  paso = p;
+  document.querySelectorAll('.tab').forEach(t=> t.setAttribute('aria-selected', String(t.dataset.paso===p)));
+  document.getElementById('btn-otro').hidden = p!=='leer';
+  document.getElementById('btn-borrar').hidden = p!=='subir';
+  pista('');
+  if(p==='subir') pintarSubir();
+  else if(p==='clave') pintarClave();
+  else if(p==='leer') nuevaNota();
+  else if(p==='adicionales') pintarAdicionales();
+}
+
+/* ===== eventos ===== */
+document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=> setPaso(t.dataset.paso)));
+document.getElementById('btn-otro').addEventListener('click', nuevaNota);
+document.getElementById('btn-borrar').addEventListener('click', pintarSubir);
+document.getElementById('tgl-sonido').addEventListener('click', e=>{
+  Sonido.activo = !Sonido.activo;
+  if(!Sonido.activo) pararTodo();
+  e.currentTarget.setAttribute('aria-pressed', String(Sonido.activo));
+});
+document.getElementById('tgl-nombres').addEventListener('click', e=>{
+  nombres = !nombres;
+  e.currentTarget.setAttribute('aria-pressed', String(nombres));
+  setPaso(paso);
+});
+
+/* ===== arranque ===== */
+if(INSTR){
+  aciertos = leerAciertos();
+  document.body.classList.add(INSTR);
+  document.getElementById('instr-nombre').textContent = CONF.nombre;
+  document.getElementById('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
+  document.getElementById('pie').textContent = CONF.pie;
+  document.getElementById('intro').innerHTML = CONF.intro;
+  document.getElementById('cap').innerHTML = CONF.cap;
+  Curso.montar('R7', INSTR, art);
+  if(T){ document.getElementById('sec-teclado').hidden = false; buildKB(); }
+  else{
+    document.getElementById('sec-mastil').hidden = false;
+    document.getElementById('tgl-nombres').hidden = false;
+    document.getElementById('mastil-titulo').textContent = CONF.nombre;
+    document.getElementById('hint-mastil').textContent = 'Los nombres en gris son las notas naturales. Están para que practiques leer el pentagrama, no para memorizar el mástil; puedes quitarlos.';
+    buildNeck();
+  }
+  actualizarCandado();
+  setPaso('subir');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Repeticiones, dinámica y tempo — Teoría musical, Unidad 3</title>
+<style>
+  :root{
+    --bg:#15120f; --panel:#1e1915; --panel2:#251e19; --line:#3a2f26;
+    --ink:#f3ebe0; --ink-dim:#bdb2a5; --ink-soft:#948878;
+    --wood-a:#4a3425; --wood-b:#2b1d14; --fret:#b9a187;
+    --uno:#d9543f; --dos:#6fa8a0; --terc:#e0a63e; --neutro:#c9bdb0;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --kw:38px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.55; -webkit-text-size-adjust:100%}
+  .wrap{max-width:860px; margin:0 auto; padding:22px 16px 60px}
+
+  .kicker{font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 7px; font-weight:500}
+  h1{font-family:var(--serif); font-size:1.85rem; margin:0 0 10px; font-weight:600; letter-spacing:-.01em}
+  .squiggle{display:block; width:150px; height:7px; margin:-4px 0 14px 2px; opacity:.55}
+  .intro{color:var(--ink-dim); font-size:1rem; max-width:54ch; margin:0}
+  .intro b{color:var(--ink); font-weight:600}
+
+  nav{display:flex; gap:6px; flex-wrap:wrap; margin:26px 0 14px}
+  .tab{font-size:.86rem; color:var(--ink-dim); background:transparent; border:1px solid var(--line);
+       border-radius:999px; padding:7px 15px; cursor:pointer; transition:.15s; font-family:inherit}
+  .tab:hover{color:var(--ink); border-color:#5a4a3c}
+  .tab[aria-selected="true"]{background:var(--ink); color:#1a1511; border-color:var(--ink); font-weight:600}
+
+  .say{background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--uno);
+       padding:12px 15px; border-radius:3px; margin:0 0 6px; font-size:.93rem; min-height:46px}
+  .say .big{font-family:var(--serif); font-size:1.18rem; color:var(--ink); margin-right:4px}
+  .say .note{color:var(--ink-dim); font-size:.9rem}
+  .pista{font-size:.78rem; color:var(--ink-soft); margin:0 0 18px; padding-left:3px}
+
+  .rotulo{display:flex; align-items:baseline; gap:9px; margin:22px 0 7px}
+  .rotulo h2{font-family:var(--serif); font-size:1.05rem; margin:0; font-weight:600; color:var(--ink)}
+  .rotulo span{font-size:.78rem; color:var(--ink-soft)}
+
+  .scroll{overflow-x:auto; -webkit-overflow-scrolling:touch; margin:0 -16px; padding:0 16px 6px}
+
+  /* ---------- teclado ---------- */
+  .kb-box{min-width:calc(var(--kw) * 15 + 2px); position:relative}
+  .tiras{height:20px; position:relative; margin-bottom:5px}
+  .tira{position:absolute; top:0; height:18px; display:flex; align-items:center; justify-content:center;
+        font-size:.63rem; letter-spacing:.08em; border-radius:2px; color:#15120f; font-weight:700;
+        opacity:0; transition:opacity .18s}
+  .tiras.on .tira{opacity:1}
+  .tira.t{background:#8f8578}
+  .tira.s{background:var(--uno)}
+  .kb{position:relative; height:138px; display:flex; user-select:none}
+  .wk{width:var(--kw); flex:0 0 var(--kw); position:relative; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#fbf5ea,#e3d8c8); border-right:1px solid #a89982;
+      border-radius:0 0 5px 5px; box-shadow:inset 0 -2px 0 rgba(0,0,0,.08)}
+  .wk:first-child{border-left:1px solid #a89982}
+  .wk:hover{background:linear-gradient(#fffdf7,#ebe1d2)}
+  .wk .nm{position:absolute; bottom:7px; left:0; right:0; text-align:center; font-size:.66rem; color:#8b7c66; font-weight:600}
+  .bk{position:absolute; top:0; height:60%; z-index:3; cursor:pointer; border:0; padding:0;
+      background:linear-gradient(#3a322b,#120f0c); border-radius:0 0 4px 4px;
+      box-shadow:0 3px 5px rgba(0,0,0,.5)}
+  .bk:hover{background:linear-gradient(#4d4238,#1b1612)}
+  .bk .nm{position:absolute; bottom:5px; left:0; right:0; text-align:center; font-size:.58rem; color:#cdbfa8; opacity:0}
+  .bk.on .nm, .bk.ghost .nm{opacity:1}
+  .marca{position:absolute; left:50%; transform:translateX(-50%); z-index:4;
+         width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+         font-size:.64rem; font-weight:700; color:#15120f; opacity:0; transition:.14s}
+  .wk .marca{bottom:26px}
+  .bk .marca{bottom:24px; width:19px; height:19px; font-size:.58rem}
+  .on .marca{opacity:1}
+  .ghost .marca{opacity:.5; transform:translateX(-50%) scale(.84)}
+
+  /* ---------- mástil ---------- */
+  .neck-box{min-width:620px}
+  .fretnums{display:grid; grid-template-columns:44px repeat(12,1fr); margin-bottom:4px}
+  .fretnums span{text-align:center; font-size:.71rem; color:#998c7c; font-variant-numeric:tabular-nums}
+  .fretnums span.mark{color:#c3b19a; font-weight:600}
+  .neck{display:grid; grid-template-columns:44px repeat(12,1fr);
+        background:linear-gradient(177deg,var(--wood-a),var(--wood-b));
+        border-radius:4px 7px 7px 4px; overflow:hidden;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.45)}
+  .cell{position:relative; height:var(--ch,42px); border:0; background:transparent; cursor:pointer; padding:0;
+        display:flex; align-items:center; justify-content:center; border-right:1px solid rgba(185,161,135,.38)}
+  .cell[data-f="0"]{background:rgba(0,0,0,.28); border-right:4px solid #cfc3b0}
+  .cell:nth-child(13n){border-right:0}
+  .cell::before{content:""; position:absolute; left:0; right:0; top:50%; height:var(--th,2px);
+        background:linear-gradient(#ded5c7,#8c8176); transform:translateY(-50%); opacity:.75; pointer-events:none}
+  .cell.r0{--th:1.4px}
+  .dot{position:relative; z-index:2; width:26px; height:26px; border-radius:50%;
+       display:flex; align-items:center; justify-content:center; font-size:.63rem; font-weight:700;
+       color:#15120f; opacity:0; transform:scale(.6); transition:.13s; line-height:1}
+  .cell.on .dot{opacity:1; transform:scale(1)}
+  .cell.ghost .dot{opacity:.5; transform:scale(.8)}
+  .cell:hover .dot{opacity:.85; transform:scale(.92)}
+
+  .c-uno{background:var(--uno)} .c-dos{background:var(--dos)}
+  .c-terc{background:var(--terc)} .c-neutro{background:var(--neutro)}
+
+  .hint{font-size:.76rem; color:var(--ink-soft); margin:7px 0 0}
+
+  /* ---------- ficha ---------- */
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:4px;
+        padding:16px 17px; margin-top:22px; transform:rotate(-.3deg)}
+  .card h3{font-family:var(--serif); font-size:1.3rem; margin:0 0 3px; font-weight:600}
+  .card .sub{font-size:.78rem; color:var(--ink-dim); letter-spacing:.06em; text-transform:uppercase; margin:0 0 11px}
+  .card p{margin:0 0 9px; font-size:.93rem}
+  .card p:last-child{margin-bottom:0}
+  .card .nota-pie{border-top:1px dashed var(--line); padding-top:11px; margin-top:12px; color:#d8cbb8; font-size:.92rem}
+  .row{display:flex; gap:7px; flex-wrap:wrap; align-items:center; margin:16px 0 0}
+  .btn{font-size:.84rem; background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+       border-radius:4px; padding:8px 13px; cursor:pointer; font-family:inherit}
+  .btn:hover{border-color:#6a5949}
+  .btn[aria-pressed="true"]{background:var(--ink); color:#1a1511; font-weight:600; border-color:var(--ink)}
+  .ruta{margin-top:40px; border-top:1px solid var(--line); padding-top:18px}
+  .ruta h4{font-family:var(--serif); font-size:1rem; margin:0 0 10px; font-weight:600}
+  .ruta ol{margin:0; padding-left:20px; font-size:.88rem; color:var(--ink-dim)}
+  .ruta li{margin-bottom:5px}
+  .ruta li b{color:var(--ink)}
+  .ruta li.hoy{color:var(--ink)}
+  footer{margin-top:34px; font-size:.78rem; color:var(--ink-soft)}
+
+  /* ---------- instrumento elegido (R0) ---------- */
+  .instr-bar{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;
+             font-size:.82rem; color:var(--ink-soft); margin:0 0 20px; padding-bottom:10px; border-bottom:1px dashed var(--line)}
+  .instr-bar b{color:var(--ink); font-weight:600}
+  .instr-bar a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px; padding:6px 2px}
+  .instr-bar a:hover{color:var(--ink)}
+  .tiras-m{height:20px; position:relative; margin-top:5px}
+  .tiras-m.on .tira{opacity:1}
+  .guitarra .neck{--ch:36px}
+  .guitarra .dot{width:24px; height:24px}
+</style>
+<link rel="stylesheet" href="../comun/curso.css">
+<script src="https://cdn.jsdelivr.net/npm/vexflow@4.2.3/build/cjs/vexflow.js" onerror="window.__noVex=true"></script>
+<style>
+  /* ---------- propio de «Repeticiones, dinámica y tempo» ---------- */
+  .partitura{background:#f4ece0; border-radius:3px; box-shadow:0 2px 10px rgba(0,0,0,.35); overflow-x:auto; transform:rotate(-.2deg); min-height:40px}
+  .partitura svg{display:block}
+  .staff-fallback{padding:14px; color:#6b5f52; font-size:.85rem; margin:0}
+  .compases{display:grid; grid-template-columns:repeat(var(--n,4), minmax(0,1fr)); gap:6px; margin:14px 0 4px}
+  .compases button{font:inherit; font-size:1.1rem; font-weight:700; color:var(--ink); background:var(--panel2); border:1px solid var(--line); border-radius:4px; padding:12px 0 8px; cursor:pointer; touch-action:manipulation; transition:background .1s, transform .1s}
+  .compases button small{display:block; font-size:.66rem; font-weight:500; color:var(--ink-soft); margin-top:2px}
+  .compases button:hover{border-color:#6a5949}
+  .compases button.on{background:var(--ink); color:#1a1511; transform:translateY(-2px)}
+  .compases button.on small{color:#4a3f35}
+  .recorrido{display:flex; flex-wrap:wrap; gap:5px; align-items:center; min-height:38px; margin:10px 0 0; padding:7px 9px; border:1px dashed var(--line); border-radius:4px; font-size:.86rem; color:var(--ink-soft)}
+  .recorrido b{display:inline-grid; place-items:center; min-width:28px; height:28px; padding:0 6px; border-radius:3px; background:var(--panel2); border:1px solid var(--line); color:var(--ink); font-size:.95rem}
+  .recorrido b.ok{border-color:#7fbf6a} .recorrido b.no{border-color:#d0786a; background:#2a1d1b}
+  .recorrido b.on{background:var(--ink); color:#1a1511}
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 4px}
+  .chips .btn{min-width:62px}
+  .chips .btn i{display:block; font-family:var(--serif); font-style:italic; font-weight:700; font-size:1.15rem}
+  .chips .btn small{display:block; font-size:.68rem; color:var(--ink-soft)}
+  .chips .btn[aria-pressed="true"] small{color:#4a3f35}
+  .opciones{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0}
+  .opciones .btn{min-width:54px}
+  .grande{font-size:1.02rem; padding:16px 20px; min-width:150px}
+  .medidor{display:flex; align-items:flex-end; gap:3px; height:46px; margin:12px 0 2px}
+  .medidor i{flex:1; background:#3a3029; border-radius:2px 2px 0 0; transition:background .08s}
+  .medidor i.on{background:var(--terc)}
+  .pulso-vis{display:flex; gap:8px; align-items:center; margin:12px 0 4px; font-size:.86rem; color:var(--ink-dim)}
+  .pulso-vis i{width:22px; height:22px; border-radius:50%; background:#3a3029; border:1px solid #5a4a3c; transition:background .05s, transform .05s}
+  .pulso-vis i.on{background:var(--uno); transform:scale(1.2)}
+  .pulso-vis b{font-size:1.4rem; color:var(--ink); font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="instr-bar"><span>Instrumento: <b id="instr-nombre"></b></span> <a id="instr-cambiar" href="../index.html">Cambiar instrumento</a></p>
+
+  <header>
+    <p class="kicker" id="kicker"></p>
+    <h1>Repeticiones, dinámica y tempo</h1>
+    <svg class="squiggle" viewBox="0 0 150 7" fill="none" aria-hidden="true">
+      <path d="M1 4.1c14-2.6 25 2 40-.5 14-2.3 24 1.9 38 .6 15-1.4 22 2.1 36-.4 10-1.7 19 .6 33 .9"
+            stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <p class="intro">Una partitura no siempre se lee de corrido: hay signos que mandan <b>repetir</b> o <b>saltar</b> a otra parte. Otros dicen <b>cuán fuerte</b> tocar, <b>a qué velocidad</b> y cómo adornar algunas notas. Aquí aprendes a leerlos y a escuchar la diferencia.</p>
+    <p class="proposito" id="proposito"></p>
+  </header>
+
+  <nav role="tablist">
+    <button class="tab" role="tab" data-paso="repetir" aria-selected="true">Repetir</button>
+    <button class="tab" role="tab" data-paso="saltos" aria-selected="false">Saltar (D.C. y D.S.)</button>
+    <button class="tab" role="tab" data-paso="dinamica" aria-selected="false">Fuerte y suave</button>
+    <button class="tab" role="tab" data-paso="tempo" aria-selected="false">Tempo</button>
+    <button class="tab" role="tab" data-paso="adornos" aria-selected="false">Adornos</button>
+  </nav>
+
+  <p class="say" id="say"></p>
+  <p class="pista" id="pista"></p>
+
+  <div class="partitura" id="partitura" hidden></div>
+  <div id="zona"></div>
+
+  <div class="row" id="botones">
+    <button class="btn" id="tgl-sonido" aria-pressed="true">Sonido</button>
+    <button class="btn grande" id="btn-oir">▶ Escuchar</button>
+  </div>
+
+  <div id="card-slot"></div>
+
+  <section class="practica" id="practica" data-leccion="R14" hidden></section>
+
+  <div class="ruta">
+    <h4>Por dónde va el curso</h4>
+    <ol id="ruta"></ol>
+    <div class="nav-lecc" id="nav-lecc"></div>
+  </div>
+
+  <footer id="pie">Los ejemplos usan solo Do, Re, Mi, Fa y Sol, las notas de la lección del pentagrama, para que puedas tocarlos.</footer>
+</div>
+
+<script src="../comun/instrumento.js"></script>
+<script src="../comun/sonido.js"></script>
+<script src="../comun/curso.js"></script>
+<script src="../comun/practica.js"></script>
+<script src="../comun/practica-lecciones.js"></script>
+<script>
+/* ===== instrumento elegido (R0) ===== */
+const AQUI = 'prototipos/u3-signos.html';
+const INSTR = Instrumento.exigir('../', AQUI);
+const CONF = INSTR ? Instrumento.LISTA[INSTR] : Instrumento.LISTA.bajo;
+if(INSTR) Sonido.configurar(INSTR);
+
+/* Clave y altura según el instrumento. La guitarra y el bajo se escriben una
+   octava más agudos de lo que suenan (como en la lección del pentagrama). */
+const CLAVE = INSTR === 'bajo' ? 'bass' : 'treble';
+const OCT_ESCRITA = INSTR === 'bajo' ? 3 : 4;                 // Do escrito: c/3 o c/4
+const DO_MIDI = INSTR === 'bajo' ? 36 : INSTR === 'guitarra' ? 48 : 60;
+
+/* ===== notas =====
+   Una nota es [nombre, figura, extras]: nombre do re mi fa sol la si do2;
+   figura q (negra), h (blanca), w (redonda), 8 (corchea);
+   extras: st (staccato), ac (acento), fe (calderón), tr (trino),
+           dyn ('pp'…'ff', escrito debajo), cresc / dim (regulador que empieza aquí y sigue hasta fin). */
+const NOTA = {do:[0,'c',0], re:[2,'d',0], mi:[4,'e',0], fa:[5,'f',0], sol:[7,'g',0], la:[9,'a',0], si:[11,'b',0], do2:[12,'c',1]};
+const TIEMPOS = {q:1, h:2, w:4, '8':.5};
+const n = (nom, fig, ex) => Object.assign({nom, fig}, ex || {});
+const negras = (...ns) => ns.map(x=> n(x, 'q'));
+const VOL = {pp:.12, p:.2, mp:.3, mf:.42, f:.62, ff:.85};
+
+/* Compases que se usan en los ejemplos. */
+const M = {
+  A: negras('do','re','mi','fa'),
+  B: [n('sol','h'), n('mi','h')],
+  C: negras('fa','mi','re','do'),
+  D: [n('do','w')],
+  E: negras('mi','fa','sol','sol'),
+};
+
+/* ===== recorridos con signos =====
+   Cada compás: {l: letra, m: notas, beg:'rep', end:'rep'|'fin', volta:'1.'|'2.', segno, coda, fine, toCoda, texto:'D.C. al Fine'}.
+   orden: la lista de letras en el orden en que suenan. */
+const RECORRIDOS = {
+  repetir:[
+    {compases:[{l:'A', m:M.A, beg:'rep'}, {l:'B', m:M.B, end:'rep'}], orden:'ABAB',
+     consigna:'Los dos puntos junto a las barras dobles son una <b>barra de repetición</b> (repeat sign): lo que está entre ellas se toca dos veces.',
+     explica:'Al llegar a la barra con puntos del final de B, vuelves a la barra con puntos del inicio de A y tocas otra vez A y B.'},
+    {compases:[{l:'A', m:M.A}, {l:'B', m:M.E, beg:'rep'}, {l:'C', m:M.C, end:'rep'}, {l:'D', m:M.D, end:'fin'}], orden:'ABCBCD',
+     consigna:'Ahora la repetición empieza en B. Mira bien dónde están los dos puntos.',
+     explica:'A suena una vez. Después B y C se repiten, porque están entre las barras con puntos, y al final suena D.'},
+    {compases:[{l:'A', m:M.A, beg:'rep'}, {l:'B', m:M.E}, {l:'C', m:M.B, volta:'1.', end:'rep'}, {l:'D', m:M.D, volta:'2.', end:'fin'}], orden:'ABCABD',
+     consigna:'Los corchetes con «1.» y «2.» son las <b>casillas</b> (first and second ending): la primera vez tocas la 1, la segunda vez te la saltas y tocas la 2.',
+     explica:'Primera vuelta: A, B y la casilla 1 (C). Al repetir: A, B, te saltas la casilla 1 y tocas la casilla 2 (D).'},
+  ],
+  saltos:[
+    {compases:[{l:'A', m:M.A}, {l:'B', m:M.B, fine:true}, {l:'C', m:M.E}, {l:'D', m:M.C, texto:'D.C. al Fine', end:'fin'}], orden:'ABCDAB',
+     consigna:'<b>D.C. al Fine</b> (da capo al fine) quiere decir «vuelve al principio y termina donde dice <b>Fine</b>».',
+     explica:'Tocas A, B, C y D. En D dice D.C.: vuelves al principio (A) y terminas en B, donde dice Fine.'},
+    {compases:[{l:'A', m:M.A}, {l:'B', m:M.E, segno:true}, {l:'C', m:M.B, fine:true}, {l:'D', m:M.C, texto:'D.S. al Fine', end:'fin'}], orden:'ABCDBC',
+     consigna:'El <b>segno</b> es el signo de la S cruzada. <b>D.S. al Fine</b> (dal segno al fine): «vuelve al segno y termina en Fine».',
+     explica:'Tocas A, B, C y D. D.S. te manda al segno, que está en B: tocas B y C, y terminas ahí porque C dice Fine.'},
+    {compases:[{l:'A', m:M.A, segno:true}, {l:'B', m:M.E, toCoda:true}, {l:'C', m:M.C, texto:'D.S. al Coda'}, {l:'D', m:M.D, coda:true, end:'fin'}], orden:'ABCABD',
+     consigna:'La <b>coda</b> (el círculo con una cruz) es el final. <b>D.S. al Coda</b>: vuelve al segno y, donde dice «To Coda», salta a la coda.',
+     explica:'Tocas A, B y C. D.S. te manda al segno (A). Tocas A y B; en B dice «To Coda», así que saltas directo a la coda (D).'},
+  ],
+};
+
+/* ===== estado ===== */
+let paso = 'repetir', etapa = 0, intentos = 0, huboGesto = false;
+let actual = null;          // {compases, orden} que suena con «Escuchar»
+let elegido = [];           // recorrido que arma el alumno
+let timers = [], metroIv = null;
+const NEGRA_BPM = 96;
+const $ = id => document.getElementById(id);
+function say(h){ $('say').innerHTML = h; }
+function pista(t){ $('pista').textContent = t || ''; }
+function card(h){ $('card-slot').innerHTML = h ? `<div class="card">${h}</div>` : ''; }
+function zona(h){ $('zona').innerHTML = h || ''; }
+const ing = t => `<span style="color:var(--ink-dim);font-size:1rem">${t}</span>`;
+function cortar(){
+  timers.forEach(clearTimeout); timers = [];
+  if(metroIv){ clearInterval(metroIv); metroIv = null; }
+  document.querySelectorAll('.compases button.on, .recorrido b.on, .pulso-vis i.on').forEach(e=> e.classList.remove('on'));
+  Sonido.pararTodo(); Practica.cortar && Practica.cortar();
+}
+const later = (fn, s) => timers.push(setTimeout(fn, s * 1000));
+
+/* ===== sonido de una lista de compases ===== */
+function midiDe(nom){ return DO_MIDI + NOTA[nom][0]; }
+/* Nota de arriba, dentro de la escala de Do, para el trino. */
+const ESC = [0,2,4,5,7,9,11,12,14];
+function arriba(semi){ const i = ESC.indexOf(semi); return i >= 0 ? ESC[i+1] : semi + 2; }
+/* Toca una lista de notas desde t0; devuelve el instante final. */
+function tocarNotas(notas, t0, bpm, volBase, opts){
+  opts = opts || {};
+  const pulso = 60 / bpm;
+  let t = t0, vol = volBase;
+  const total = notas.length;
+  notas.forEach((x, i)=>{
+    if(x.dyn) vol = VOL[x.dyn];
+    let v = vol;
+    if(opts.regulador){ const [a, b] = opts.regulador; v = a + (b - a) * (i / Math.max(1, total - 1)); }
+    if(x.ac) v = Math.min(1, v * 1.7);
+    let d = TIEMPOS[x.fig] * pulso;
+    if(x.fe) d *= 2.2;
+    const m = midiDe(x.nom);
+    if(x.tr){
+      const sup = DO_MIDI + arriba(NOTA[x.nom][0]), k = Math.max(4, Math.round(d / .085));
+      for(let j=0;j<k;j++) Sonido.toca(j % 2 ? sup : m, t + j * d / k, d / k * 1.3, v * .85);
+    }else{
+      Sonido.toca(m, t, x.st ? Math.min(.16, d * .3) : d * 1.02, v);
+    }
+    t += d;
+  });
+  return t;
+}
+/* Recorrido: toca los compases en el orden indicado e ilumina cada uno. */
+function reproducir(rec, opts){
+  cortar();
+  opts = opts || {};
+  const porLetra = {}; rec.compases.forEach((c,i)=> porLetra[c.l] = i);
+  let t = .08, vol = VOL.mf;
+  const orden = opts.orden || rec.orden;
+  orden.split('').forEach((l, k)=>{
+    const c = rec.compases[porLetra[l]]; if(!c) return;
+    const t0 = t;
+    later(()=>{
+      document.querySelectorAll('.compases button').forEach((b, i)=> b.classList.toggle('on', i === porLetra[l]));
+      document.querySelectorAll('.recorrido b').forEach((b, i)=> b.classList.toggle('on', i === k));
+    }, t0);
+    t = tocarNotas(c.m, t, opts.bpm || NEGRA_BPM, c.vol || vol, {regulador: c.regulador});
+  });
+  later(()=> document.querySelectorAll('.compases button.on, .recorrido b.on').forEach(e=> e.classList.remove('on')), t + .2);
+  return t;
+}
+
+/* ===== partitura (VexFlow) ===== */
+const INK = '#2b2319';
+function hayVex(){ return !window.__noVex && typeof Vex !== 'undefined' && Vex.Flow; }
+function clave(nom){ const [, letra, oct] = NOTA[nom]; return `${letra}/${OCT_ESCRITA + oct}`; }
+function dibujar(div, compases, opts){
+  opts = opts || {};
+  div.innerHTML = '';
+  if(!hayVex()){ div.innerHTML = '<p class="staff-fallback">No se pudo cargar el pentagrama. Revisa la conexión a internet y recarga la página.</p>'; return; }
+  const VF = Vex.Flow;
+  const ancho = Math.max(280, Math.min(div.clientWidth || 340, 720));
+  const porFila = (ancho < 520 && compases.length > 2) ? 2 : compases.length;
+  const filas = Math.ceil(compases.length / porFila);
+  const altoFila = 136;
+  try{
+    const r = new VF.Renderer(div, VF.Renderer.Backends.SVG);
+    r.resize(ancho, filas * altoFila + 14);
+    const ctx = r.getContext(); ctx.setFillStyle(INK); ctx.setStrokeStyle(INK);
+    const extra = 44, w = (ancho - 16 - extra) / porFila;
+    const R = VF.Repetition.type;
+    const todas = [];
+    compases.forEach((c, i)=>{
+      const col = i % porFila, fila = Math.floor(i / porFila);
+      const x = 8 + col * w + (col ? extra : 0), y = 28 + fila * altoFila;
+      const st = new VF.Stave(x, y, w + (col ? 0 : extra));
+      if(col === 0) st.addClef(CLAVE);
+      if(i === 0 && opts.compas !== false) st.addTimeSignature('4/4');
+      if(c.beg === 'rep') st.setBegBarType(VF.Barline.type.REPEAT_BEGIN);
+      if(c.end === 'rep') st.setEndBarType(VF.Barline.type.REPEAT_END);
+      else if(c.end === 'fin') st.setEndBarType(VF.Barline.type.END);
+      if(c.volta) st.setVoltaType(c.end === 'rep' || c.volta === '1.' ? VF.Volta.type.BEGIN_END : VF.Volta.type.BEGIN, c.volta, -8);
+      if(c.segno) st.setRepetitionType(R.SEGNO_LEFT, -6);
+      if(c.coda) st.setRepetitionType(R.CODA_LEFT, -6);
+      st.setContext(ctx).draw();
+      /* Textos de salto, alineados a la derecha sobre el final del compás. */
+      const der = c.texto || (c.fine ? 'Fine' : c.toCoda ? 'To Coda ⊕' : '');
+      if(der){
+        ctx.save(); ctx.setFont('Georgia', 13, 'bold', 'italic');
+        const wt = ctx.measureText(der).width;
+        ctx.fillText(der, st.getX() + st.getWidth() - wt - 4, st.getYForLine(0) - 8); ctx.restore();
+      }
+      if(opts.letras !== false){
+        ctx.save(); ctx.setFont('Arial', 11, 'bold'); ctx.fillText(c.l, x + (col ? 6 : extra + 4), y + 100); ctx.restore();
+      }
+      const notas = c.m.map(t=>{
+        const sn = new VF.StaveNote({keys:[clave(t.nom)], duration:t.fig, clef:CLAVE, auto_stem:true});
+        if(t.st) sn.addModifier(new VF.Articulation('a.').setPosition(VF.Modifier.Position.BELOW), 0);
+        if(t.ac) sn.addModifier(new VF.Articulation('a>').setPosition(VF.Modifier.Position.ABOVE), 0);
+        if(t.fe) sn.addModifier(new VF.Articulation('a@a').setPosition(VF.Modifier.Position.ABOVE), 0);
+        if(t.tr) sn.addModifier(new VF.Ornament('tr'), 0);
+        todas.push({sn, t, st});
+        return sn;
+      });
+      const v = new VF.Voice({num_beats:4, beat_value:4}).setMode(VF.Voice.Mode.SOFT);
+      v.addTickables(notas);
+      new VF.Formatter().joinVoices([v]).format([v], st.getNoteEndX() - st.getNoteStartX() - 12);
+      v.draw(ctx, st);
+      const vigas = VF.Beam.generateBeams(notas.filter((_, k)=> c.m[k].fig === '8'));
+      vigas.forEach(b=> b.setContext(ctx).draw());
+    });
+    /* Dinámicas debajo del pentagrama, y reguladores (crescendo / diminuendo)
+       desde la nota marcada hasta la última de su misma línea. */
+    const bajoDe = st => st.getYForLine(4) + 34;
+    todas.forEach((o, i)=>{
+      const x0 = o.sn.getAbsoluteX();
+      if(o.t.dyn){
+        ctx.save(); ctx.setFont('Georgia', 17, 'bold', 'italic'); ctx.fillText(o.t.dyn, x0 - 4, bajoDe(o.st)); ctx.restore();
+      }
+      if(o.t.cresc || o.t.dim){
+        const fila = todas.filter(z=> z.st.getY() === o.st.getY());
+        const x1 = fila[fila.length - 1].sn.getAbsoluteX() + 14, xa = x0 + (o.t.dyn ? 24 : 0), y = bajoDe(o.st) - 6;
+        const [abre, cierra] = o.t.cresc ? [xa, x1] : [x1, xa];
+        ctx.beginPath(); ctx.moveTo(cierra, y - 6); ctx.lineTo(abre, y); ctx.lineTo(cierra, y + 6); ctx.setLineWidth(1.3); ctx.stroke();
+      }
+    });
+  }catch(e){ console.warn(e); div.innerHTML = '<p class="staff-fallback">No se pudo dibujar el pentagrama.</p>'; }
+}
+function mostrar(compases, opts){ const d = $('partitura'); d.hidden = false; dibujar(d, compases, opts); }
+function sinPartitura(){ const d = $('partitura'); d.hidden = true; d.innerHTML = ''; }
+
+/* ===== 1 y 2 · repetir y saltar: el alumno arma el orden ===== */
+function pintarRecorrido(){
+  const lista = RECORRIDOS[paso], rec = lista[etapa];
+  actual = rec; elegido = []; intentos = 0;
+  mostrar(rec.compases);
+  say(`<span class="big">${etapa + 1} de ${lista.length}. ¿En qué orden suenan los compases?</span> <span class="note">${rec.consigna}</span>`);
+  pista('Toca las letras en el orden en que se tocan los compases. Puedes escuchar el ejemplo cuantas veces quieras.');
+  zona(`<div class="compases" style="--n:${rec.compases.length}">${rec.compases.map((c,i)=> `<button type="button" data-i="${i}">${c.l}<small>compás</small></button>`).join('')}</div>
+    <div class="recorrido" id="mi-orden"><span>Tu recorrido:</span></div>
+    <div class="opciones"><button class="btn" id="b-borrar" type="button">Borrar</button><button class="btn" id="b-listo" type="button">Comprobar</button></div>`);
+  card('');
+  document.querySelectorAll('.compases button').forEach(b=> b.addEventListener('click', ()=>{
+    huboGesto = true;
+    const c = rec.compases[+b.dataset.i];
+    if(elegido.length >= 10) return;
+    elegido.push(c.l);
+    cortar(); tocarNotas(c.m, .03, NEGRA_BPM, VOL.mf);
+    pintarElegido();
+  }));
+  $('b-borrar').addEventListener('click', ()=>{ elegido = []; pintarElegido(); });
+  $('b-listo').addEventListener('click', comprobar);
+}
+function pintarElegido(marcas){
+  $('mi-orden').innerHTML = '<span>Tu recorrido:</span>' + elegido.map((l,i)=> `<b class="${marcas ? marcas[i] : ''}">${l}</b>`).join('');
+}
+function comprobar(){
+  const rec = actual, mio = elegido.join('');
+  if(!mio){ say(`<span class="big">Primero arma el recorrido.</span> <span class="note">Toca las letras de los compases en orden.</span>`); return; }
+  const marcas = elegido.map((l,i)=> rec.orden[i] === l ? 'ok' : 'no');
+  if(mio === rec.orden){
+    Logro.bien({primera: intentos === 0});
+    pintarElegido(marcas);
+    say(`<span class="big">Exacto: ${rec.orden.split('').join(' → ')}.</span> <span class="note">${rec.explica}</span>`);
+    reproducir(rec);
+    const ult = etapa === RECORRIDOS[paso].length - 1;
+    card(cartaRecorrido(rec) + `<div class="opciones"><button class="btn" id="b-sig" type="button">${ult ? (paso === 'repetir' ? 'Siguiente: saltar →' : 'Siguiente: fuerte y suave →') : 'Siguiente ejemplo →'}</button></div>`);
+    $('b-sig').addEventListener('click', ()=>{
+      if(!ult){ etapa++; pintarRecorrido(); }
+      else setPaso(paso === 'repetir' ? 'saltos' : 'dinamica');
+    });
+  }else{
+    intentos++; Logro.mal();
+    pintarElegido(marcas);
+    const k = marcas.indexOf('no');
+    const txt = k === -1 ? `Vas bien, pero ${mio.length < rec.orden.length ? 'faltan compases: el recorrido sigue' : 'sobran compases'}.`
+                         : `El compás ${k + 1} de tu recorrido no va ahí.`;
+    say(`<span class="big">Todavía no.</span> <span class="note">${txt} Escucha el ejemplo y sigue las letras que se iluminan.</span>`);
+  }
+}
+function cartaRecorrido(rec){
+  if(paso === 'repetir' && etapa === 0) return `<h3>Barra de repetición ${ing('repeat sign')}</h3><p class="sub">lo de adentro se toca dos veces</p>
+    <p>La barra que <b>abre</b> tiene los puntos a la derecha; la que <b>cierra</b>, a la izquierda. Si no hay barra que abra, se vuelve al principio.</p>
+    <p class="nota-pie">Sirve para no escribir dos veces lo mismo: la partitura queda más corta y se lee más rápido.</p>`;
+  if(paso === 'repetir' && etapa === 2) return `<h3>Casillas 1 y 2 ${ing('first and second ending')}</h3><p class="sub">el final cambia en la repetición</p>
+    <p>Son muy comunes en canciones: la estrofa se repite igual, pero termina distinto la segunda vez.</p>`;
+  if(paso === 'saltos' && etapa === 0) return `<h3>D.C. y Fine ${ing('da capo · fine')}</h3><p class="sub">«desde la cabeza» · «fin»</p>
+    <p><b>D.C.</b> viene del italiano <i>da capo</i>, «desde la cabeza»: vuelve al principio. <b>Fine</b> es «fin»: solo cuenta en la vuelta.</p>`;
+  if(paso === 'saltos' && etapa === 2) return `<h3>Segno y coda ${ing('dal segno · coda')}</h3><p class="sub">«desde el signo» · «cola»</p>
+    <p><b>D.S.</b>, <i>dal segno</i>, manda al signo en vez del principio. La <b>coda</b> («cola») es un final aparte, al que se salta en la vuelta.</p>
+    <p class="nota-pie">Con estos signos una canción entera cabe en una página. Para seguirlos, ubica primero dónde están el segno, el Fine y la coda antes de empezar a tocar.</p>`;
+  return '';
+}
+
+/* ===== 3 · dinámica ===== */
+const DINAMICAS = [['pp','pianissimo','muy suave'],['p','piano','suave'],['mp','mezzo piano','medio suave'],['mf','mezzo forte','medio fuerte'],['f','forte','fuerte'],['ff','fortissimo','muy fuerte']];
+let etapaDin = 0, ejDin = null;
+const FRASE = () => M.A.concat(M.E);
+function pintarDinamica(){
+  actual = null; etapaDin = 0; intentos = 0;
+  mostrar([{l:'', m:M.A.map((x,i)=> i===0 ? Object.assign({}, x, {dyn:'p'}) : x)}, {l:'', m:M.E.map((x,i)=> i===0 ? Object.assign({}, x, {dyn:'f'}) : x)}], {letras:false});
+  say(`<span class="big">Toca cada signo para escuchar su volumen.</span> <span class="note">Las letras debajo del pentagrama dicen cuán fuerte tocar. Vienen del italiano: <b>piano</b> es suave y <b>forte</b> es fuerte.</span>`);
+  pista('Arriba, la misma frase: el primer compás en p (suave) y el segundo en f (fuerte). Dale a «Escuchar».');
+  zona(`<div class="chips">${DINAMICAS.map(([s,,es])=> `<button class="btn" type="button" data-d="${s}"><i>${s}</i><small>${es}</small></button>`).join('')}</div>
+        <div class="medidor" id="medidor">${DINAMICAS.map((_, j)=> `<i style="height:${14 + j * 16}%"></i>`).join('')}</div>
+        <div class="opciones"><button class="btn" id="b-prueba" type="button">Probar el oído →</button></div>`);
+  card(`<h3>Dinámica ${ing('dynamics')}</h3><p class="sub">de pp (muy suave) a ff (muy fuerte)</p>
+    <p>Van de más suave a más fuerte: <b>pp, p, mp, mf, f, ff</b>. La «m» es <i>mezzo</i>, «medio».</p>
+    <p>El signo vale desde donde aparece hasta que aparezca otro.</p>`);
+  actual = {compases:[{l:'1', m:[Object.assign({}, M.A[0], {dyn:'p'})].concat(M.A.slice(1))}, {l:'2', m:[Object.assign({}, M.E[0], {dyn:'f'})].concat(M.E.slice(1))}], orden:'12'};
+  document.querySelectorAll('[data-d]').forEach(b=> b.addEventListener('click', ()=>{
+    huboGesto = true; cortar();
+    document.querySelectorAll('[data-d]').forEach(x=> x.setAttribute('aria-pressed', String(x === b)));
+    const k = DINAMICAS.findIndex(d=> d[0] === b.dataset.d);
+    document.querySelectorAll('#medidor i').forEach((i, j)=> i.classList.toggle('on', j <= k));
+    tocarNotas(M.A, .05, NEGRA_BPM, VOL[b.dataset.d]);
+  }));
+  $('b-prueba').addEventListener('click', ()=>{ huboGesto = true; nuevaDin(); });
+}
+const PREG_DIN = [
+  {v:'cresc', t:'Crescendo: cada vez más fuerte', reg:[VOL.pp, VOL.ff], marca:{dyn:'pp', cresc:true}},
+  {v:'dim',   t:'Diminuendo: cada vez más suave', reg:[VOL.ff, VOL.pp], marca:{dyn:'ff', dim:true}},
+  {v:'igual', t:'Siempre igual', reg:[VOL.mf, VOL.mf], marca:{dyn:'mf'}},
+];
+function nuevaDin(){
+  cortar(); intentos = 0;
+  let k; do{ k = Math.floor(Math.random() * PREG_DIN.length); }while(ejDin && PREG_DIN[k] === ejDin);
+  ejDin = PREG_DIN[k];
+  sinPartitura();
+  actual = {compases:[{l:'1', m:FRASE(), regulador:ejDin.reg}], orden:'1'};
+  say(`<span class="big">Escucha: ¿cómo cambia el volumen?</span> <span class="note">Pregunta ${etapaDin + 1} de 3.</span>`);
+  pista('La partitura está oculta: decide solo con el oído.');
+  zona(`<div class="opciones">${PREG_DIN.map(o=> `<button class="btn" type="button" data-r="${o.v}">${o.t}</button>`).join('')}</div>`);
+  card('');
+  document.querySelectorAll('[data-r]').forEach(b=> b.addEventListener('click', ()=> responderDin(b.dataset.r)));
+  later(()=> reproducir(actual), .25);
+}
+function responderDin(r){
+  if(r !== ejDin.v){ intentos++; Logro.mal(); say(`<span class="big">Escúchalo otra vez.</span> <span class="note">Fíjate en la primera nota y en la última: ¿cuál suena más fuerte?</span>`); reproducir(actual); return; }
+  Logro.bien({primera: intentos === 0}); pista('');
+  const m = FRASE().map((x,i)=> i===0 ? Object.assign({}, x, ejDin.marca) : x);
+  mostrar([{l:'', m:m.slice(0,4)}, {l:'', m:m.slice(4)}], {letras:false});
+  say(`<span class="big">${ejDin.t}.</span> <span class="note">${ejDin.v === 'igual' ? 'Todo en mf: el volumen no cambia.' : `Así se escribe: el <b>regulador</b> (hairpin), la «${ejDin.v === 'cresc' ? '<' : '>'}» larga debajo del pentagrama, ${ejDin.v === 'cresc' ? 'se abre: el sonido crece' : 'se cierra: el sonido se apaga'}.`}</span>`);
+  etapaDin++;
+  zona(`<div class="opciones"><button class="btn" id="b-sig" type="button">${etapaDin < 3 ? 'Otra →' : 'Siguiente: tempo →'}</button></div>`);
+  $('b-sig').addEventListener('click', ()=> etapaDin < 3 ? nuevaDin() : setPaso('tempo'));
+}
+
+/* ===== 4 · tempo ===== */
+const TEMPOS = [['Largo','muy lento',50],['Adagio','lento',66],['Andante','al paso',84],['Moderato','moderado',104],['Allegro','rápido',132],['Presto','muy rápido',176]];
+let etapaTempo = 0, ejTempo = null;
+function metronomo(bpm, golpes){
+  cortar();
+  const p = 60 / bpm, vis = $('pulso-luz');
+  for(let i=0;i<golpes;i++){
+    Sonido.golpe(.05 + i * p, i % 4 === 0 ? 'acento' : 'pulso');
+    later(()=>{ if(vis){ vis.classList.add('on'); later(()=> vis.classList.remove('on'), Math.min(.12, p / 2)); } }, .05 + i * p);
+  }
+}
+function pintarTempo(){
+  sinPartitura(); actual = null; etapaTempo = 0;
+  say(`<span class="big">El tempo es la velocidad del pulso.</span> <span class="note">Se escribe con una palabra en italiano o con un número: los <b>pulsos por minuto</b> (beats per minute, BPM), lo que marca el metrónomo.</span>`);
+  pista('Toca cada palabra: suenan 8 pulsos a esa velocidad.');
+  zona(`<div class="pulso-vis"><i id="pulso-luz"></i><span>Pulsos por minuto: <b id="bpm-num">—</b></span></div>
+    <div class="chips">${TEMPOS.map(([w,es,b])=> `<button class="btn" type="button" data-b="${b}">${w}<small>${es} · ${b}</small></button>`).join('')}</div>
+    <div class="opciones"><button class="btn" id="b-prueba" type="button">Probar el oído →</button></div>`);
+  card(`<h3>Tempo ${ing('tempo · BPM')}</h3><p class="sub">60 BPM = un pulso por segundo</p>
+    <p>Al principio de una partitura suele aparecer una palabra, como <b>Andante</b>, o una nota con un número, como <b>♩ = 84</b>: 84 negras por minuto.</p>
+    <p class="nota-pie">Para practicar, empieza siempre más lento de lo indicado y sube de a poco. El metrónomo es tu aliado, no tu juez.</p>`);
+  document.querySelectorAll('[data-b]').forEach(b=> b.addEventListener('click', ()=>{
+    huboGesto = true;
+    document.querySelectorAll('[data-b]').forEach(x=> x.setAttribute('aria-pressed', String(x === b)));
+    $('bpm-num').textContent = b.dataset.b;
+    metronomo(+b.dataset.b, 8);
+  }));
+  $('b-prueba').addEventListener('click', ()=>{ huboGesto = true; nuevoTempo(); });
+}
+function nuevoTempo(){
+  intentos = 0;
+  const grupos = [[0,1],[2,3],[4,5]];          // lento, medio, rápido
+  const g = grupos[Math.floor(Math.random() * 3)];
+  let nuevo; do{ nuevo = TEMPOS[g[Math.floor(Math.random() * 2)]]; }while(nuevo === ejTempo && Math.random() < .9);
+  ejTempo = nuevo;
+  say(`<span class="big">Escucha el metrónomo: ¿qué tempo es?</span> <span class="note">Pregunta ${etapaTempo + 1} de 3.</span>`);
+  pista('Puedes volver a escucharlo con «Escuchar».');
+  const ops = [TEMPOS[1], TEMPOS[2], TEMPOS[5]];
+  if(!ops.includes(ejTempo)) ops[[0,0,1,1,2,2][TEMPOS.indexOf(ejTempo)]] = ejTempo;
+  zona(`<div class="pulso-vis"><i id="pulso-luz"></i><span>Pulsos por minuto: <b id="bpm-num">?</b></span></div>
+    <div class="opciones">${ops.map(o=> `<button class="btn" type="button" data-r="${o[0]}">${o[0]} <small style="color:var(--ink-soft)">(${o[1]})</small></button>`).join('')}</div>`);
+  card('');
+  document.querySelectorAll('[data-r]').forEach(b=> b.addEventListener('click', ()=> responderTempo(b.dataset.r)));
+  later(()=> metronomo(ejTempo[2], 8), .2);
+}
+function responderTempo(r){
+  if(r !== ejTempo[0]){ intentos++; Logro.mal(); say(`<span class="big">No es ${r}.</span> <span class="note">Cuenta cuántos pulsos caben en un segundo: ¿uno, menos de uno o casi tres?</span>`); metronomo(ejTempo[2], 8); return; }
+  Logro.bien({primera: intentos === 0});
+  $('bpm-num').textContent = ejTempo[2];
+  say(`<span class="big">${ejTempo[0]}: ${ejTempo[2]} pulsos por minuto.</span> <span class="note">${ejTempo[0]} quiere decir «${ejTempo[1]}».</span>`);
+  etapaTempo++;
+  zona($('zona').innerHTML.replace(/<div class="opciones">[\s\S]*$/, '') + `<div class="opciones"><button class="btn" id="b-sig" type="button">${etapaTempo < 3 ? 'Otro →' : 'Siguiente: adornos →'}</button></div>`);
+  $('b-sig').addEventListener('click', ()=> etapaTempo < 3 ? nuevoTempo() : setPaso('adornos'));
+}
+
+/* ===== 5 · adornos y articulación ===== */
+const ADORNOS = [
+  {v:'st', t:'Staccato', es:'corto y separado', ex:'Un punto sobre o bajo la nota: tócala corta, separada de la siguiente.'},
+  {v:'ac', t:'Acento', es:'más fuerte', ex:'Una «>» sobre la nota: esa nota sale más fuerte que las demás.'},
+  {v:'fe', t:'Calderón', es:'se alarga', ex:'Un arco con un punto (fermata): sostén la nota más de lo que vale, hasta que te parezca.'},
+  {v:'tr', t:'Trino', es:'alterna rápido', ex:'«tr» sobre la nota: alternas muy rápido esa nota con la de arriba.'},
+];
+let etapaAd = 0, ejAd = null;
+function fraseCon(v){
+  const f = FRASE().map(x=> Object.assign({}, x));
+  if(v === 'st') [0,1,2,3].forEach(i=> f[i].st = true);
+  if(v === 'ac') [1,3,5].forEach(i=> f[i].ac = true);
+  if(v === 'fe'){ f.splice(4, 4, n('mi','q'), n('fa','q'), n('sol','h', {fe:true})); }
+  if(v === 'tr'){ f.splice(4, 4, n('mi','q'), n('fa','q'), n('sol','h', {tr:true})); }
+  return [{l:'1', m:f.slice(0,4)}, {l:'2', m:f.slice(4)}];
+}
+function pintarAdornos(){
+  etapaAd = 0; intentos = 0;
+  mostrar(fraseCon('st'), {letras:false});
+  actual = {compases:fraseCon('st'), orden:'12'};
+  say(`<span class="big">Toca cada signo y escucha el cambio.</span> <span class="note">Son marcas pequeñas sobre o bajo una nota que cambian <b>cómo</b> se toca, no qué nota es.</span>`);
+  pista('Arriba se dibuja la frase con el signo que elijas.');
+  zona(`<div class="chips">${ADORNOS.map(a=> `<button class="btn" type="button" data-a="${a.v}">${a.t}<small>${a.es}</small></button>`).join('')}</div>
+        <div class="opciones"><button class="btn" id="b-prueba" type="button">Probar el oído →</button></div>`);
+  card('');
+  document.querySelectorAll('[data-a]').forEach(b=> b.addEventListener('click', ()=>{
+    huboGesto = true;
+    document.querySelectorAll('[data-a]').forEach(x=> x.setAttribute('aria-pressed', String(x === b)));
+    const a = ADORNOS.find(x=> x.v === b.dataset.a);
+    actual = {compases:fraseCon(a.v), orden:'12'};
+    mostrar(actual.compases, {letras:false});
+    card(`<h3>${a.t}</h3><p class="sub">${a.es}</p><p>${a.ex}</p>`);
+    reproducir(actual);
+  }));
+  $('b-prueba').addEventListener('click', ()=>{ huboGesto = true; nuevoAd(); });
+}
+function nuevoAd(){
+  intentos = 0;
+  let k; do{ k = Math.floor(Math.random() * ADORNOS.length); }while(ejAd && ADORNOS[k] === ejAd);
+  ejAd = ADORNOS[k];
+  sinPartitura();
+  actual = {compases:fraseCon(ejAd.v), orden:'12'};
+  say(`<span class="big">Escucha: ¿qué signo tiene la frase?</span> <span class="note">Pregunta ${etapaAd + 1} de 3.</span>`);
+  pista('La partitura está oculta: decide con el oído.');
+  zona(`<div class="opciones">${ADORNOS.map(a=> `<button class="btn" type="button" data-r="${a.v}">${a.t}</button>`).join('')}</div>`);
+  card('');
+  document.querySelectorAll('[data-r]').forEach(b=> b.addEventListener('click', ()=> responderAd(b.dataset.r)));
+  later(()=> reproducir(actual), .25);
+}
+function responderAd(r){
+  if(r !== ejAd.v){ intentos++; Logro.mal(); say(`<span class="big">No es ${ADORNOS.find(a=> a.v===r).t.toLowerCase()}.</span> <span class="note">Escucha de nuevo: ¿las notas suenan cortas, alguna más fuerte, la última muy larga o temblando?</span>`); reproducir(actual); return; }
+  Logro.bien({primera: intentos === 0}); pista('');
+  mostrar(actual.compases, {letras:false});
+  say(`<span class="big">${ejAd.t}.</span> <span class="note">${ejAd.ex}</span>`);
+  etapaAd++;
+  zona(`<div class="opciones"><button class="btn" id="b-sig" type="button">${etapaAd < 3 ? 'Otra →' : 'Ir a la práctica en tu instrumento ↓'}</button></div>`);
+  $('b-sig').addEventListener('click', ()=> etapaAd < 3 ? nuevoAd() : $('practica').scrollIntoView({behavior:'smooth'}));
+}
+
+/* ===== pasos ===== */
+function setPaso(p){
+  cortar();
+  paso = p; etapa = 0; intentos = 0;
+  document.querySelectorAll('.tab').forEach(t=> t.setAttribute('aria-selected', String(t.dataset.paso===p)));
+  if(p==='repetir' || p==='saltos') pintarRecorrido();
+  else if(p==='dinamica') pintarDinamica();
+  else if(p==='tempo') pintarTempo();
+  else if(p==='adornos') pintarAdornos();
+}
+document.querySelectorAll('.tab').forEach(t=> t.addEventListener('click', ()=>{ huboGesto = true; setPaso(t.dataset.paso); }));
+$('btn-oir').addEventListener('click', ()=>{
+  huboGesto = true;
+  if(paso === 'tempo'){ if(ejTempo && $('bpm-num') && $('bpm-num').textContent === '?') metronomo(ejTempo[2], 8); else { const b = document.querySelector('[data-b][aria-pressed="true"]'); metronomo(b ? +b.dataset.b : 84, 8); } return; }
+  if(!actual){ say(`<span class="big">Primero elige un ejemplo.</span>`); return; }
+  reproducir(actual);
+});
+$('tgl-sonido').addEventListener('click', e=>{
+  Sonido.activo = !Sonido.activo;
+  if(!Sonido.activo) cortar();
+  e.currentTarget.setAttribute('aria-pressed', String(Sonido.activo));
+});
+let ancho0 = window.innerWidth;
+window.addEventListener('resize', ()=>{ if(Math.abs(window.innerWidth - ancho0) > 40){ ancho0 = window.innerWidth; if(actual && !$('partitura').hidden) mostrar(actual.compases, {letras: paso==='repetir' || paso==='saltos'}); } });
+
+/* ===== arranque ===== */
+if(INSTR){
+  document.body.classList.add(INSTR);
+  $('instr-nombre').textContent = CONF.nombre;
+  $('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
+  Curso.montar('R14', INSTR, CONF.articulo);
+  setPaso('repetir');
+}
+</script>
+</body>
+</html>
