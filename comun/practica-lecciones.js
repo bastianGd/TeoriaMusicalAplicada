@@ -225,4 +225,30 @@
       {titulo:'Fa mayor: un bemol', bpm:60, pasos:pFa, notas:fa, consejo:'Sube despacio. Si el Si♭ te suena raro, compáralo con el Si natural: el bemol es el que cumple la receta.'},
     ];
   };
+
+  /* ---------- R5 · Las escalas menores ---------- */
+  D.R5 = inst=>{
+    const Q = (m, nombre, t)=> ({m, nombre, t});
+    let nat, sensible, pasos;
+    if(inst === 'teclado'){
+      nat = [Q(57,'La','dedo 1'),Q(59,'Si','dedo 2'),Q(60,'Do','dedo 3'),Q(62,'Re','dedo 1'),Q(64,'Mi','dedo 2'),Q(65,'Fa','dedo 3'),Q(67,'Sol','dedo 4'),Q(69,'La','dedo 5')];
+      sensible = Q(68,'Sol♯','dedo 4 · negra');
+      pasos = ['Empieza en el <b>La</b> a la izquierda del Do central (dos teclas blancas más abajo).', 'Mano derecha: <b>1 2 3</b> (La, Si, Do), pasa el pulgar al Re y sigue <b>1 2 3 4 5</b>.', 'Son solo teclas blancas: las mismas de Do mayor, empezando en La.'];
+    }else if(inst === 'guitarra'){
+      nat = [Q(45,'La','5.ª · 0'),Q(47,'Si','5.ª · 2'),Q(48,'Do','5.ª · 3'),Q(50,'Re','4.ª · 0'),Q(52,'Mi','4.ª · 2'),Q(53,'Fa','4.ª · 3'),Q(55,'Sol','3.ª · 0'),Q(57,'La','3.ª · 2')];
+      sensible = Q(56,'Sol♯','3.ª · 1');
+      pasos = ['Las notas dicen <b>cuerda · traste</b> (0 = al aire). Un dedo por traste: traste 1 dedo 1, traste 2 dedo 2, traste 3 dedo 3.', 'Empieza en <b>La</b>: 5.ª cuerda al aire.', 'Son las mismas notas de Do mayor, empezando en La.'];
+    }else{
+      nat = [Q(33,'La','3.ª · 0'),Q(35,'Si','3.ª · 2'),Q(36,'Do','3.ª · 3'),Q(38,'Re','2.ª · 0'),Q(40,'Mi','2.ª · 2'),Q(41,'Fa','2.ª · 3'),Q(43,'Sol','1.ª · 0'),Q(45,'La','1.ª · 2')];
+      sensible = Q(44,'Sol♯','1.ª · 1');
+      pasos = ['Las notas dicen <b>cuerda · traste</b> (0 = al aire). Un dedo por traste: traste 1 dedo 1, traste 2 dedo 2, traste 3 dedo 3.', 'Empieza en <b>La</b>: 3.ª cuerda (La) al aire.', 'Son las mismas notas de Do mayor, empezando en La.'];
+    }
+    const arm = nat.slice(0, 6).concat([sensible, nat[7]]);
+    return [
+      {titulo:'La menor natural', bpm:60, pasos, notas:nat, consejo:'Toca después Do mayor: mismas notas, otro carácter. Escucha cómo cambia.'},
+      {titulo:'La menor armónica: Sol♯', bpm:60,
+       pasos:['La misma escala, cambiando una sola nota: el <b>Sol</b> pasa a <b>Sol♯</b>.', inst === 'teclado' ? 'El Sol♯ es la tecla negra entre Sol y La: tócala con el dedo 4.' : 'El Sol♯ está un traste más arriba que el Sol: ' + sensible.t.replace(' · ', ', traste ') + '.', 'Fíjate en el salto entre Fa y Sol♯: es más grande que los demás.'],
+       notas:arm, consejo:'Toca solo Fa, Sol♯, La varias veces hasta que el salto te salga parejo.'},
+    ];
+  };
 })();
