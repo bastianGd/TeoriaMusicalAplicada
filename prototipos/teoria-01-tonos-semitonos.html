@@ -198,6 +198,8 @@
 
   <div id="card-slot"></div>
 
+  <section class="practica" id="practica" hidden></section>
+
   <div class="ruta">
     <h4>Por dónde va el curso</h4>
     <ol id="ruta"></ol>
@@ -210,6 +212,7 @@
 <script src="../comun/instrumento.js"></script>
 <script src="../comun/sonido.js"></script>
 <script src="../comun/curso.js"></script>
+<script src="../comun/practica.js"></script>
 <script>
 /* ===== instrumento elegido (R0) ===== */
 const AQUI = 'prototipos/teoria-01-tonos-semitonos.html';
@@ -663,6 +666,61 @@ if(INSTR){
   }
   setPaso('libre');
 }
+
+/* ===== Ahora en tu instrumento: práctica en el instrumento real ===== */
+(function(){
+  const N = (m, t)=> ({m, nombre: nombre(m), t});
+  let ej;
+  if(INSTR === 'teclado'){
+    ej = [
+      {titulo:'Semitonos: todas las teclas seguidas', bpm:60,
+       pasos:['Busca el <b>Do central</b>: es la tecla blanca justo a la izquierda del grupo de <b>dos teclas negras</b> que queda más al medio del teclado.',
+              'Con el <b>dedo 2</b> (el índice) de la mano derecha, toca una tecla por golpe del metrónomo: Do, la negra que sigue, Re, la otra negra, Mi y Fa.',
+              'No te saltes ninguna tecla, ni blanca ni negra: cada paso es un semitono.'],
+       notas:[N(60,'blanca'),N(61,'negra'),N(62,'blanca'),N(63,'negra'),N(64,'blanca'),N(65,'blanca')],
+       consejo:'Fíjate en que de Mi a Fa no hay tecla negra: ahí pasas de blanca a blanca.'},
+      {titulo:'Tonos: saltando de a una tecla', bpm:60,
+       pasos:['Parte otra vez en el <b>Do central</b>.',
+              'Ahora deja siempre <b>una tecla en medio</b> (blanca o negra): Do, Re, Mi, Fa♯, Sol♯, La♯.',
+              'Por ahora hazlo con un solo dedo, el 2, una tecla por golpe del metrónomo. Lo importante es la distancia, no la digitación.'],
+       notas:[N(60,''),N(62,''),N(64,''),N(66,''),N(68,''),N(70,'')],
+       consejo:'Cuenta en voz baja «tecla en medio, toco» antes de cada nota.'},
+      {titulo:'La octava: de un Do al siguiente', bpm:60, golpes:2,
+       pasos:['Pon el <b>pulgar (dedo 1)</b> en el Do central y el <b>meñique (dedo 5)</b> en el Do siguiente: cuenta ocho teclas blancas, contando el Do central como la primera.',
+              'Toca primero el pulgar y después el meñique, uno cada dos golpes. Después tócalos juntos.',
+              'Suenan como la misma nota, una más aguda: eso es la octava, doce semitonos.'],
+       notas:[N(60,'dedo 1'),N(72,'dedo 5')],
+       consejo:'Si no te alcanza la mano, toca los dos Do con el mismo dedo, uno después del otro.'},
+    ];
+  }else{
+    const g = INSTR === 'guitarra';
+    const MI = g ? 40 : 28, LA = g ? 45 : 33;
+    const cMi = g ? 'la 6.ª cuerda, Mi grave (la más gruesa)' : 'la 4.ª cuerda, Mi (la más gruesa)';
+    const cLa = g ? 'la 5.ª cuerda, La' : 'la 3.ª cuerda, La';
+    const mano = g ? 'Pulsa la cuerda con la púa o con el pulgar.' : 'Pulsa la cuerda con los dedos índice y medio de la mano derecha, alternándolos.';
+    ej = [
+      {titulo:'Semitonos: traste a traste', bpm:60,
+       pasos:[`Toma ${cMi}. ${mano}`,
+              'Con el <b>dedo 1</b> (el índice) de la mano izquierda, pisa el <b>traste 1</b>, justo detrás del metal, y toca una nota por golpe del metrónomo.',
+              'Avanza un traste por golpe hasta el 5: 1, 2, 3, 4, 5. Cada traste es un semitono.'],
+       notas:[N(MI+1,'traste 1'),N(MI+2,'traste 2'),N(MI+3,'traste 3'),N(MI+4,'traste 4'),N(MI+5,'traste 5')],
+       consejo:'Si la nota suena apagada o con zumbido, pisa más cerca del metal del traste (no encima) y aprieta un poco más.'},
+      {titulo:'Tonos: de dos en dos trastes', bpm:60,
+       pasos:[`Ahora en ${cLa}.`,
+              'Toca la cuerda <b>al aire</b> (sin pisar), después el <b>traste 2</b>, el <b>4</b> y el <b>6</b>: siempre dejando un traste en medio.',
+              'Usa el dedo 1 para el traste 2 y el dedo 3 para el 4; después corre la mano para el 6.'],
+       notas:[N(LA,'al aire'),N(LA+2,'traste 2'),N(LA+4,'traste 4'),N(LA+6,'traste 6')],
+       consejo:'Mira el mástil antes de cada nota y cuenta «uno en medio». Al principio está bien mirar.'},
+      {titulo:'La octava: al aire y traste 12', bpm:60, golpes:2,
+       pasos:[`Vuelve a ${cMi}.`,
+              'Tócala <b>al aire</b> y, dos golpes después, pisa el <b>traste 12</b> (el de los dos puntos) y tócala otra vez.',
+              'Suenan como la misma nota, una más aguda: eso es la octava, doce trastes.'],
+       notas:[N(MI,'al aire'),N(MI+12,'traste 12')],
+       consejo:'El traste 12 está donde el mástil tiene dos puntos juntos, más o menos a la mitad de la cuerda.'},
+    ];
+  }
+  Practica.montar(document.getElementById('practica'), ej, {leccion:'R1', instrumento:INSTR, articulo:CONF.articulo});
+})();
 </script>
 </body>
 </html>

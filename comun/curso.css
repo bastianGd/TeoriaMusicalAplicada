@@ -98,3 +98,28 @@
   body.menu-fijo .menu-panel{width:300px; transform:none; transition:none; box-shadow:none}
   body.menu-fijo .menu-abrir, body.menu-fijo .menu-cerrar, body.menu-fijo .menu-fondo{display:none}
 }
+
+/* ---------- «Ahora en tu instrumento» (comun/practica.js) ---------- */
+.practica{margin:34px 0 8px; padding:18px 16px 8px; background:var(--panel); border:1px solid var(--line); border-top:3px solid #7fbf6a; border-radius:4px}
+.prac-tit{font-family:var(--serif); font-size:1.35rem; font-weight:500; margin:0 0 6px}
+.prac-intro{color:var(--ink-dim); font-size:.92rem; margin:0 0 14px; max-width:56ch}
+.prac-ej{border-top:1px dashed var(--line); padding:14px 0 12px}
+.prac-cab{display:flex; align-items:center; gap:10px}
+.prac-cab h4{margin:0; font-size:1rem; font-weight:600}
+.prac-n{flex:none; display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; border:1px solid var(--line); font-size:.82rem; color:var(--ink-dim)}
+.prac-ej.listo .prac-n{background:#7fbf6a; border-color:#7fbf6a; color:#16210f; font-weight:700}
+.prac-pasos{margin:10px 0 10px; padding-left:20px; font-size:.92rem; color:var(--ink-dim)}
+.prac-pasos li{margin-bottom:5px}
+.prac-pasos b{color:var(--ink)}
+.prac-notas{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 12px}
+.prac-nota{display:flex; flex-direction:column; align-items:center; min-width:46px; padding:6px 7px; border:1px solid var(--line); border-radius:4px; background:var(--panel2); transition:background .12s, transform .12s}
+.prac-nota b{font-size:.92rem}
+.prac-nota small{font-size:.7rem; color:var(--ink-soft); white-space:nowrap}
+.prac-nota.suena{background:#f3ebe0; color:#1a1511; transform:translateY(-2px)}
+.prac-nota.suena small{color:#4a3f35}
+.prac-botones,.prac-autoeval{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.prac-autoeval{margin-top:10px; font-size:.88rem; color:var(--ink-dim)}
+.prac-metro[aria-pressed="true"]{background:var(--ink); color:#1a1511}
+.prac-si{border-color:#5d8a4f}
+.prac-consejo{margin:10px 0 0; font-size:.88rem; padding:8px 11px; border-left:3px solid #7fbf6a; background:var(--panel2); border-radius:2px}
+@media (prefers-reduced-motion: reduce){ .prac-nota{transition:none} .prac-nota.suena{transform:none} }
