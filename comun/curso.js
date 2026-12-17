@@ -256,6 +256,7 @@
       const pestanas = Array.from(document.querySelectorAll('.tab[data-paso]'));
       const actual = buscar(id);
       let h = `<div class="menu-cab"><b>Teoría musical aplicada</b><button class="menu-cerrar" type="button" aria-label="Cerrar menú">×</button></div>`;
+      h += `<p class="menu-sobre"><a href="../presentacion.html">Sobre el curso</a> · <a href="../presentacion.html#apoyar">Apoyar ☕</a></p>`;
       h += `<div class="menu-logro">${Logro.resumen()}</div>`;
       if(pestanas.length){
         h += `<p class="menu-tit">En esta lección${actual ? ': ' + esc(actual.t.titulo) : ''}</p><ol class="menu-pasos">`;

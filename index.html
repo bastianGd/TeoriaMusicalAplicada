@@ -42,6 +42,8 @@
   .elegido{display:none; margin-top:12px; font-size:.74rem; letter-spacing:.12em; text-transform:uppercase; color:var(--uno); font-weight:700}
   .inst[aria-current="true"] .elegido{display:block}
 
+  .antes{margin:14px 0 0; font-size:.92rem}
+  .antes a{color:var(--ink); text-decoration:underline; text-underline-offset:3px}
   .pie{margin-top:34px; border-top:1px solid var(--line); padding-top:16px; font-size:.88rem; color:var(--ink-dim); max-width:60ch}
 
   @media (max-width:640px){
@@ -62,6 +64,7 @@
             stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
     </svg>
     <p class="intro">Todo el curso se te muestra en <b>un solo instrumento</b>: el que elijas aquí. La teoría es la misma para los tres; cambia cómo se ve, cómo se escribe y cómo suena. Puedes cambiarlo cuando quieras desde cualquier página.</p>
+    <p class="antes"><a href="presentacion.html">¿Primera vez aquí? Conoce de qué se trata el curso →</a></p>
   </header>
 
   <ul class="cards">
@@ -124,6 +127,13 @@
 
 <script src="comun/instrumento.js"></script>
 <script>
+  /* Quien entra por primera vez (sin instrumento elegido y sin haber visto la
+     presentación) ve antes la presentación del curso. */
+  (function(){
+    const q = new URLSearchParams(location.search);
+    let vista = null; try{ vista = localStorage.getItem('tma.presentacion'); }catch(e){ vista = '1'; }
+    if(!vista && !Instrumento.get() && !q.get('volver')) location.replace('presentacion.html');
+  })();
   const DESTINO_POR_DEFECTO = 'prototipos/u1-sonido.html';
   const volver = Instrumento.rutaSegura(new URLSearchParams(location.search).get('volver')) || DESTINO_POR_DEFECTO;
   const botones = Array.from(document.querySelectorAll('.inst'));
