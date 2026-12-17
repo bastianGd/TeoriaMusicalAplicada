@@ -416,7 +416,7 @@ Estos requisitos salieron de construir los dos prototipos y valen para todo mód
 
 ### Audio
 
-- **Modelo de cuerda.** El sonido se sintetiza con un modelo físico de cuerda (Karplus–Strong) en la Web Audio API. No se usan archivos de audio de terceros.
+- **Modelo de sonido.** Todo se sintetiza en la Web Audio API; no se usan archivos de audio de terceros. Guitarra y bajo usan un modelo físico de cuerda pulsada (Karplus–Strong). El teclado usa su propio modelo de piano: suma de armónicos levemente estirados (inarmonicidad), golpe de martillo al inicio y caída larga, para que no suene a cuerda pulsada.
 - **Un timbre por instrumento.** El bajo es cuerda pulsada (*plucked*) y el teclado es cuerda percutida (*struck*): la percutida arranca con más armónicos y se apaga antes. Cada instrumento tiene sus propios parámetros.
 - **Afinación medida.** Cada nota se verifica con un análisis de frecuencia; el error máximo aceptado es 1 cent. En los prototipos quedó en 0,0.
 - **Fundamental dominante.** En cada nota el primer armónico debe estar entre los más fuertes. Si otro armónico lo supera por mucho, la nota suena hueca, como si fueran dos tonos.
