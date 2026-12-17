@@ -445,4 +445,20 @@
        notas:A.map(([x, d])=> n(x, d)).concat([n('Re',1.5), n('Do',.5), n('Do',2)]), consejo:'La primera frase pregunta (termina en Re) y la segunda responde (termina en Do). ¿Te suena a algo del Nivel 2?'},
     ];
   };
+  D.T2 = inst=>{
+    const base = D.R10(inst), c = (x, d)=> Object.assign({}, x, {d});
+    const ac = base[0].notas;          // C, G, Am, F (redondas)
+    const C = ac[0], G = ac[1];
+    const patron = inst === 'bajo'
+      ? [[36,'Do','3.ª · 3'],[43,'Sol','2.ª · 5'],[31,'Sol','4.ª · 3'],[38,'Re','3.ª · 5'],[33,'La','3.ª · 0'],[40,'Mi','2.ª · 2'],[29,'Fa','4.ª · 1'],[36,'Do','3.ª · 3']].map(([m, nombre, t])=> ({m, nombre, t, d:2}))
+      : ac.flatMap(a=> [0,1,2,3].map(()=> c(a, 1)));
+    return [
+      {titulo:'C – G – Am – F con patrón', bpm:76, conPulso:true,
+       pasos:[inst === 'bajo' ? 'Fundamental y quinta, dos tiempos cada una.' : inst === 'guitarra' ? 'Un rasgueo hacia abajo en cada tiempo, cuatro por acorde.' : 'Mano derecha: el acorde en cada tiempo. Mano izquierda: la fundamental en el 1.', 'Cambia de acorde sin parar el pulso, aunque al principio el cambio salga sucio.'],
+       notas:patron, consejo:'El pulso manda: mejor un acorde a medias a tiempo que uno perfecto tarde.'},
+      {titulo:'Acompaña la Oda: C – G – C – G', bpm:80, conPulso:true,
+       pasos:['Un acorde por compás: C, G, C, G. Así se acompaña la primera frase de la Oda a la alegría.', 'Canta la melodía mientras tocas, aunque sea en voz baja.'],
+       notas:[C, G, C, G].map(x=> c(x, 4)), consejo:'Cuando salga, pídele a alguien que cante o toque la melodía mientras tú acompañas.'},
+    ];
+  };
 })();
