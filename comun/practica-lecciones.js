@@ -199,4 +199,30 @@
        notas:sub.concat([Object.assign({}, sol, {d:5, t:sol.t + ' · calderón'})]), consejo:'Al calderón no hay que contarlo: decides tú cuándo soltar.'},
     ];
   };
+
+  /* ---------- R9 · Armaduras y círculo de quintas ---------- */
+  D.R9 = inst=>{
+    const Q = (m, nombre, t)=> ({m, nombre, t});
+    let sol, fa, pSol, pFa;
+    if(inst === 'teclado'){
+      sol = [Q(55,'Sol','dedo 1'),Q(57,'La','dedo 2'),Q(59,'Si','dedo 3'),Q(60,'Do','dedo 1'),Q(62,'Re','dedo 2'),Q(64,'Mi','dedo 3'),Q(66,'Fa♯','dedo 4 · negra'),Q(67,'Sol','dedo 5')];
+      fa  = [Q(53,'Fa','dedo 1'),Q(55,'Sol','dedo 2'),Q(57,'La','dedo 3'),Q(58,'Si♭','dedo 4 · negra'),Q(60,'Do','dedo 1'),Q(62,'Re','dedo 2'),Q(64,'Mi','dedo 3'),Q(65,'Fa','dedo 4')];
+      pSol = ['Empieza en el <b>Sol</b> que está a la izquierda del Do central (la tecla blanca entre la 1.ª y la 2.ª negra del grupo de tres).', 'Mano derecha: <b>1 2 3</b> (Sol, La, Si), pasa el pulgar al Do y sigue <b>1 2 3 4 5</b>.', 'El <b>Fa♯</b> es la tecla negra justo a la derecha del Fa: la armadura de Sol mayor.'];
+      pFa  = ['Empieza en el <b>Fa</b> a la izquierda del Do central (la blanca a la izquierda del grupo de tres negras).', 'Mano derecha: <b>1 2 3 4</b> (Fa, Sol, La, Si♭), pasa el pulgar al Do y sigue <b>1 2 3 4</b>.', 'El <b>Si♭</b> es la tecla negra justo a la izquierda del Si: la armadura de Fa mayor.'];
+    }else if(inst === 'guitarra'){
+      sol = [Q(43,'Sol','6.ª · 3'),Q(45,'La','5.ª · 0'),Q(47,'Si','5.ª · 2'),Q(48,'Do','5.ª · 3'),Q(50,'Re','4.ª · 0'),Q(52,'Mi','4.ª · 2'),Q(54,'Fa♯','4.ª · 4'),Q(55,'Sol','3.ª · 0')];
+      fa  = [Q(41,'Fa','6.ª · 1'),Q(43,'Sol','6.ª · 3'),Q(45,'La','5.ª · 0'),Q(46,'Si♭','5.ª · 1'),Q(48,'Do','5.ª · 3'),Q(50,'Re','4.ª · 0'),Q(52,'Mi','4.ª · 2'),Q(53,'Fa','4.ª · 3')];
+      pSol = ['Las notas dicen <b>cuerda · traste</b> (0 = al aire). Un dedo por traste: traste 2 dedo 2, traste 3 dedo 3, traste 4 dedo 4.', 'Empieza en <b>Sol</b>: 6.ª cuerda, traste 3.', 'El <b>Fa♯</b> está en la 4.ª cuerda, traste 4: un traste más arriba que el Fa natural.'];
+      pFa  = ['Mismo sistema: cuerda · traste. Traste 1 dedo 1, traste 2 dedo 2, traste 3 dedo 3.', 'Empieza en <b>Fa</b>: 6.ª cuerda, traste 1.', 'El <b>Si♭</b> está en la 5.ª cuerda, traste 1: un traste más abajo que el Si natural.'];
+    }else{
+      sol = [Q(31,'Sol','4.ª · 3'),Q(33,'La','3.ª · 0'),Q(35,'Si','3.ª · 2'),Q(36,'Do','3.ª · 3'),Q(38,'Re','2.ª · 0'),Q(40,'Mi','2.ª · 2'),Q(42,'Fa♯','2.ª · 4'),Q(43,'Sol','1.ª · 0')];
+      fa  = [Q(29,'Fa','4.ª · 1'),Q(31,'Sol','4.ª · 3'),Q(33,'La','3.ª · 0'),Q(34,'Si♭','3.ª · 1'),Q(36,'Do','3.ª · 3'),Q(38,'Re','2.ª · 0'),Q(40,'Mi','2.ª · 2'),Q(41,'Fa','2.ª · 3')];
+      pSol = ['Las notas dicen <b>cuerda · traste</b> (0 = al aire). Un dedo por traste: traste 2 dedo 2, traste 3 dedo 3, traste 4 dedo 4.', 'Empieza en <b>Sol</b>: 4.ª cuerda (Mi), traste 3.', 'El <b>Fa♯</b> está en la 2.ª cuerda (Re), traste 4: un traste más arriba que el Fa natural.'];
+      pFa  = ['Mismo sistema: cuerda · traste. Traste 1 dedo 1, traste 2 dedo 2, traste 3 dedo 3.', 'Empieza en <b>Fa</b>: 4.ª cuerda (Mi), traste 1.', 'El <b>Si♭</b> está en la 3.ª cuerda (La), traste 1: un traste más abajo que el Si natural.'];
+    }
+    return [
+      {titulo:'Sol mayor: un sostenido', bpm:60, pasos:pSol, notas:sol, consejo:'Toca la escala de Do mayor y después esta: escucha cómo el Fa♯ cambia el final.'},
+      {titulo:'Fa mayor: un bemol', bpm:60, pasos:pFa, notas:fa, consejo:'Sube despacio. Si el Si♭ te suena raro, compáralo con el Si natural: el bemol es el que cumple la receta.'},
+    ];
+  };
 })();

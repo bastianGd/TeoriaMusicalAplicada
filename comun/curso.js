@@ -16,7 +16,7 @@
     {n:3, nivel:1, titulo:'Signos de repetición y expresión', para:'Leer una partitura completa sin recorrerla toda.',
      temas:[{id:'R14', titulo:'Repeticiones, dinámica y tempo', archivo:'u3-signos.html'}]},
     {n:4, nivel:1, titulo:'Escalas', para:'Base para pensar en armonía.',
-     temas:[{id:'R2', titulo:'La escala mayor', archivo:'teoria-02-escala-mayor.html'}, {id:'R9', titulo:'Armaduras y círculo de quintas'},
+     temas:[{id:'R2', titulo:'La escala mayor', archivo:'teoria-02-escala-mayor.html'}, {id:'R9', titulo:'Armaduras y círculo de quintas', archivo:'u4-armaduras.html'},
             {id:'R5', titulo:'Las escalas menores'}, {id:'R6', titulo:'Pentatónica y cromática'}]},
     {n:5, nivel:2, titulo:'Intervalos y acordes', para:'Primer escalón de la armonía.',
      temas:[{id:'R3', titulo:'Los intervalos', archivo:'teoria-03-intervalos.html'}, {id:'R4', titulo:'Las tríadas'}, {id:'R18', titulo:'Séptimas, inversiones y cifrado'},
