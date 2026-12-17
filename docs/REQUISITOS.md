@@ -333,7 +333,18 @@ Quiero que el alumno, que ya sabe qué acordes salen de una tonalidad, use con c
 
 **Como profesor, quiero** que el alumno adapte un tema: transporte a otra tonalidad, pedal, modulación y rearmonización.
 
-**Estado.** Ficha breve para el Nivel 3: el PO la detalla antes de pasarla al Dev.
+**Ubicación.** Unidad 10, cierre del Nivel 3. Requiere R10, R15 y R16.
+
+**Estado.** Detallada por el Dev el 17-dic con libertad del PO (pendiente de su revisión).
+
+Quiero que el alumno tome una canción que ya conoce (la «Oda a la alegría» de los talleres) y la cambie con cuatro herramientas, escuchando siempre el antes y el después.
+
+- **Transporte.** Mover la canción entera a otra tonalidad: con números romanos, los acordes cambian de nombre pero no de función. Las 12 tonalidades, con la melodía y los acordes de la Oda. Práctica: pasar C – Am – F – G a otra tonalidad. En guitarra, mencionar el capotraste.
+- **Nota pedal.** El bajo se queda en una nota mientras arriba cambian los acordes (C – F/C – G/C – C, pedal de tónica; y pedal de dominante sobre Sol). Se compara con el bajo que se mueve.
+- **Modulación.** Cambiar de tonalidad dentro de la canción: la misma frase un tono arriba, sin preparar y preparada con el V7 de la tonalidad nueva (A7 antes de Re mayor), y medio tono arriba. Práctica: encontrar el acorde que prepara cada tonalidad.
+- **Rearmonización.** La misma melodía con otros acordes: versión básica (I y V), con acordes menores y con un empujón (D7 → G). Regla para el alumno: el acorde de cada compás debe contener la nota importante de la melodía. Práctica: elegir qué acorde contiene una nota dada.
+- **Ahora en tu instrumento.** I – V – vi – IV transportado a Sol, y C – F/C – G/C – C con pedal.
+- Fuera de alcance: modulación por acorde pivote en detalle, intercambio modal, reharmonización con tensiones (9.ª, 11.ª, 13.ª), escritura de arreglos para varios instrumentos.
 
 ### R18 · Séptimas, inversiones, cifrado e intervalos compuestos
 
