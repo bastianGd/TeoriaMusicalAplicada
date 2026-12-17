@@ -19,7 +19,7 @@
      temas:[{id:'R2', titulo:'La escala mayor', archivo:'teoria-02-escala-mayor.html'}, {id:'R9', titulo:'Armaduras y círculo de quintas', archivo:'u4-armaduras.html'},
             {id:'R5', titulo:'Las escalas menores', archivo:'u4-menores.html'}, {id:'R6', titulo:'Pentatónica y cromática', archivo:'u4-pentatonica.html'}]},
     {n:5, nivel:2, titulo:'Intervalos y acordes', para:'Primer escalón de la armonía.',
-     temas:[{id:'R3', titulo:'Los intervalos', archivo:'teoria-03-intervalos.html'}, {id:'R4', titulo:'Las tríadas'}, {id:'R18', titulo:'Séptimas, inversiones y cifrado'},
+     temas:[{id:'R3', titulo:'Los intervalos', archivo:'teoria-03-intervalos.html'}, {id:'R4', titulo:'Las tríadas', archivo:'u5-triadas.html'}, {id:'R18', titulo:'Séptimas, inversiones y cifrado'},
             {id:'opcional', titulo:'De la vibración de la cuerda a la teoría (opcional)'}]},
     {n:6, nivel:2, titulo:'Campo armónico mayor', para:'Saber qué acordes pertenecen a una tonalidad mayor.',
      temas:[{id:'R10', titulo:'Acordes de una tonalidad mayor'}, {id:'R15', titulo:'Funciones y cadencias en mayor'}]},
