@@ -380,6 +380,7 @@ function midiDePar(par){
 /* ===== estado ===== */
 let paso = 'contar';
 let par = null;
+let intentosPar = 0;       // errores con el par actual (para los puntos)
 let fase = '';             // calidad: 'numero' | 'tocar' | 'calidad' | 'listo'
 let tocadas = [];          // notas que el alumno tocó en «Número y calidad»
 let nContar = 0;           // índice en PRIMEROS
@@ -488,7 +489,7 @@ function botonesNumero(){
 /* ===== paso 1: contar nombres ===== */
 function nuevoContar(){
   pararTodo(); limpiar();
-  par = nContar < PRIMEROS.length ? PRIMEROS[nContar] : parAlAzar(par);
+  par = nContar < PRIMEROS.length ? PRIMEROS[nContar] : parAlAzar(par); intentosPar = 0;
   const [m1,m2] = midiDePar(par);
   marcarAltura(m1, '1', 'c-uno', false, nombreNota(par.a), T ? null : posicionGrave(m1));
   marcarAltura(m2, '?', 'c-neutro', false, nombreNota(par.b), T ? null : posicionCercana(m2, posicionGrave(m1)));
@@ -502,10 +503,12 @@ function responderContar(n){
   const [m1,m2] = midiDePar(par);
   const letras = letrasEntre(par.a, par.n);
   if(n !== par.n){
+    Logro.mal(); intentosPar++;
     say(`<span class="big">Contaste ${n}.</span> <span class="note">De ${nombreNota(par.a)} a ${nombreNota(par.b)} hay ${par.n} nombres: ${letras.join(', ')}. Prueba de nuevo.</span>`);
     return;
   }
   oirPar(m1, m2);
+  Logro.bien({primera:!intentosPar}); intentosPar = 0;
   nContar++;
   const conAlt = par.a.alt || par.b.alt;
   say(`<span class="big">Correcto: ${par.n} nombres.</span> <span class="note">${letras.join(', ')}.</span>`);
@@ -573,7 +576,7 @@ function pintarTamanos(){
 /* ===== paso 3: número y calidad ===== */
 function nuevoCalidad(){
   pararTodo(); limpiar();
-  par = parAlAzar(par);
+  par = parAlAzar(par); intentosPar = 0;
   fase = 'numero'; tocadas = [];
   say(`<span class="big">Primero el número: ¿cuántos nombres hay de ${nombreNota(par.a)} a ${nombreNota(par.b)}?</span>`);
   pista('');
@@ -583,10 +586,12 @@ function nuevoCalidad(){
 }
 function calidadNumero(n){
   if(n !== par.n){
+    Logro.mal(); intentosPar++;
     say(`<span class="big">Contaste ${n}.</span> <span class="note">Hay ${par.n} nombres: ${letrasEntre(par.a, par.n).join(', ')}.</span>`);
     return;
   }
   fase = 'tocar';
+  Logro.bien({chico:true});
   say(`<span class="big">Es una ${NUM[par.n]}. Ahora tócalas en ${art}: primero ${nombreNota(par.a)} y después el ${nombreNota(par.b)} que está más arriba.</span> <span class="note">El sistema cuenta los semitonos.</span>`);
   pista(`${nombreNota(par.b)} suena igual que ${NOM_SOST[pcNota(par.b)]}${NOM_SOST[pcNota(par.b)]!==nombreNota(par.b)?' ('+(T?'es la misma tecla':'es el mismo traste')+')':''}.`);
   card(`<p class="par">${nombreNota(par.a)}<span class="flecha">→</span>${nombreNota(par.b)}</p>
@@ -619,11 +624,13 @@ function calidadTocar(m, s, f){
 }
 function calidadElegir(q){
   if(q !== par.q){
+    Logro.mal(); intentosPar++;
     say(`<span class="big">Elegiste ${q}.</span> <span class="note">Una ${nombreInt(par.n,q)} mide ${semis(tamanoDe(par.n,q))}; esta mide ${semis(par.st)}. Prueba de nuevo.</span>`);
     pista(`Referencia: la ${NUM[par.n]} ${JUSTOS.includes(par.n)?'justa':'mayor'} mide ${semis(REF[par.n])}${JUSTOS.includes(par.n)?'':', y la menor uno menos'}.`);
     return;
   }
   fase = 'listo';
+  Logro.bien({primera:!intentosPar}); intentosPar = 0;
   const [m1,m2] = tocadas.length===2 ? [tocadas[0].m, tocadas[1].m] : midiDePar(par);
   oirPar(m1, m2);
   const ref = REF[par.n], dif = par.st - ref;
@@ -741,8 +748,9 @@ function empezarEnarmonia(){
 function enarmoniaClic(m, s, f){
   const d = m - enarm.do;
   if(enarm.etapa==='fa'){
-    if(pc(m)!==6 || d<=0 || d>12){ say(`<span class="big">Esa es ${NOM_SOST[pc(m)]}${d<=0?', y está por debajo del Do':''}.</span> <span class="note">Busca el Fa♯ que está por encima del Do marcado.</span>`); return; }
+    if(pc(m)!==6 || d<=0 || d>12){ Logro.mal(); say(`<span class="big">Esa es ${NOM_SOST[pc(m)]}${d<=0?', y está por debajo del Do':''}.</span> <span class="note">Busca el Fa♯ que está por encima del Do marcado.</span>`); return; }
     enarm.primera = {m,s,f}; enarm.etapa = 'sol';
+    Logro.bien({chico:true});
     marcarAltura(m, 'Fa♯', 'c-neutro', false, 'Fa♯', T?null:{s,f});
     oirPar(enarm.do, m);
     say(`<span class="big">Do–Fa♯: ${semis(d)}.</span> <span class="note">Ahora toca el Sol♭ que está por encima del mismo Do.</span>`);
@@ -751,8 +759,9 @@ function enarmoniaClic(m, s, f){
     return;
   }
   if(enarm.etapa==='sol'){
-    if(pc(m)!==6 || d<=0 || d>12){ say(`<span class="big">Esa es ${NOM_SOST[pc(m)]}.</span> <span class="note">Sol♭ está un semitono debajo de Sol.</span>`); return; }
+    if(pc(m)!==6 || d<=0 || d>12){ Logro.mal(); say(`<span class="big">Esa es ${NOM_SOST[pc(m)]}.</span> <span class="note">Sol♭ está un semitono debajo de Sol.</span>`); return; }
     enarm.etapa = 'listo';
+    Logro.bien({texto:'¡Misma nota, dos nombres!'});
     const igual = m === enarm.primera.m;
     oirPar(enarm.do, m);
     say(`<span class="big">${igual ? (T?'Es la misma tecla.':(s===enarm.primera.s && f===enarm.primera.f ? 'Es el mismo traste.' : 'Es la misma altura que el Fa♯, en otra posición.')) : 'Suena igual que el Fa♯.'}</span> <span class="note">Do–Sol♭ también mide ${semis(d)}.</span>`);
