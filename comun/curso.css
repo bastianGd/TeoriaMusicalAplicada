@@ -91,3 +91,10 @@
   .say-bien,.say-mal,.chip-sube,.logro-aviso .ico{animation:none !important}
   .menu-panel,.logro-aviso{transition:none}
 }
+
+/* Menú fijo en pantallas anchas */
+@media (min-width: 1100px){
+  body.menu-fijo{padding-left:320px}
+  body.menu-fijo .menu-panel{width:300px; transform:none; transition:none; box-shadow:none}
+  body.menu-fijo .menu-abrir, body.menu-fijo .menu-cerrar, body.menu-fijo .menu-fondo{display:none}
+}

@@ -290,10 +290,22 @@
       const c = panel.querySelector('.menu-cerrar'); if(c) c.focus();
     }
     function cerrar(){
+      if(document.body.classList.contains('menu-fijo')) return;
       panel.classList.remove('abierto'); fondo.classList.remove('abierto');
       btn.setAttribute('aria-expanded', 'false');
       setTimeout(()=>{ panel.hidden = true; fondo.hidden = true; }, 220);
     }
+    /* En pantallas anchas el menú queda fijo a la izquierda, siempre visible. */
+    const ancho = window.matchMedia ? matchMedia('(min-width: 1100px)') : null;
+    function fijar(){
+      const fijo = !!(ancho && ancho.matches);
+      document.body.classList.toggle('menu-fijo', fijo);
+      if(fijo){ pintar(); panel.hidden = false; fondo.hidden = true; panel.classList.add('abierto'); fondo.classList.remove('abierto'); }
+      else if(btn.getAttribute('aria-expanded') !== 'true'){ panel.classList.remove('abierto'); panel.hidden = true; }
+    }
+    if(ancho){ fijar(); (ancho.addEventListener ? ancho.addEventListener('change', fijar) : ancho.addListener(fijar)); }
+    /* Mantener marcada la pantalla actual cuando cambia de pestaña. */
+    document.querySelectorAll('.tab[data-paso]').forEach(t=> t.addEventListener('click', ()=>{ if(document.body.classList.contains('menu-fijo')) setTimeout(pintar, 0); }));
     btn.addEventListener('click', abrir);
     fondo.addEventListener('click', cerrar);
     document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !panel.hidden) cerrar(); });
