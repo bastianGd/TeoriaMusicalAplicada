@@ -181,4 +181,22 @@
        notas:[N(DO,cDo+' · 3'),N(DO+12,cSol+' · 5')], consejo:'Si suenan otras cuerdas, apágalas apoyando suave los dedos que no usas.'},
     ];
   };
+
+  /* ---------- R14 · Repeticiones, dinámica y tempo ---------- */
+  D.R14 = inst=>{
+    const c = cinco(inst);
+    const sub = c.notas.slice(0, 4), sol = c.notas[4];
+    const dos = (v)=> sub.map(x=> Object.assign({}, x, {v})).concat([Object.assign({}, sol, {d:2, v})]);
+    return [
+      {titulo:'Con barra de repetición', bpm:72, conPulso:true,
+       pasos:c.pasos.slice(0, 2).concat(['Toca Do, Re, Mi, Fa (negras) y Sol (blanca, dos tiempos). La frase tiene barra de repetición: <b>tócala dos veces seguidas</b>, sin parar entre una y otra.']),
+       notas:dos(.45).concat(dos(.45)), consejo:'Cuando llegues al Sol, ya ten el dedo listo para volver al Do.'},
+      {titulo:'p la primera vez, f la segunda', bpm:72, conPulso:true,
+       pasos:['La misma frase con repetición.', 'La primera vez en <b>p</b> (suave); la repetición en <b>f</b> (fuerte).', 'Cambia solo el volumen: la velocidad sigue igual.'],
+       notas:dos(.18).concat(dos(.7)), consejo:'Lo difícil es no acelerar al tocar fuerte. Mantén el metrónomo encendido.'},
+      {titulo:'Con calderón al final', bpm:72,
+       pasos:['Do, Re, Mi, Fa y un Sol con <b>calderón</b>: sostenlo mucho más de lo que vale, como si respiraras.', 'Después, sube el tempo: prueba la frase en <b>Andante</b> (84) con el metrónomo, cuando te salga lento.'],
+       notas:sub.concat([Object.assign({}, sol, {d:5, t:sol.t + ' · calderón'})]), consejo:'Al calderón no hay que contarlo: decides tú cuándo soltar.'},
+    ];
+  };
 })();
