@@ -389,14 +389,23 @@ function dibujarRitmo(div, a, opts){
   const ancho = Math.max(260, Math.min(div.clientWidth || 340, 620));
   try{
     const r = new VF.Renderer(div, VF.Renderer.Backends.SVG);
-    r.resize(ancho, opts.alto || 120);
+    const comps = a.compases, n = comps.length, y0 = opts.y === undefined ? 10 : opts.y;
+    // En pantalla angosta, si un compás trae muchas figuras, cada compás va en su propia línea.
+    const filas = (n > 1 && ancho < 500 && comps.some(b=> b.length > 8)) ? n : 1;
+    const alto1 = opts.alto || 120;
+    r.resize(ancho, alto1 + (filas - 1) * 100);
     const ctx = r.getContext(); ctx.setFillStyle(INK); ctx.setStrokeStyle(INK);
-    const comps = a.compases, n = comps.length, y = opts.y === undefined ? 10 : opts.y;
-    const ancho1 = (ancho - 18) / n;
+    // Cada compás recibe ancho según cuántas figuras tiene; el primero de cada línea suma espacio para la clave.
+    const extra = 50, peso = comps.map(b=> Math.max(4, b.length)), suma = peso.reduce((x,z)=>x+z, 0);
+    const anchos = filas > 1 ? comps.map(()=> ancho - 18)
+                             : peso.map((w, c)=> (ancho - 18 - extra) * w / suma + (c===0 ? extra : 0));
     const todas = [];
+    let xc = 8;
     comps.forEach((bar, c)=>{
-      const st = new VF.Stave(8 + c*ancho1, y, ancho1);
-      if(c===0){ st.addClef('percussion'); if(opts.compas !== false) st.addTimeSignature(metro); }
+      const ancho1 = anchos[c], y = y0 + (filas > 1 ? c * 100 : 0);
+      if(filas > 1) xc = 8;
+      const st = new VF.Stave(xc, y, ancho1); xc += ancho1;
+      if(c===0 || filas > 1){ st.addClef('percussion'); if(c===0 && opts.compas !== false) st.addTimeSignature(metro); }
       st.setContext(ctx).draw();
       const notas = bar.map(x=>{
         const e = leer(x);
