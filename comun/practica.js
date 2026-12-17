@@ -61,7 +61,8 @@
     ej.notas.forEach((n, i)=>{
       const d = (n.d || base) * pulso;
       if(!n.sil){
-        if(n.m === undefined) Sonido.golpe(t, 'figura', n.v ? n.v * 2.2 : 1.4);
+        if(n.ms) n.ms.forEach((m, k)=> Sonido.toca(m, t + k * .03, n.dur || Math.min(d * 1.05, 2.4), n.v || .3));   // acorde: varias notas juntas (rasgueo)
+        else if(n.m === undefined) Sonido.golpe(t, 'figura', n.v ? n.v * 2.2 : 1.4);
         else Sonido.toca(n.m, t, n.dur || Math.min(d * 1.05, 2.4), n.v || .5);
       }
       const ti = t;

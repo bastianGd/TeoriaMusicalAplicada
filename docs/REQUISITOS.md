@@ -304,16 +304,7 @@ Quiero que el alumno construya el círculo de quintas (*circle of fifths*) avanz
 
 **Práctica primero.** El alumno oye una progresión que termina en tensión y otra que termina en reposo, y después le pone nombre.
 
-**Estado.** Detallada por el Dev el 17-dic con libertad del PO (pendiente de su revisión).
-
-Quiero que el alumno, que ya arma tríadas, sume una cuarta nota, reconozca los cifrados que verá en cancioneros y entienda que un acorde puede tener otra nota en el bajo.
-
-- **Séptimas.** Agrega una tercera más sobre la tríada (1 3 5 7) y toca la séptima en el instrumento. Conoce los cuatro tipos con sus distancias: maj7 (4 + 3 + 4), 7 dominante (4 + 3 + 3), m7 (3 + 4 + 3) y m7♭5 o semidisminuido (3 + 3 + 4). La séptima se marca con su propio color de función.
-- **Inversiones.** Ve que Do–Mi–Sol, Mi–Sol–Do y Sol–Do–Mi son el mismo acorde con otra nota abajo (estado fundamental, primera y segunda inversión) y lo reconoce por la nota del bajo.
-- **Cifrado.** Lee el cifrado americano: letras C D E F G A B, «m» menor, «7», «maj7», «°», «+» y la barra «C/E» (acorde / nota del bajo). Practica traduciendo cifrados a notas.
-- **Intervalos compuestos e inversión de intervalos.** La 9.ª es una 2.ª más una octava (10.ª = 3.ª, 11.ª = 4.ª, 13.ª = 6.ª). Al invertir un intervalo los números suman 9, mayor pasa a menor y justa sigue justa.
-- **Ahora en tu instrumento.** Arpegios de Cmaj7 y G7, y una línea de bajo que baja (C – G/B – Am – F).
-- Fuera de alcance: novenas y demás tensiones como acordes (van con la armonía avanzada), inversiones de séptimas en detalle.
+**Estado.** Ficha breve: el PO la detalla antes de pasarla al Dev.
 
 ### R16 · Armonía enriquecida
 

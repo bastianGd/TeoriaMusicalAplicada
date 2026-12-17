@@ -338,4 +338,39 @@
        notas:linea, consejo:inst === 'bajo' ? 'Esta línea aparece en muchísimas canciones. Repítela en bucle.' : 'Cuando la tengas, prueba tocar arriba el acorde de cada compás.'},
     ];
   };
+  D.R10 = inst=>{
+    const Q = (m, nombre, t, d)=> ({m, nombre, t, d});
+    const A = (ms, nombre, t, d)=> ({ms, m: ms[0], nombre, t, d});
+    if(inst === 'teclado'){
+      const ac = [A([48,60,64,67],'C','izq. Do · der. Do-Mi-Sol',4), A([43,59,62,67],'G','izq. Sol · der. Si-Re-Sol',4), A([45,60,64,69],'Am','izq. La · der. Do-Mi-La',4), A([41,60,65,69],'F','izq. Fa · der. Do-Fa-La',4)];
+      return [
+        {titulo:'I – V – vi – IV en Do: C – G – Am – F', bpm:72, conPulso:true,
+         pasos:['Mano izquierda: la fundamental sola (Do, Sol, La, Fa), con el dedo 5.', 'Mano derecha: el acorde en la posición más cercana, casi sin moverte: Do-Mi-Sol, Si-Re-Sol, Do-Mi-La, Do-Fa-La.', 'Cada acorde dura un compás (4 tiempos). Cuenta en voz alta.'],
+         notas:ac, consejo:'Fíjate que la mano derecha casi no se mueve: siempre queda una tecla en común entre un acorde y el siguiente.'},
+        {titulo:'Ahora con negras', bpm:80, conPulso:true,
+         pasos:['El mismo cambio, pero repite el acorde en cada tiempo: 4 golpes por acorde.'],
+         notas:ac.flatMap(a=> [0,1,2,3].map(()=> Object.assign({}, a, {d:1}))), consejo:'Con esto ya acompañas «Let It Be», «Someone Like You» y muchas más.'},
+      ];
+    }
+    if(inst === 'guitarra'){
+      const ac = [A([48,52,55,60,64],'C','x32010',4), A([43,47,50,55,59,67],'G','320003',4), A([45,52,57,60,64],'Am','x02210',4), A([53,57,60,65],'F','xx3211',4)];
+      return [
+        {titulo:'I – V – vi – IV en Do: C – G – Am – F', bpm:72, conPulso:true,
+         pasos:['Las cifras dicen el traste de cada cuerda, de la 6.ª (grave) a la 1.ª: x = no se toca, 0 = al aire.', 'Un rasgueo hacia abajo al empezar cada compás, y deja sonar los 4 tiempos.', 'El Fa va en versión fácil, sin cejilla: solo las 4 cuerdas agudas.'],
+         notas:ac, consejo:'Si un cambio te cuesta, practica solo ese par (por ejemplo Am → F) diez veces seguidas.'},
+        {titulo:'Ahora con negras', bpm:80, conPulso:true,
+         pasos:['Mismo cambio, un rasgueo hacia abajo en cada tiempo: 4 por acorde.'],
+         notas:ac.flatMap(a=> [0,1,2,3].map(()=> Object.assign({}, a, {d:1}))), consejo:'Con esto ya acompañas cientos de canciones de pop.'},
+      ];
+    }
+    return [
+      {titulo:'I – V – vi – IV en Do: fundamentales', bpm:72, conPulso:true,
+       pasos:['El cantante y la guitarra tocan C – G – Am – F; tú tocas la fundamental de cada acorde, 4 tiempos cada una.', 'Do: 3.ª cuerda traste 3 · Sol: 4.ª traste 3 · La: 3.ª al aire · Fa: 4.ª traste 1.'],
+       notas:[Q(36,'Do','3.ª · 3',4),Q(31,'Sol','4.ª · 3',4),Q(33,'La','3.ª · 0',4),Q(29,'Fa','4.ª · 1',4)], consejo:'Escucha cómo con solo cuatro notas ya «suena» la canción.'},
+      {titulo:'Fundamental y quinta', bpm:80, conPulso:true,
+       pasos:['Ahora dos notas por acorde, dos tiempos cada una: la fundamental y la quinta.', 'La quinta está una cuerda más aguda y dos trastes más arriba (o al aire si cae en el traste 0).'],
+       notas:[Q(36,'Do','3.ª · 3',2),Q(43,'Sol','2.ª · 5',2),Q(31,'Sol','4.ª · 3',2),Q(38,'Re','3.ª · 5',2),Q(33,'La','3.ª · 0',2),Q(40,'Mi','2.ª · 2',2),Q(29,'Fa','4.ª · 1',2),Q(36,'Do','3.ª · 3',2)],
+       consejo:'Fundamental y quinta es el patrón más usado por los bajistas. Funciona en cualquier acorde mayor o menor.'},
+    ];
+  };
 })();
