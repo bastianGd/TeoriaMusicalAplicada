@@ -272,4 +272,42 @@
        notas:frase, consejo:'Termina siempre en La: así la frase suena «cerrada».'},
     ];
   };
+  D.R4 = inst=>{
+    const Q = (m, nombre, t, d)=> (d ? {m, nombre, t, d} : {m, nombre, t});
+    let A, pasos;
+    if(inst === 'teclado'){
+      A = {
+        Do:[Q(60,'Do','dedo 1'),Q(64,'Mi','dedo 2'),Q(67,'Sol','dedo 3'),Q(72,'Do','dedo 5')],
+        Lam:[Q(57,'La','dedo 1'),Q(60,'Do','dedo 2'),Q(64,'Mi','dedo 3'),Q(69,'La','dedo 5')],
+        Fa:[Q(53,'Fa','dedo 1'),Q(57,'La','dedo 2'),Q(60,'Do','dedo 3'),Q(65,'Fa','dedo 5')],
+        Sol:[Q(55,'Sol','dedo 1'),Q(59,'Si','dedo 2'),Q(62,'Re','dedo 3'),Q(67,'Sol','dedo 5')],
+      };
+      pasos = ['Mano derecha sobre el <b>Do central</b>: pulgar (1) en Do, dedo 2 en Mi, dedo 3 en Sol y meñique (5) en el Do de arriba.', 'Sube y baja sin levantar la mano: cada dedo se queda sobre su tecla.', 'Después prueba tocar Do, Mi y Sol a la vez: es el mismo acorde.'];
+    }else if(inst === 'guitarra'){
+      A = {
+        Do:[Q(48,'Do','5.ª · 3'),Q(52,'Mi','4.ª · 2'),Q(55,'Sol','3.ª · 0'),Q(60,'Do','2.ª · 1')],
+        Lam:[Q(45,'La','5.ª · 0'),Q(48,'Do','5.ª · 3'),Q(52,'Mi','4.ª · 2'),Q(57,'La','3.ª · 2')],
+        Fa:[Q(53,'Fa','4.ª · 3'),Q(57,'La','3.ª · 2'),Q(60,'Do','2.ª · 1'),Q(65,'Fa','1.ª · 1')],
+        Sol:[Q(43,'Sol','6.ª · 3'),Q(47,'Si','5.ª · 2'),Q(50,'Re','4.ª · 0'),Q(55,'Sol','3.ª · 0')],
+      };
+      pasos = ['Las notas dicen <b>cuerda · traste</b> (0 = al aire).', 'Do mayor: dedo 3 en la 5.ª cuerda traste 3, dedo 2 en la 4.ª traste 2 y dedo 1 en la 2.ª traste 1. Es la posición del acorde de Do.', 'Toca una cuerda a la vez, dejando sonar cada nota.'];
+    }else{
+      A = {
+        Do:[Q(36,'Do','3.ª · 3'),Q(40,'Mi','2.ª · 2'),Q(43,'Sol','1.ª · 0'),Q(48,'Do','1.ª · 5')],
+        Lam:[Q(33,'La','3.ª · 0'),Q(36,'Do','3.ª · 3'),Q(40,'Mi','2.ª · 2'),Q(45,'La','1.ª · 2')],
+        Fa:[Q(29,'Fa','4.ª · 1'),Q(33,'La','3.ª · 0'),Q(36,'Do','3.ª · 3'),Q(41,'Fa','2.ª · 3')],
+        Sol:[Q(31,'Sol','4.ª · 3'),Q(35,'Si','3.ª · 2'),Q(38,'Re','2.ª · 0'),Q(43,'Sol','1.ª · 0')],
+      };
+      pasos = ['Las notas dicen <b>cuerda · traste</b> (0 = al aire).', 'Do mayor: dedo 3 en la 3.ª cuerda (La) traste 3, dedo 2 en la 2.ª traste 2, la 1.ª al aire y el meñique en la 1.ª traste 5.', 'Así arman su línea muchos bajistas: fundamental, tercera, quinta, octava.'];
+    }
+    const ida = a => a.concat([a[2], a[1]]).map(x=> Object.assign({}, x));
+    const prog = [A.Do, A.Lam, A.Fa, A.Sol].flatMap(a=> a.map(x=> Object.assign({}, x, {d:1})));
+    return [
+      {titulo:'Arpegio de Do mayor', bpm:60, pasos, notas:ida(A.Do).concat([Object.assign({}, A.Do[0])]), consejo:'Di en voz alta «uno, tres, cinco, ocho» mientras tocas.'},
+      {titulo:'Arpegio de La menor', bpm:60, pasos:['Misma idea con La menor: La, Do, Mi y La de arriba.', 'Compara con Do mayor: dos notas en común (Do y Mi). Escucha cómo cambia el color.'], notas:ida(A.Lam).concat([Object.assign({}, A.Lam[0])]), consejo:'Toca Do mayor y La menor uno tras otro: luminoso, oscuro.'},
+      {titulo:'Do – La m – Fa – Sol', bpm:72, conPulso:true,
+       pasos:['Cuatro arpegios seguidos, una nota por golpe del metrónomo: un compás por acorde.', 'Es una de las progresiones más usadas del pop. Si te cuesta el cambio, ve más lento.'],
+       notas:prog, consejo:'Cuando te salga, repítela en bucle: ya estás acompañando una canción.'},
+    ];
+  };
 })();
