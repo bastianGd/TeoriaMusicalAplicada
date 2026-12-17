@@ -28,7 +28,7 @@
      temas:[{id:'R10m', titulo:'Acordes de una tonalidad menor', archivo:'u7-campo-menor.html'}, {id:'R15m', titulo:'Funciones y cadencias en menor', archivo:'u7-funciones-menor.html'},
             {id:'T2', titulo:'Taller del instrumento', archivo:'taller-2.html', taller:true}]},
     {n:8, nivel:3, titulo:'Armonía enriquecida', para:'Acordes de fuera de la tonalidad.',
-     temas:[{id:'R16', titulo:'Dominantes secundarios y otros préstamos'}]},
+     temas:[{id:'R16', titulo:'Acordes de fuera de la tonalidad', archivo:'u8-enriquecida.html'}]},
     {n:9, nivel:3, titulo:'Modos e improvisación', para:'Elegir escala sobre cada acorde.',
      temas:[{id:'R11', titulo:'Los modos'}]},
     {n:10, nivel:3, titulo:'Arreglo', para:'Adaptar y transformar temas.',
