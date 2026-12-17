@@ -32,7 +32,8 @@
     {n:9, nivel:3, titulo:'Modos e improvisación', para:'Elegir escala sobre cada acorde.',
      temas:[{id:'R11', titulo:'Los modos', archivo:'u9-modos.html'}]},
     {n:10, nivel:3, titulo:'Arreglo', para:'Adaptar y transformar temas.',
-     temas:[{id:'R17', titulo:'Herramientas de arreglo', archivo:'u10-arreglo.html'}]},
+     temas:[{id:'R17', titulo:'Herramientas de arreglo', archivo:'u10-arreglo.html'},
+            {id:'T3', titulo:'Taller del instrumento', archivo:'taller-3.html', taller:true}]},
   ];
   const TALLER = {
     bajo:'el mapa del mástil y líneas de bajo sobre una progresión',

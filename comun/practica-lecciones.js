@@ -539,4 +539,15 @@
       {titulo:'Nota pedal: C – F/C – G/C – C', bpm:72, conPulso:true, pasos:p2, notas:ped.map(c), consejo:'Úsalo como introducción de una canción en Do: crea expectativa antes de entrar.'},
     ];
   };
+  D.T3 = inst=>{
+    const r11 = D.R11(inst), r17 = D.R17(inst), c = x=> Object.assign({}, x);
+    return [
+      {titulo:'Tu arreglo, en tu instrumento', bpm:76, conPulso:true,
+       pasos:['Toca los cuatro compases de intro con nota pedal: es la entrada de tu arreglo.', 'Después, si quieres, sigue con los acordes de la Oda que elegiste arriba.'],
+       notas:r17[1].notas.map(c), consejo:'Grábate tocando el arreglo completo con el celular: escucharte es la mejor manera de mejorar.'},
+      {titulo:'Improvisa en Re dórico', bpm:66,
+       pasos:[r11[0].pasos[0], 'Toca la escala una vez para ubicarte. Después inventa frases cortas de 3 o 4 notas y termina siempre en Re.'],
+       notas:r11[0].notas.map(c), consejo:'Repite una frase que te guste y cámbiale solo una nota: así nace una melodía.'},
+    ];
+  };
 })();
