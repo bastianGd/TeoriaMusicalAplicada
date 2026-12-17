@@ -21,7 +21,7 @@
             {id:'T1', titulo:'Taller del instrumento', archivo:'taller-1.html', taller:true}]},
     {n:5, nivel:2, titulo:'Intervalos y acordes', para:'Primer escalón de la armonía.',
      temas:[{id:'R3', titulo:'Los intervalos', archivo:'teoria-03-intervalos.html'}, {id:'R4', titulo:'Las tríadas', archivo:'u5-triadas.html'}, {id:'R18', titulo:'Séptimas, inversiones y cifrado', archivo:'u5-septimas.html'},
-            {id:'opcional', titulo:'De la vibración de la cuerda a la teoría (opcional)'}]},
+            {id:'opcional', titulo:'De la vibración de la cuerda a la teoría (opcional)', archivo:'opcional-cuerda.html'}]},
     {n:6, nivel:2, titulo:'Campo armónico mayor', para:'Saber qué acordes pertenecen a una tonalidad mayor.',
      temas:[{id:'R10', titulo:'Acordes de una tonalidad mayor', archivo:'u6-campo-mayor.html'}, {id:'R15', titulo:'Funciones y cadencias en mayor', archivo:'u6-funciones.html'}]},
     {n:7, nivel:2, titulo:'Campo armónico menor', para:'Lo mismo en tonalidad menor.',
@@ -180,9 +180,10 @@
   function rotulo(id){
     const r = buscar(id); if(!r) return '';
     if(r.t.taller) return `${NIVELES[r.u.nivel]} · Taller del instrumento`;
+    if(r.t.id === 'opcional') return `Módulo opcional · junto a la Unidad ${r.u.n}`;
     return `${NIVELES[r.u.nivel]} · Unidad ${r.u.n} · ${r.u.titulo}`;
   }
-  function proposito(id){ const r = buscar(id); return r ? (r.t.taller ? 'Juntar todo lo del nivel y usarlo en tu instrumento.' : r.u.para) : ''; }
+  function proposito(id){ const r = buscar(id); return r ? (r.t.taller ? 'Juntar todo lo del nivel y usarlo en tu instrumento.' : r.t.id === 'opcional' ? 'Entender de dónde salen la octava, la quinta y la tercera. Puedes saltarlo.' : r.u.para) : ''; }
 
   /* Ruta del curso: niveles, unidades y temas; enlaza los temas construidos. */
   function ruta(id, instrumento, articulo){

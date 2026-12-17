@@ -225,11 +225,29 @@
     src.start(t0); src.stop(t0+dur+.05);
     registrar(src, g);
   }
+  /* Cuerda ideal: suma de parciales senoidales con frecuencias exactas (en Hz),
+     sin temperamento. Sirve para el módulo de la serie armónica.
+     parciales: lista de [hz, amplitud]. */
+  function parciales(lista, delay=0, dur=2, vol=.3){
+    if(!api.activo) return;
+    const a = ac(), t0 = a.currentTime + delay, g = a.createGain();
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .015);
+    g.gain.setTargetAtTime(vol * .55, t0 + .05, .4);
+    g.gain.setValueAtTime(vol * .5, t0 + dur * .85); g.gain.exponentialRampToValueAtTime(.0008, t0 + dur);
+    g.connect(a.destination);
+    lista.forEach(([hz, amp])=>{
+      if(hz > a.sampleRate / 2.2) return;
+      const o = a.createOscillator(), og = a.createGain();
+      o.type = 'sine'; o.frequency.value = hz; og.gain.value = amp;
+      o.connect(og); og.connect(g); o.start(t0); o.stop(t0 + dur + .05);
+      registrar(o, g);
+    });
+  }
   function configurar(instrumento){ timbre = DE_INSTRUMENTO[instrumento] || 'bajo'; }
 
   /* Al salir de la página (cambiar de lección) se corta lo que suena. */
   window.addEventListener('pagehide', pararTodo);
 
-  const api = {activo:true, configurar, toca, golpe, ruido, pararTodo, freq, cuerda, piano, TIMBRE, DE_INSTRUMENTO};
+  const api = {activo:true, configurar, toca, golpe, ruido, parciales, pararTodo, freq, cuerda, piano, TIMBRE, DE_INSTRUMENTO};
   window.Sonido = api;
 })();
