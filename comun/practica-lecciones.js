@@ -430,4 +430,19 @@
        notas:[Am, F, Dm, E, Am].map(c), consejo:'Así se arman muchas estrofas: la primera mitad pregunta (termina en V) y la segunda responde (termina en i).'},
     ];
   };
+  D.T1 = inst=>{
+    const M = inst === 'teclado' ? {Do:[60,'dedo 1'],Re:[62,'dedo 2'],Mi:[64,'dedo 3'],Fa:[65,'dedo 4'],Sol:[67,'dedo 5']}
+      : inst === 'guitarra' ? {Do:[48,'5.ª · 3'],Re:[50,'4.ª · 0'],Mi:[52,'4.ª · 2'],Fa:[53,'4.ª · 3'],Sol:[55,'3.ª · 0']}
+      : {Do:[36,'3.ª · 3'],Re:[38,'2.ª · 0'],Mi:[40,'2.ª · 2'],Fa:[41,'2.ª · 3'],Sol:[43,'1.ª · 0']};
+    const n = (x, d)=> ({m:M[x][0], nombre:x, t:M[x][1], d});
+    const A = [['Mi',1],['Mi',1],['Fa',1],['Sol',1],['Sol',1],['Fa',1],['Mi',1],['Re',1],['Do',1],['Do',1],['Re',1],['Mi',1]];
+    return [
+      {titulo:'Oda a la alegría · primera frase', bpm:70, conPulso:true,
+       pasos:[inst === 'teclado' ? 'Mano derecha en posición de cinco dedos: pulgar en el Do central, un dedo por tecla hasta el Sol.' : 'Las notas dicen <b>cuerda · traste</b>. Es la posición de la escala de Do de este taller.', 'El Mi largo dura un tiempo y medio; el Re corto, medio; y el último Re, dos tiempos.'],
+       notas:A.map(([x, d])=> n(x, d)).concat([n('Mi',1.5), n('Re',.5), n('Re',2)]), consejo:'Cántala mientras la tocas: si la puedes cantar, la puedes tocar.'},
+      {titulo:'Oda a la alegría · segunda frase', bpm:70, conPulso:true,
+       pasos:['Casi igual a la primera: solo cambia el final, que ahora baja a Do.', 'Cuando te salgan las dos, tócalas seguidas.'],
+       notas:A.map(([x, d])=> n(x, d)).concat([n('Re',1.5), n('Do',.5), n('Do',2)]), consejo:'La primera frase pregunta (termina en Re) y la segunda responde (termina en Do). ¿Te suena a algo del Nivel 2?'},
+    ];
+  };
 })();

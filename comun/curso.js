@@ -17,7 +17,8 @@
      temas:[{id:'R14', titulo:'Repeticiones, dinámica y tempo', archivo:'u3-signos.html'}]},
     {n:4, nivel:1, titulo:'Escalas', para:'Base para pensar en armonía.',
      temas:[{id:'R2', titulo:'La escala mayor', archivo:'teoria-02-escala-mayor.html'}, {id:'R9', titulo:'Armaduras y círculo de quintas', archivo:'u4-armaduras.html'},
-            {id:'R5', titulo:'Las escalas menores', archivo:'u4-menores.html'}, {id:'R6', titulo:'Pentatónica y cromática', archivo:'u4-pentatonica.html'}]},
+            {id:'R5', titulo:'Las escalas menores', archivo:'u4-menores.html'}, {id:'R6', titulo:'Pentatónica y cromática', archivo:'u4-pentatonica.html'},
+            {id:'T1', titulo:'Taller del instrumento', archivo:'taller-1.html', taller:true}]},
     {n:5, nivel:2, titulo:'Intervalos y acordes', para:'Primer escalón de la armonía.',
      temas:[{id:'R3', titulo:'Los intervalos', archivo:'teoria-03-intervalos.html'}, {id:'R4', titulo:'Las tríadas', archivo:'u5-triadas.html'}, {id:'R18', titulo:'Séptimas, inversiones y cifrado', archivo:'u5-septimas.html'},
             {id:'opcional', titulo:'De la vibración de la cuerda a la teoría (opcional)'}]},
@@ -176,9 +177,10 @@
   /* Rótulo de la lección: «Nivel 1 · Fundamentos · Unidad 2 · Ordenar la música». */
   function rotulo(id){
     const r = buscar(id); if(!r) return '';
+    if(r.t.taller) return `${NIVELES[r.u.nivel]} · Taller del instrumento`;
     return `${NIVELES[r.u.nivel]} · Unidad ${r.u.n} · ${r.u.titulo}`;
   }
-  function proposito(id){ const r = buscar(id); return r ? r.u.para : ''; }
+  function proposito(id){ const r = buscar(id); return r ? (r.t.taller ? 'Juntar todo lo del nivel y usarlo en tu instrumento.' : r.u.para) : ''; }
 
   /* Ruta del curso: niveles, unidades y temas; enlaza los temas construidos. */
   function ruta(id, instrumento, articulo){
@@ -193,6 +195,7 @@
         }).join(' · ');
         html += `<li><span class="u">Unidad ${u.n} · ${esc(u.titulo)}.</span> ${temas}</li>`;
       });
+      if(!UNIDADES.some(u=> u.nivel===nv && u.temas.some(t=> t.taller && t.archivo)))
       html += `<li class="taller">Taller del instrumento: lo del nivel, aplicado en ${esc(articulo)}${nv===2 && TALLER[instrumento] ? ' ('+esc(TALLER[instrumento])+')' : ''}.</li>`;
       html += `</ul></li>`;
     });
@@ -209,7 +212,7 @@
   /* Rellena los elementos estándar de una lección, si existen. */
   function montar(id, instrumento, articulo){
     const k = document.getElementById('kicker'); if(k) k.textContent = rotulo(id);
-    const p = document.getElementById('proposito'); if(p) p.innerHTML = `<b>Para qué sirve esta unidad:</b> ${esc(proposito(id))}`;
+    const p = document.getElementById('proposito'); if(p) p.innerHTML = `<b>${buscar(id) && buscar(id).t.taller ? 'Para qué sirve este taller' : 'Para qué sirve esta unidad'}:</b> ${esc(proposito(id))}`;
     const r = document.getElementById('ruta'); if(r) r.innerHTML = ruta(id, instrumento, articulo);
     const n = document.getElementById('nav-lecc'); if(n) n.innerHTML = navegacion(id);
     marcarVisitada(id);
