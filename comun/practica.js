@@ -272,6 +272,10 @@
       if(!ps.some(q=> q.k === p.k)) ps.push(Object.assign(p, {nombre: esNota(n.nombre) ? n.nombre : NOM[pcDe(n.m)]}));
     });
     if(!ps.length) return null;
+    /* Una sola tecla sin dedo en las notas (ejercicios de ritmo): el dedo que dicen los pasos. */
+    if(inst === 'teclado' && ps.length === 1 && !ps[0].dedo){
+      const md = (ej.pasos || []).join(' ').match(/dedo (\d)/); if(md) ps[0].dedo = +md[1];
+    }
     if(inst === 'teclado'){
       const izq = ps.some(p=> p.izq), der = ps.some(p=> !p.izq);
       const pie = izq && der ? 'Verde: mano derecha. Azul: mano izquierda. El número es el dedo (1 = pulgar, 5 = meñique).'
