@@ -291,12 +291,17 @@
     opts = opts || {};
     const pref = (opts.leccion || 'x') + '.' + (opts.instrumento || '');
     const h = hechos(), total = ejercicios.length;
-    /* De a un ejercicio: se ven los ya logrados (cerrados, se abren con un
-       toque) y el primero que falta. Al marcar «Lo logré» aparece el siguiente. */
+    /* De a un ejercicio, como tarjetas que se deslizan: se ve solo uno. Arriba,
+       una fila de pasos (1 · 2 · 3) para volver a uno ya hecho. «Lo logré»
+       desliza el actual hacia la izquierda y trae el siguiente desde la derecha. */
     const primero = ejercicios.findIndex((_, k)=> !h[pref + '.' + k]);
-    const hasta = primero < 0 ? total - 1 : primero;
+    let alcanzado = primero < 0 ? total - 1 : primero;   // hasta dónde se puede ir
+    let actual = alcanzado;
     let html = `<h3 class="prac-tit">Ahora en tu instrumento</h3>
-      <p class="prac-intro">Toma ${esc(opts.articulo || 'tu instrumento')} de verdad. Escucha primero cómo debe sonar, después tócalo tú con el metrónomo. Ve lento: tocar bien despacio vale más que tocar rápido con errores.${total > 1 ? ` Son ${total} ejercicios: cuando marques «Lo logré» pasas al siguiente, y puedes volver a uno anterior tocando su título.` : ''}</p>`;
+      <p class="prac-intro">Toma ${esc(opts.articulo || 'tu instrumento')} de verdad. Escucha primero cómo debe sonar, después tócalo tú con el metrónomo. Ve lento: tocar bien despacio vale más que tocar rápido con errores.${total > 1 ? ` Son ${total} ejercicios: cuando marques «Lo logré» pasas al siguiente.` : ''}</p>`;
+    if(total > 1) html += `<nav class="prac-pasos-nav" aria-label="Ejercicios">${ejercicios.map((ej, k)=>
+      `<button type="button" class="prac-paso" data-k="${k}" aria-label="Ejercicio ${k + 1}: ${esc(ej.titulo)}"><span>${k + 1}</span></button>`).join('<i class="prac-paso-linea"></i>')}</nav>`;
+    html += `<div class="prac-pista">`;
     const dibujos = [];
     /* Lo que dice el texto bajo la nota y el dibujo no muestra (suave, largo…). */
     const extra = t => t && !/dedo|traste|aire|\.ª|izq|der\.|armónico|Do\d|^[x\d]{6}$|·/.test(t);
@@ -311,9 +316,8 @@
       const fila = !notas.length ? '' : dib && !ritmo
         ? `<div class="prac-notas prac-orden"><span class="prac-orden-t">Orden:</span>${notas.map(n=> `<span class="prac-nota">${esc(n.nombre || '')}${extra(n.t) ? ` <small>${esc(n.t)}</small>` : ''}</span>`).join('')}</div>`
         : `<div class="prac-notas">${notas.map(n=> `<span class="prac-nota"><b>${esc(n.nombre || '')}</b><small>${esc(n.t || '')}</small></span>`).join('')}</div>`;
-      html += `<div class="prac-ej${listo ? ' listo cerrado' : ''}" data-k="${k}"${k > hasta ? ' hidden' : ''}>
-        <button class="prac-cab" type="button" aria-expanded="${!listo}"><span class="prac-n">${listo ? '✓' : k + 1}</span><h4>${ej.titulo}</h4><span class="prac-de">${k + 1} de ${total}</span></button>
-        <div class="prac-cuerpo">
+      html += `<div class="prac-ej${listo ? ' listo' : ''}" data-k="${k}"${k !== actual ? ' hidden' : ''}>
+        <div class="prac-cab"><span class="prac-n">${listo ? '✓' : k + 1}</span><h4>${ej.titulo}</h4>${total > 1 ? `<span class="prac-de">${k + 1} de ${total}</span>` : ''}</div>
         <ol class="prac-pasos">${ej.pasos.map(p=> `<li>${p}</li>`).join('')}</ol>
         ${dib ? `<div class="prac-dibujo">${dib.html}</div>` : ''}
         ${fila}
@@ -327,71 +331,86 @@
           <button class="btn prac-no" type="button">Todavía no</button>
         </div>
         <p class="prac-consejo" hidden></p>
-        </div>
       </div>`;
     });
+    html += `</div>`;
     el.innerHTML = html;
     el.hidden = false;
-    const cajas = el.querySelectorAll('.prac-ej');
-    /* Abre o cierra un ejercicio. Con animación, el cuerpo se pliega o se
-       despliega (cambia la altura y se desvanece). */
+    const cajas = el.querySelectorAll('.prac-ej'), pista = el.querySelector('.prac-pista');
+    const pasos = el.querySelectorAll('.prac-paso');
     const quieto = ()=> matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
-    function abrir(caja, si, animar){
-      const cuerpo = caja.querySelector('.prac-cuerpo');
-      caja.querySelector('.prac-cab').setAttribute('aria-expanded', String(si));
-      if(!animar || quieto()){ caja.classList.toggle('cerrado', !si); return Promise.resolve(); }
-      if(si){
-        caja.classList.remove('cerrado');
-        const h = cuerpo.scrollHeight;
-        return cuerpo.animate([{height:'0px', opacity:0}, {height:h + 'px', opacity:1}], {duration:380, easing:'cubic-bezier(.2,.7,.2,1)'}).finished.catch(()=>{});
-      }
-      const h = cuerpo.scrollHeight;
-      return cuerpo.animate([{height:h + 'px', opacity:1}, {height:'0px', opacity:0}], {duration:360, easing:'cubic-bezier(.4,0,.6,1)'})
-        .finished.catch(()=>{}).then(()=> caja.classList.add('cerrado'));
+    function pintarPasos(){
+      const hh = hechos();
+      pasos.forEach((b, k)=>{
+        b.classList.toggle('hecho', !!hh[pref + '.' + k]);
+        b.classList.toggle('actual', k === actual);
+        b.disabled = k > alcanzado;
+        b.querySelector('span').textContent = hh[pref + '.' + k] && k !== actual ? '✓' : k + 1;
+        if(k === actual) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
+      });
+      el.querySelectorAll('.prac-paso-linea').forEach((l, k)=> l.classList.toggle('llena', k < alcanzado));
     }
-    /* Pasar al siguiente: el ejercicio hecho se pliega (queda su título, para
-       volver a él) y el siguiente entra deslizándose desde la derecha. */
-    let pasando = false;
-    function pasarAlSiguiente(k, espera){
-      const act = cajas[k], sig = cajas[k + 1];
-      if(!sig || pasando) return null;
-      pasando = true;
-      setTimeout(()=>{
-        abrir(act, false, true).then(()=>{
-          sig.hidden = false;
-          abrir(sig, true, false);
-          act.scrollIntoView({behavior: quieto() ? 'auto' : 'smooth', block:'start'});
-          if(!quieto()) sig.animate([{opacity:0, transform:'translateX(48px)'}, {opacity:1, transform:'none'}], {duration:460, easing:'cubic-bezier(.2,.7,.2,1)'});
-          pasando = false;
-        });
-      }, espera);
-      return sig;
+    /* Desliza del ejercicio actual al k: los dos se mueven a la vez y la caja
+       cambia de alto con suavidad, sin saltos. */
+    let moviendo = false;
+    function irA(k){
+      if(k === actual || k < 0 || k >= total || moviendo) return;
+      cortar();
+      const viejo = cajas[actual], nuevo = cajas[k], adelante = k > actual;
+      actual = k; pintarPasos();
+      nuevo.querySelector('.prac-consejo').hidden = true;
+      const arriba = el.querySelector('.prac-pasos-nav') || el;
+      if(arriba.getBoundingClientRect().top < 0) arriba.scrollIntoView({behavior: quieto() ? 'auto' : 'smooth', block:'start'});
+      if(quieto()){ viejo.hidden = true; nuevo.hidden = false; return; }
+      moviendo = true;
+      const h0 = pista.offsetHeight;
+      nuevo.hidden = false;
+      nuevo.classList.add('entrando');
+      const h1 = nuevo.offsetHeight;
+      const dur = 520, curva = 'cubic-bezier(.22,.8,.24,1)';
+      const sale = adelante ? '-104%' : '104%', entra = adelante ? '104%' : '-104%';
+      pista.style.height = h0 + 'px';
+      const a1 = viejo.animate([{transform:'translateX(0)', opacity:1}, {transform:`translateX(${sale}) scale(.96)`, opacity:0}], {duration:dur, easing:curva, fill:'forwards'});
+      nuevo.animate([{transform:`translateX(${entra}) scale(.96)`, opacity:0}, {transform:'none', opacity:1}], {duration:dur, easing:curva});
+      pista.animate([{height:h0 + 'px'}, {height:h1 + 'px'}], {duration:dur, easing:curva});
+      a1.finished.catch(()=>{}).then(()=>{
+        viejo.hidden = true; a1.cancel();
+        nuevo.classList.remove('entrando');
+        pista.style.height = '';
+        moviendo = false;
+      });
     }
+    pasos.forEach(b=> b.addEventListener('click', ()=> irA(+b.dataset.k)));
+    pintarPasos();
     cajas.forEach(caja=>{
       const k = +caja.dataset.k, ej = ejercicios[k], id = pref + '.' + k;
       caja._claves = dibujos[k] ? dibujos[k].claves : null;
       const consejo = caja.querySelector('.prac-consejo');
-      caja.querySelector('.prac-cab').addEventListener('click', ()=> abrir(caja, caja.classList.contains('cerrado'), true));
       const b1 = caja.querySelector('.prac-escuchar'); if(b1) b1.addEventListener('click', ()=> escuchar(ej, caja));
       caja.querySelector('.prac-metro').addEventListener('click', e=> metronomo(e.currentTarget, ej.bpm || 60, ej.compas || 4));
+      const siguiente = espera=>{
+        if(k + 1 >= total) return false;
+        alcanzado = Math.max(alcanzado, k + 1); pintarPasos();
+        setTimeout(()=>{ if(actual === k) irA(k + 1); }, espera);
+        return true;
+      };
       caja.querySelector('.prac-si').addEventListener('click', ()=>{
         cortar();
         const ya = !!hechos()[id];
         marcar(id); caja.classList.add('listo'); caja.querySelector('.prac-n').textContent = '✓';
-        const sig = pasarAlSiguiente(k, 1600);
+        const sig = siguiente(1500);
         consejo.hidden = false;
         consejo.innerHTML = (ya ? '¡Otra vez bien! Repetir es lo que hace que los dedos lo aprendan.'
                                 : '¡Muy bien! Repítelo un par de veces más, y cuando te salga sin pensar, súbele un poco al metrónomo.')
-          + (sig ? ' <b>Ahora vamos con el siguiente.</b>' : k === total - 1 && !ya ? ' <b>¡Terminaste la práctica de esta lección!</b>' : '');
+          + (sig ? ' <b>Ahora vamos con el siguiente…</b>' : k === total - 1 && !ya ? ' <b>¡Terminaste la práctica de esta lección!</b>' : '');
         if(window.Logro) Logro.bien(ya ? {chico:true, texto:'¡Bien tocado!'} : {texto:'¡Bien tocado!'});
       });
       caja.querySelector('.prac-no').addEventListener('click', ()=>{
         consejo.hidden = false;
-        const hay = !!cajas[k + 1];
         consejo.innerHTML = (ej.consejo ? ej.consejo + ' ' : '') + 'Escúchalo otra vez y tócalo más lento. Está bien que cueste: así se aprende.'
-          + (hay ? ' <button class="prac-saltar" type="button">Ver el siguiente igual</button>' : '');
+          + (k + 1 < total ? ' <button class="prac-saltar" type="button">Ver el siguiente igual</button>' : '');
         const sal = consejo.querySelector('.prac-saltar');
-        if(sal) sal.addEventListener('click', ()=>{ sal.remove(); pasarAlSiguiente(k, 0); });
+        if(sal) sal.addEventListener('click', ()=> siguiente(0));
       });
     });
   }
