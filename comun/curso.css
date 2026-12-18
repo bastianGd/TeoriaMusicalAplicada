@@ -106,7 +106,28 @@
 .prac-tit{font-family:var(--serif); font-size:1.35rem; font-weight:500; margin:0 0 6px}
 .prac-intro{color:var(--ink-dim); font-size:.92rem; margin:0 0 14px; max-width:56ch}
 .prac-ej{border-top:1px dashed var(--line); padding:14px 0 12px}
-.prac-cab{display:flex; align-items:center; gap:10px}
+.prac-cab{display:flex; align-items:center; gap:10px; width:100%; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:left; cursor:pointer}
+.prac-cab h4{flex:1}
+.prac-de{flex:none; font-size:.74rem; color:var(--ink-soft)}
+.prac-ej.cerrado .prac-cuerpo{display:none}
+.prac-ej.cerrado .prac-de::after{content:' · ver otra vez'}
+.prac-ej.aparece{animation:prac-aparece .5s ease-out}
+@keyframes prac-aparece{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+.prac-dibujo{margin:6px 0 10px; overflow-x:auto; -webkit-overflow-scrolling:touch}
+.prac-dibujo svg{display:block; height:auto}
+.prac-dib-pie{margin:6px 0 0; font-size:.76rem; color:var(--ink-soft); max-width:60ch}
+.prac-acordes{display:flex; flex-wrap:wrap; gap:10px}
+.prac-acordes .prac-acorde:has(.prac-dib), .prac-acordes .prac-acorde.tecl{flex:1 1 100%}
+.prac-acorde{margin:0; padding:6px 6px 4px; border:1px solid var(--line); border-radius:4px; background:var(--panel2); transition:background .12s, border-color .12s}
+.prac-acorde figcaption{text-align:center; font-weight:700; font-size:.92rem; margin-top:2px}
+.prac-acorde.suena{border-color:#f3ebe0; background:#3a3128}
+.dib-p circle{transition:fill .12s, stroke .12s}
+.dib-p.suena circle{fill:#f3ebe0; stroke:#f3ebe0}
+.dib-p.suena text{fill:#15120f}
+.prac-orden{gap:4px; align-items:center}
+.prac-orden-t{font-size:.76rem; color:var(--ink-soft); margin-right:2px}
+.prac-orden .prac-nota{min-width:0; padding:2px 7px; font-size:.82rem}
+.prac-saltar{margin-left:4px; padding:0; border:0; background:none; color:var(--ink); text-decoration:underline; font:inherit; cursor:pointer}
 .prac-cab h4{margin:0; font-size:1rem; font-weight:600}
 .prac-n{flex:none; display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; border:1px solid var(--line); font-size:.82rem; color:var(--ink-dim)}
 .prac-ej.listo .prac-n{background:#7fbf6a; border-color:#7fbf6a; color:#16210f; font-weight:700}
@@ -124,4 +145,5 @@
 .prac-metro[aria-pressed="true"]{background:var(--ink); color:#1a1511}
 .prac-si{border-color:#5d8a4f}
 .prac-consejo{margin:10px 0 0; font-size:.88rem; padding:8px 11px; border-left:3px solid #7fbf6a; background:var(--panel2); border-radius:2px}
-@media (prefers-reduced-motion: reduce){ .prac-nota{transition:none} .prac-nota.suena{transform:none} }
+@media (prefers-reduced-motion: reduce){ .prac-nota{transition:none} .prac-nota.suena{transform:none} .prac-ej.aparece{animation:none} }
+.prac-orden .prac-nota{flex-direction:row; gap:4px; align-items:baseline}
