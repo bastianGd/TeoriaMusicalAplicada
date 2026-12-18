@@ -172,6 +172,14 @@
   .formula .paso.hecho.tm{background:var(--terc); border-color:var(--terc); color:#15120f}
   .opciones{display:flex; flex-wrap:wrap; gap:6px; margin:12px 0 0}
   .opciones .btn[aria-pressed="true"]{background:var(--ink); color:#1a1511}
+  /* comparar una mayor con su relativa menor */
+  .dot.nombre{font-size:.56rem; letter-spacing:-.02em}
+  .comparar{margin:12px 0 4px}
+  .comparar .fila-rot{font-size:.8rem; color:var(--ink-soft); margin:10px 0 0}
+  .comparar .fila-rot b{color:var(--ink)}
+  .comparar .fila.activa .fila-rot{color:var(--ink)}
+  .comparar .fila:not(.activa) .escala span:not(.cambia){opacity:.55}
+  .comparar .flecha{font-size:.8rem; color:#f5d9a3; margin:2px 0 0}
 </style>
 
 <link rel="stylesheet" href="../comun/curso.css?v=2026-12-18d">
@@ -209,11 +217,11 @@
   <section id="sec-teclado" hidden>
     <div class="rotulo"><h2>Teclado</h2><span id="rot-teclado"></span></div>
     <div class="scroll"><div class="kb-box"><div class="kb" id="kb"></div></div></div>
-    <p class="hint">Dos octavas, de Do a Do. El número es el grado de la escala; el rojo, la tónica.</p>
+    <p class="hint" id="hint-teclado">Dos octavas, de Do a Do. El número es el grado de la escala; el rojo, la tónica.</p>
   </section>
 
   <section id="sec-mastil" hidden>
-    <div class="rotulo"><h2 id="mastil-titulo"></h2><span>el número es el grado; el rojo, la tónica</span></div>
+    <div class="rotulo"><h2 id="mastil-titulo"></h2><span id="rot-mastil">el número es el grado; el rojo, la tónica</span></div>
     <div class="scroll"><div class="neck-box"><div class="fretnums" id="fretnums"></div><div class="neck" id="neck"></div></div></div>
     <p class="hint" id="hint-mastil"></p>
   </section>
@@ -455,7 +463,7 @@ function filaNotas(esc, resaltar){
    resaltar: grados (índices) que cambiaron, en amarillo. */
 function marcar(t, acum, opts){
   opts = opts || {};
-  limpiar();
+  limpiar(); rotulos(false);
   const esc = deletrearCon(t, acum);
   const col = i => opts.resaltar && opts.resaltar.includes(i) ? 'c-terc' : i === 0 || i === 7 ? 'c-uno' : 'c-neutro';
   if(T){
@@ -479,6 +487,73 @@ function escuchar(t, acum, acumBaja){
   sube.concat(baja).forEach((m, i)=> toca(m, .05 + i * .36, .62, .42));
 }
 function intervalo(m1, m2){ pararTodo(); toca(m1, .05, 1.6, .42); toca(m2, .55, 1.6, .42); toca(m1, 1.25, 1.6, .36); toca(m2, 1.25, 1.6, .36); }
+
+/* ===== una mayor y su relativa menor =====
+   Las dos usan las mismas siete notas. En el instrumento se marcan con su
+   nombre (no con el número de grado, que cambiaría con la tónica), así los
+   puntos no se mueven al alternar: solo cambia cuál es rojo. */
+const HINT_TECLADO = 'Dos octavas, de Do a Do. El número es el grado de la escala; el rojo, la tónica.';
+const HINT_MASTIL = 'Se marcan todas las posiciones de la escala en los primeros doce trastes.';
+function rotulos(comparando){
+  if(T) $('hint-teclado').textContent = comparando
+    ? 'Cada tecla marcada lleva el nombre de su nota. Al cambiar de escala no se mueve ninguna: solo cambia cuál es roja, la tónica.'
+    : HINT_TECLADO;
+  else{
+    $('rot-mastil').textContent = comparando ? 'cada punto lleva su nota; el rojo, la tónica' : 'el número es el grado; el rojo, la tónica';
+    $('hint-mastil').textContent = comparando
+      ? 'Se marcan las mismas siete notas en los primeros doce trastes. Al cambiar de escala los puntos no se mueven: solo cambia cuál es rojo, la tónica.'
+      : HINT_MASTIL;
+  }
+}
+function marcarMismas(esc, tonicaPc){
+  limpiar(); rotulos(true);
+  const siete = esc.slice(0, 7);
+  const col = p => p === tonicaPc ? 'c-uno' : 'c-neutro';
+  if(T){
+    teclas().forEach(k=>{
+      const m = +k.dataset.m, e = siete.find(x=> x.pc === pc(m));
+      if(e) marcarTecla(m, '', col(e.pc), false, e.nombre);
+    });
+    return;
+  }
+  celdas().forEach(c=>{
+    const e = siete.find(x=> x.pc === pc(midiOf(+c.dataset.s, +c.dataset.f)));
+    if(!e) return;
+    marcarCelda(c, e.nombre, col(e.pc), false);
+    c.querySelector('.dot').classList.add('nombre');
+  });
+}
+const relativaDe = tMay => TON((tMay.pc + 9) % 12, (tMay.l + 5) % 7);
+/* Muestra las dos escalas una sobre otra y marca en el instrumento la elegida.
+   o: {sig, alSig, card, intro}  (intro: texto grande de arriba, opcional) */
+function verRelativas(tMay, cual, o){
+  const tMen = relativaDe(tMay), menor = cual === 'menor';
+  const eMay = deletrearCon(tMay, ACUM_MAYOR), eMen = deletrearCon(tMen, ACUM_MEN.natural);
+  const t = menor ? tMen : tMay, acum = menor ? ACUM_MEN.natural : ACUM_MAYOR;
+  marcarMismas(eMay, t.pc);
+  sonando = [t, acum];
+  const notas = eMay.slice(0, 7).map(e=> e.nombre).join(' ');
+  say(`<span class="big">${o.intro || `${tMen.n} menor es la relativa de ${tMay.n} mayor.`}</span> <span class="note">Las dos usan las mismas siete notas: <b>${notas}</b>. Lo único que cambia es la nota que se siente como casa, la <b>tónica</b> (en rojo). ${tMay.n} mayor empieza y termina en ${tMay.n}; ${tMen.n} menor, en ${tMen.n}.</span>`);
+  pista(`Cambia entre las dos: ${T ? 'las teclas marcadas' : 'los puntos'} no se mueven, solo cambia ${T ? 'cuál es roja' : 'cuál es rojo'}. Escucha cómo la menor suena más triste.`);
+  const fila = (activa, rot, esc, extra)=> `<div class="fila${activa ? ' activa' : ''}"><p class="fila-rot">${rot}</p>${esc}${extra || ''}</div>`;
+  zona(`<div class="comparar">
+    ${fila(!menor, `<b>${tMay.n} mayor</b>: empieza en ${tMay.n}`, filaNotas(eMay, [5]), `<p class="flecha">↑ Su 6.ª nota es ${tMen.n}: ahí empieza la relativa menor.</p>`)}
+    ${fila(menor, `<b>${tMen.n} menor</b>: las mismas notas, empezando en ${tMen.n}`, filaNotas(eMen))}
+  </div>`);
+  zona2(`<div class="opciones"><button class="btn" type="button" id="b-may" aria-pressed="${!menor}">▶ ${tMay.n} mayor</button><button class="btn" type="button" id="b-men" aria-pressed="${menor}">▶ ${tMen.n} menor</button><button class="btn" type="button" id="b-sig">${o.sig}</button></div>`);
+  $('b-may').addEventListener('click', ()=> verRelativas(tMay, 'mayor', Object.assign({}, o, {intro:null})));
+  $('b-men').addEventListener('click', ()=> verRelativas(tMay, 'menor', Object.assign({}, o, {intro:null})));
+  $('b-sig').addEventListener('click', o.alSig);
+  escuchar(t, acum);
+  if(o.card) card(o.card);
+}
+function cardRelativas(tMay){
+  const tMen = relativaDe(tMay);
+  const eMay = deletrearCon(tMay, ACUM_MAYOR);
+  return `<h3>¿Qué es una escala relativa? ${ing('relative key')}</h3>
+    <p>Dos escalas son <b>relativas</b> cuando usan exactamente las mismas siete notas. Lo que cambia es la tónica: la nota donde la escala empieza, termina y descansa. Por eso una suena alegre (mayor) y la otra triste (menor).</p>
+    <p><b>Cómo encontrar la relativa menor de una mayor:</b> cuenta hasta su <b>6.ª nota</b> (en ${tMay.n} mayor es ${eMay[5].nombre}). Atajo: baja <b>3 semitonos</b> desde ${tMay.n} y llegas a ${tMen.n}.</p>`;
+}
 
 /* ===== estado y textos ===== */
 let paso = 'natural', etapa = 0, intentos = 0, sonando = null;     // sonando: [t, acum, acumBaja] de «Escuchar»
@@ -512,22 +587,11 @@ function pintarNatural(){
   };
 }
 function verComo(cual){
-  const menor = cual === 'menor', t = menor ? LA : DO, acum = menor ? ACUM_MEN.natural : ACUM_MAYOR;
-  const esc = marcar(t, acum);
-  sonando = [t, acum];
-  say(menor
-    ? `<span class="big">La menor: las mismas siete notas, empezando en La.</span> <span class="note">Mira ${T ? 'el teclado' : 'el mástil'}: son exactamente las mismas posiciones que Do mayor. Solo cambió dónde está la tónica, la nota roja.</span>`
-    : `<span class="big">Do mayor: las mismas posiciones, con la tónica en Do.</span> <span class="note">Cambia el punto de partida y, con él, el orden de los pasos.</span>`);
-  pista('Cambia entre las dos y escucha la diferencia.');
-  zona(filaNotas(esc) + patronHTML(acum, menor ? 'La menor:' : 'Do mayor:'));
-  zona2(`<div class="opciones"><button class="btn" type="button" id="b-do" aria-pressed="${!menor}">Tónica en Do (mayor)</button><button class="btn" type="button" id="b-la" aria-pressed="${menor}">Tónica en La (menor)</button><button class="btn" type="button" id="b-sig">Siguiente: la tercera →</button></div>`);
-  $('b-do').addEventListener('click', ()=> verComo('mayor'));
-  $('b-la').addEventListener('click', ()=> verComo('menor'));
-  $('b-sig').addEventListener('click', ()=> setPaso('tercera'));
-  escuchar(t, acum);
-  card(`<h3>Menor natural ${ing('natural minor')}</h3><p class="sub">T S T T S T T</p>
-    <p>Es la escala mayor empezada en su grado 6. Por eso Do mayor y La menor son <b>relativas</b> (relative keys): comparten notas y armadura.</p>
-    <p class="nota-pie">Compara las recetas: mayor <b>T T S T T T S</b>, menor <b>T S T T S T T</b>. Es el mismo patrón, empezado en otro lugar.</p>`);
+  verRelativas(DO, cual, {
+    intro: cual === 'menor' ? 'La menor: las mismas siete notas que Do mayor, empezando en La.' : null,
+    sig:'Siguiente: la tercera →', alSig: ()=> setPaso('tercera'),
+    card: cardRelativas(DO) + `<p class="nota-pie">Esta escala se llama <b>menor natural</b> ${ing('natural minor')}. Compara los pasos: mayor <b>T T S T T T S</b>, menor <b>T S T T S T T</b>. Es el mismo patrón, empezado en otro lugar.</p>`,
+  });
 }
 
 /* ===== 2 · la tercera ===== */
@@ -584,23 +648,16 @@ function nuevaRel(){
   ejRel = t;
   const esc = marcar(t, ACUM_MAYOR);
   sonando = [t, ACUM_MAYOR];
-  say(`<span class="big">${t.n} mayor. Toca la tónica de su relativa menor.</span> <span class="note">Pregunta ${etapa + 1} de 3. Es el grado 6.</span>`);
+  say(`<span class="big">${t.n} mayor. ¿En qué nota empieza su relativa menor?</span> <span class="note">Pregunta ${etapa + 1} de 3. Es su 6.ª nota: cuenta seis desde ${t.n}, contándola como la primera.</span>`);
   pista(`Toca la nota en ${T ? 'el teclado' : art}.`);
-  zona(filaNotas(esc)); zona2(''); card('');
+  zona(`<p class="escala-rot">${t.n} mayor:</p>` + filaNotas(esc)); zona2(''); card(cardRelativas(t));
   alTocar = p => {
     if(p !== esc[5].pc){ intentos++; Logro.mal(); const g = esc.findIndex(e=> e.pc === p); say(`<span class="big">${g >= 0 ? `Esa es ${esc[g].nombre}, el grado ${g + 1}.` : 'Esa nota no está en la escala.'}</span> <span class="note">Cuenta seis notas desde ${t.n}.</span>`); return; }
     alTocar = null;
     Logro.bien({primera: intentos === 0});
-    const tm = TON(esc[5].pc, (t.l + 5) % 7);
-    const em = marcar(tm, ACUM_MEN.natural);
-    sonando = [tm, ACUM_MEN.natural];
-    escuchar(tm, ACUM_MEN.natural);
-    say(`<span class="big">${tm.n} menor: la relativa de ${t.n} mayor.</span> <span class="note">Mismas notas${esc.some(e=> e.alt) ? ` (con ${esc.slice(0,7).filter(e=> e.alt).map(e=> e.nombre).join(', ')})` : ''}, otra tónica. Mira cómo la nota roja se movió y las demás quedaron en su lugar.</span>`);
-    pista('');
-    zona(filaNotas(em) + patronHTML(ACUM_MEN.natural, `${tm.n} menor:`));
     etapa++;
-    zona2(`<div class="opciones"><button class="btn" type="button" id="b-sig">${etapa < 3 ? 'Otra →' : 'Siguiente: menor armónica →'}</button></div>`);
-    $('b-sig').addEventListener('click', ()=> etapa < 3 ? nuevaRel() : setPaso('armonica'));
+    const sig = etapa < 3 ? 'Otra →' : 'Siguiente: menor armónica →';
+    verRelativas(t, 'menor', {sig, alSig: ()=> etapa < 3 ? nuevaRel() : setPaso('armonica'), card: cardRelativas(t)});
   };
 }
 
@@ -699,7 +756,7 @@ if(INSTR){
   else{
     $('sec-mastil').hidden = false;
     $('mastil-titulo').textContent = CONF.nombre;
-    $('hint-mastil').textContent = 'Se marcan todas las posiciones de la escala en los primeros doce trastes. La forma no cambia entre una escala mayor y su relativa menor: solo se mueve la tónica.';
+    $('hint-mastil').textContent = HINT_MASTIL;
     buildNeck();
   }
   setPaso('natural');
