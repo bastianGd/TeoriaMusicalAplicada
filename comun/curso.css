@@ -110,6 +110,8 @@
 .prac-cab h4{flex:1}
 .prac-de{flex:none; font-size:.74rem; color:var(--ink-soft)}
 .prac-ej.cerrado .prac-cuerpo{display:none}
+.prac-cuerpo{overflow:hidden}
+.prac-ej{overflow:hidden}
 .prac-ej.cerrado .prac-de::after{content:' · ver otra vez'}
 .prac-ej.aparece{animation:prac-aparece .5s ease-out}
 @keyframes prac-aparece{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}

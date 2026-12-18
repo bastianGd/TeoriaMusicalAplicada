@@ -296,7 +296,7 @@
     const primero = ejercicios.findIndex((_, k)=> !h[pref + '.' + k]);
     const hasta = primero < 0 ? total - 1 : primero;
     let html = `<h3 class="prac-tit">Ahora en tu instrumento</h3>
-      <p class="prac-intro">Toma ${esc(opts.articulo || 'tu instrumento')} de verdad. Escucha primero cómo debe sonar, después tócalo tú con el metrónomo. Ve lento: tocar bien despacio vale más que tocar rápido con errores.${total > 1 ? ` Son ${total} ejercicios: cuando marques «Lo logré» aparece el siguiente.` : ''}</p>`;
+      <p class="prac-intro">Toma ${esc(opts.articulo || 'tu instrumento')} de verdad. Escucha primero cómo debe sonar, después tócalo tú con el metrónomo. Ve lento: tocar bien despacio vale más que tocar rápido con errores.${total > 1 ? ` Son ${total} ejercicios: cuando marques «Lo logré» pasas al siguiente, y puedes volver a uno anterior tocando su título.` : ''}</p>`;
     const dibujos = [];
     /* Lo que dice el texto bajo la nota y el dibujo no muestra (suave, largo…). */
     const extra = t => t && !/dedo|traste|aire|\.ª|izq|der\.|armónico|Do\d|^[x\d]{6}$|·/.test(t);
@@ -333,43 +333,65 @@
     el.innerHTML = html;
     el.hidden = false;
     const cajas = el.querySelectorAll('.prac-ej');
-    function abrir(caja, si){
-      caja.classList.toggle('cerrado', !si);
+    /* Abre o cierra un ejercicio. Con animación, el cuerpo se pliega o se
+       despliega (cambia la altura y se desvanece). */
+    const quieto = ()=> matchMedia('(prefers-reduced-motion: reduce)').matches || !Element.prototype.animate;
+    function abrir(caja, si, animar){
+      const cuerpo = caja.querySelector('.prac-cuerpo');
       caja.querySelector('.prac-cab').setAttribute('aria-expanded', String(si));
+      if(!animar || quieto()){ caja.classList.toggle('cerrado', !si); return Promise.resolve(); }
+      if(si){
+        caja.classList.remove('cerrado');
+        const h = cuerpo.scrollHeight;
+        return cuerpo.animate([{height:'0px', opacity:0}, {height:h + 'px', opacity:1}], {duration:380, easing:'cubic-bezier(.2,.7,.2,1)'}).finished.catch(()=>{});
+      }
+      const h = cuerpo.scrollHeight;
+      return cuerpo.animate([{height:h + 'px', opacity:1}, {height:'0px', opacity:0}], {duration:360, easing:'cubic-bezier(.4,0,.6,1)'})
+        .finished.catch(()=>{}).then(()=> caja.classList.add('cerrado'));
     }
-    function mostrarSiguiente(k, desplazar){
-      const sig = cajas[k + 1];
-      if(!sig || !sig.hidden) return null;
-      sig.hidden = false; abrir(sig, true);
-      sig.classList.add('aparece');
-      if(desplazar) setTimeout(()=> sig.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}), 900);
+    /* Pasar al siguiente: el ejercicio hecho se pliega (queda su título, para
+       volver a él) y el siguiente entra deslizándose desde la derecha. */
+    let pasando = false;
+    function pasarAlSiguiente(k, espera){
+      const act = cajas[k], sig = cajas[k + 1];
+      if(!sig || pasando) return null;
+      pasando = true;
+      setTimeout(()=>{
+        abrir(act, false, true).then(()=>{
+          sig.hidden = false;
+          abrir(sig, true, false);
+          act.scrollIntoView({behavior: quieto() ? 'auto' : 'smooth', block:'start'});
+          if(!quieto()) sig.animate([{opacity:0, transform:'translateX(48px)'}, {opacity:1, transform:'none'}], {duration:460, easing:'cubic-bezier(.2,.7,.2,1)'});
+          pasando = false;
+        });
+      }, espera);
       return sig;
     }
     cajas.forEach(caja=>{
       const k = +caja.dataset.k, ej = ejercicios[k], id = pref + '.' + k;
       caja._claves = dibujos[k] ? dibujos[k].claves : null;
       const consejo = caja.querySelector('.prac-consejo');
-      caja.querySelector('.prac-cab').addEventListener('click', ()=> abrir(caja, caja.classList.contains('cerrado')));
+      caja.querySelector('.prac-cab').addEventListener('click', ()=> abrir(caja, caja.classList.contains('cerrado'), true));
       const b1 = caja.querySelector('.prac-escuchar'); if(b1) b1.addEventListener('click', ()=> escuchar(ej, caja));
       caja.querySelector('.prac-metro').addEventListener('click', e=> metronomo(e.currentTarget, ej.bpm || 60, ej.compas || 4));
       caja.querySelector('.prac-si').addEventListener('click', ()=>{
         cortar();
         const ya = !!hechos()[id];
         marcar(id); caja.classList.add('listo'); caja.querySelector('.prac-n').textContent = '✓';
-        const sig = mostrarSiguiente(k, true);
+        const sig = pasarAlSiguiente(k, 1600);
         consejo.hidden = false;
         consejo.innerHTML = (ya ? '¡Otra vez bien! Repetir es lo que hace que los dedos lo aprendan.'
                                 : '¡Muy bien! Repítelo un par de veces más, y cuando te salga sin pensar, súbele un poco al metrónomo.')
-          + (sig ? ' <b>Abajo tienes el siguiente ejercicio.</b>' : k === total - 1 && !ya ? ' <b>¡Terminaste la práctica de esta lección!</b>' : '');
+          + (sig ? ' <b>Ahora vamos con el siguiente.</b>' : k === total - 1 && !ya ? ' <b>¡Terminaste la práctica de esta lección!</b>' : '');
         if(window.Logro) Logro.bien(ya ? {chico:true, texto:'¡Bien tocado!'} : {texto:'¡Bien tocado!'});
       });
       caja.querySelector('.prac-no').addEventListener('click', ()=>{
         consejo.hidden = false;
-        const hay = cajas[k + 1] && cajas[k + 1].hidden;
+        const hay = !!cajas[k + 1];
         consejo.innerHTML = (ej.consejo ? ej.consejo + ' ' : '') + 'Escúchalo otra vez y tócalo más lento. Está bien que cueste: así se aprende.'
           + (hay ? ' <button class="prac-saltar" type="button">Ver el siguiente igual</button>' : '');
         const sal = consejo.querySelector('.prac-saltar');
-        if(sal) sal.addEventListener('click', ()=>{ sal.remove(); mostrarSiguiente(k, true); });
+        if(sal) sal.addEventListener('click', ()=>{ sal.remove(); pasarAlSiguiente(k, 0); });
       });
     });
   }
