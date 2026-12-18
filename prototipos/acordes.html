@@ -140,7 +140,7 @@
 
   <section class="ficha" id="ficha" aria-live="polite"></section>
 
-  <p class="volver">Este buscador no es una lección. Si quieres entender por qué un acorde suena como suena, está en el curso: <a id="ir-triadas" href="u5-triadas.html">Las tríadas</a> y <a id="ir-septimas" href="u5-septimas.html">Séptimas, inversiones y cifrado</a>.</p>
+  <p class="volver">Este buscador no es una lección. Si quieres entender por qué un acorde suena como suena, está en el curso: <a id="ir-triadas" href="u5-triadas.html">Las tríadas</a> y <a id="ir-septimas" href="u5-septimas.html">Séptimas, inversiones y cifrado</a>. Para ver qué acordes van juntos en una tonalidad, abre el <a id="ir-circulo" href="circulo.html">círculo de quintas</a>.</p>
 </div>
 
 <script src="../comun/instrumento.js"></script>
@@ -155,7 +155,7 @@ const art = CONF.articulo;
 document.getElementById('instr-nombre').textContent = CONF.nombre;
 document.getElementById('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
 document.getElementById('intro-art').textContent = art;
-['ir-triadas','ir-septimas'].forEach(id=>{ const a = document.getElementById(id); a.href = Curso.enlace(a.getAttribute('href')); });
+['ir-triadas','ir-septimas','ir-circulo'].forEach(id=>{ const a = document.getElementById(id); a.href = Curso.enlace(a.getAttribute('href')); });
 Sonido.configurar(INSTR);
 
 const esc = t => String(t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
