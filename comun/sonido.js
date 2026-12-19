@@ -243,11 +243,15 @@
       registrar(o, g);
     });
   }
+  /* Retraso entre programar un sonido y oírlo (parlante, Bluetooth…), en
+     segundos, si el navegador lo informa. Lo usan las prácticas de ritmo para
+     comparar los toques del alumno con lo que de verdad escuchó. */
+  function latencia(){ return actx ? (actx.outputLatency || 0) + (actx.baseLatency || 0) : 0; }
   function configurar(instrumento){ timbre = DE_INSTRUMENTO[instrumento] || 'bajo'; }
 
   /* Al salir de la página (cambiar de lección) se corta lo que suena. */
   window.addEventListener('pagehide', pararTodo);
 
-  const api = {activo:true, configurar, toca, golpe, ruido, parciales, pararTodo, freq, cuerda, piano, TIMBRE, DE_INSTRUMENTO};
+  const api = {activo:true, configurar, latencia, toca, golpe, ruido, parciales, pararTodo, freq, cuerda, piano, TIMBRE, DE_INSTRUMENTO};
   window.Sonido = api;
 })();
