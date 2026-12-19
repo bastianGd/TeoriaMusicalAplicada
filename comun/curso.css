@@ -157,3 +157,12 @@
 .prac-ej.entrando{position:absolute; top:0; left:16px; right:16px}
 .prac-ej.listo .prac-n{transition:background .3s}
 @media (prefers-reduced-motion: reduce){ .prac-paso,.prac-paso-linea::after{transition:none} }
+/* Ejercicios de digitación: mano que trabaja y velocidad ajustable */
+.prac-mano{display:inline-block; vertical-align:2px; margin-left:4px; padding:1px 8px; border-radius:999px; border:1px solid #4d5f47; color:#b9d8ad; font-size:.7rem; font-weight:500; white-space:nowrap}
+.prac-sub{color:#b9d8ad !important}
+.prac-vel{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; font-size:.88rem; color:var(--ink-dim)}
+.prac-vel .btn{padding:7px 11px}
+.prac-vel .btn:disabled{opacity:.4; cursor:default}
+.prac-bpm{min-width:2.4em; text-align:center; font-size:1.05rem; color:var(--ink)}
+.prac-record{font-size:.78rem; color:var(--ink-soft)}
+.prac-nota.suena .prac-sub{color:#3d6b2f !important}
