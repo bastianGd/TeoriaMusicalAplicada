@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ejercicios de digitación — Teoría musical aplicada</title>
+<style>
+  :root{
+    --bg:#15120f; --panel:#1e1915; --panel2:#251e19; --line:#3a2f26;
+    --ink:#f3ebe0; --ink-dim:#bdb2a5; --ink-soft:#948878;
+    --wood-a:#4a3425; --wood-b:#2b1d14; --fret:#b9a187;
+    --uno:#d9543f; --dos:#6fa8a0; --terc:#e0a63e; --oct:#9b7fd1; --color:#7fbf6a; --neutro:#c9bdb0;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink); font-family:var(--sans); line-height:1.55; -webkit-text-size-adjust:100%}
+  .wrap{max-width:860px; margin:0 auto; padding:22px 16px 60px}
+
+  .kicker{font-size:.74rem; letter-spacing:.16em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 7px; font-weight:500}
+  h1{font-family:var(--serif); font-size:1.85rem; margin:0 0 10px; font-weight:600; letter-spacing:-.01em}
+  .squiggle{display:block; width:150px; height:7px; margin:-4px 0 14px 2px; opacity:.55}
+  .intro{color:var(--ink-dim); font-size:1rem; max-width:56ch; margin:0}
+  .intro b{color:var(--ink); font-weight:600}
+
+  .instr-bar{display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap;
+             font-size:.82rem; color:var(--ink-soft); margin:0 0 20px; padding-bottom:10px; border-bottom:1px dashed var(--line)}
+  .instr-bar b{color:var(--ink); font-weight:600}
+  .instr-bar a{color:var(--ink-dim); text-decoration:underline; text-underline-offset:3px; padding:6px 2px}
+
+  .btn{font-size:.88rem; background:var(--panel2); color:var(--ink); border:1px solid var(--line);
+       border-radius:4px; padding:9px 13px; cursor:pointer; font-family:inherit}
+  .btn:hover{border-color:#6a5949}
+  .btn[aria-pressed="true"]{background:var(--ink); color:#1a1511; font-weight:600; border-color:var(--ink)}
+  .btn:focus-visible, .nota-b:focus-visible, .tipo-b:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+
+  /* ---------- consejos ---------- */
+  .consejos{margin:22px 0 0; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-left:3px solid var(--color); border-radius:4px; font-size:.9rem; color:var(--ink-dim)}
+  .consejos p{margin:0 0 6px; color:var(--ink); font-weight:600}
+  .consejos ul{margin:0; padding-left:18px}
+  .consejos li{margin-bottom:3px}
+
+  /* ---------- niveles ---------- */
+  .paso{display:flex; align-items:baseline; gap:9px; margin:26px 0 10px}
+  .paso h2{font-family:var(--serif); font-size:1.1rem; margin:0; font-weight:600}
+  .paso span{font-size:.8rem; color:var(--ink-soft)}
+  .niveles{display:grid; grid-template-columns:repeat(4, 1fr); gap:8px}
+  .nivel-b{font:inherit; color:var(--ink); background:var(--panel); border:1px solid var(--line); border-radius:4px; text-align:left;
+           padding:10px 11px; cursor:pointer; display:flex; flex-direction:column; gap:2px; line-height:1.25}
+  .nivel-b .nn{font-size:.7rem; letter-spacing:.12em; text-transform:uppercase; color:var(--ink-soft)}
+  .nivel-b b{font-size:.98rem; font-weight:600}
+  .nivel-b .barra{display:block; height:4px; background:var(--line); border-radius:2px; margin-top:6px; overflow:hidden}
+  .nivel-b .barra i{display:block; height:100%; background:var(--color); border-radius:2px; transition:width .4s}
+  .nivel-b .av{font-size:.74rem; color:var(--ink-dim); margin-top:2px}
+  .nivel-b:hover{border-color:#6a5949}
+  .nivel-b[aria-pressed="true"]{border-color:var(--ink); background:var(--panel2); box-shadow:0 0 0 1px var(--ink)}
+  .nivel-b:focus-visible{outline:2px solid var(--ink); outline-offset:2px}
+  .nivel-para{font-size:.9rem; color:var(--ink-dim); margin:14px 0 0; max-width:62ch}
+  .siguiente{margin:12px 0 0; font-size:.92rem; color:var(--ink-dim)}
+  .siguiente .btn{background:var(--color); border-color:var(--color); color:#16210f; font-weight:600; margin-top:6px}
+
+  .volver{margin-top:34px; border-top:1px solid var(--line); padding-top:16px; font-size:.88rem; color:var(--ink-dim)}
+  .volver a{color:var(--ink); text-decoration:underline; text-underline-offset:3px}
+
+  @media (max-width:620px){
+    .niveles{grid-template-columns:repeat(2, 1fr)}
+    h1{font-size:1.6rem}
+  }
+</style>
+<link rel="stylesheet" href="../comun/curso.css?v=2026-12-19a">
+</head>
+<body>
+<div class="wrap">
+
+  <p class="instr-bar"><span>Instrumento: <b id="instr-nombre"></b></span> <a id="instr-cambiar" href="../index.html">Cambiar instrumento</a></p>
+
+  <header>
+    <p class="kicker">Herramienta · aparte del curso</p>
+    <h1>Ejercicios de digitación</h1>
+    <svg class="squiggle" viewBox="0 0 150 7" fill="none" aria-hidden="true">
+      <path d="M1 3.6c13 2.6 24-2 39 .3 15 2.3 22-1.9 38-.6 14 1.2 25-2 36 .4 7 1.4 12-.2 35-1.1"
+            stroke="#d9543f" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <p class="intro">Ejercicios para que los dedos <b>se suelten, se muevan solos y ganen velocidad</b> en <span id="intro-art"></span>. Van en orden, del más fácil al más difícil: empieza por el nivel 1 aunque ya sepas algo, que sirve para calentar.</p>
+  </header>
+
+  <div class="consejos">
+    <p>Cómo practicar</p>
+    <ul>
+      <li><b>10 minutos al día</b> valen más que una hora el fin de semana.</li>
+      <li>Empieza siempre lento, con el metrónomo. La velocidad llega sola cuando el movimiento sale limpio.</li>
+      <li>Mano suelta y hombros abajo. <b>Si duele, para</b> y descansa: cansarse es normal, doler no.</li>
+    </ul>
+  </div>
+
+  <div class="paso"><h2>Elige un nivel</h2><span>cada uno tiene 4 ejercicios</span></div>
+  <div class="niveles" id="niveles"></div>
+  <p class="nivel-para" id="nivel-para"></p>
+
+  <section class="practica" id="practica" hidden></section>
+  <p class="siguiente" id="siguiente" hidden></p>
+
+  <p class="volver">Estos ejercicios no son una lección: son el «gimnasio» de los dedos, para hacer un rato cada día junto con el curso. Las escalas que aparecen se explican en <a id="ir-escala" href="teoria-02-escala-mayor.html">La escala mayor</a> y <a id="ir-penta" href="u4-pentatonica.html">La escala pentatónica</a>. ¿Buscas cómo se toca un acorde? Abre el <a id="ir-acordes" href="acordes.html">buscador de acordes</a>.</p>
+</div>
+
+<script src="../comun/instrumento.js?v=2026-12-19a"></script>
+<script src="../comun/sonido.js?v=2026-12-19a"></script>
+<script src="../comun/curso.js?v=2026-12-19a"></script>
+<script src="../comun/practica.js?v=2026-12-19a"></script>
+<script src="../comun/digitacion.js?v=2026-12-19a"></script>
+<script>
+const AQUI = 'prototipos/digitacion.html';
+const INSTR = Instrumento.exigir('../', AQUI);
+const CONF = Instrumento.LISTA[INSTR] || Instrumento.LISTA.guitarra;
+const art = CONF.articulo;
+document.getElementById('instr-nombre').textContent = CONF.nombre;
+document.getElementById('instr-cambiar').href = Instrumento.enlaceCambiar('../', AQUI);
+document.getElementById('intro-art').textContent = art;
+['ir-escala','ir-penta','ir-acordes'].forEach(id=>{ const a = document.getElementById(id); a.href = Curso.enlace(a.getAttribute('href')); });
+Sonido.configurar(INSTR);
+
+const esc = t => String(t).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const EJ = Digitacion.ejercicios(INSTR), NIV = Digitacion.NIVELES;
+/* Lo hecho lo guarda practica.js en tma.practica con la clave DIGn.instrumento.k */
+function hechos(){ try{ return JSON.parse(localStorage.getItem('tma.practica') || '{}'); }catch(e){ return {}; } }
+const cuantos = n => { const h = hechos(); return EJ[n].filter((_, k)=> h[`DIG${n}.${INSTR}.${k}`]).length; };
+
+let nivel = null;
+const nivelesEl = document.getElementById('niveles'), prac = document.getElementById('practica'), sig = document.getElementById('siguiente');
+function pintarNiveles(){
+  nivelesEl.innerHTML = NIV.map(v=>{
+    const listos = cuantos(v.n), total = EJ[v.n].length;
+    return `<button type="button" class="nivel-b" data-n="${v.n}" aria-pressed="${v.n === nivel}">
+      <span class="nn">Nivel ${v.n}</span><b>${esc(v.titulo)}</b>
+      <span class="barra"><i style="width:${Math.round(100 * listos / total)}%"></i></span>
+      <span class="av">${listos === total ? '✓ completo' : `${listos} de ${total} logrados`}</span></button>`;
+  }).join('');
+  nivelesEl.querySelectorAll('.nivel-b').forEach(b=> b.addEventListener('click', ()=> abrir(+b.dataset.n, true)));
+  const completo = nivel && cuantos(nivel) === EJ[nivel].length;
+  sig.hidden = !completo || nivel === NIV.length;
+  if(!sig.hidden){
+    sig.innerHTML = `¡Terminaste el nivel ${nivel}! Repítelo unos días para que quede, y cuando quieras sigue:<br><button class="btn" type="button" id="ir-sig">Pasar al nivel ${nivel + 1} →</button>`;
+    document.getElementById('ir-sig').addEventListener('click', ()=> abrir(nivel + 1, true));
+  }
+}
+function abrir(n, mover){
+  if(n === nivel) return;
+  Practica.cortar();
+  nivel = n;
+  const v = NIV.find(x=> x.n === n);
+  document.getElementById('nivel-para').textContent = v.para;
+  Practica.montar(prac, EJ[n], {leccion:'DIG' + n, instrumento:INSTR, articulo:art,
+    titulo:`Nivel ${n} · ${v.titulo}`,
+    intro:`Toma ${esc(art)} de verdad. Escucha primero cómo suena y mira el dibujo: ${INSTR === 'teclado' ? 'el número de cada tecla es el dedo que la toca (1 = pulgar, 5 = meñique)' : 'el número de cada punto es el dedo de la mano izquierda que va ahí'}. Después tócalo tú con el metrónomo.`});
+  history.replaceState(null, '', '#nivel-' + n);
+  pintarNiveles();
+  if(mover) document.getElementById('nivel-para').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'});
+}
+/* Al marcar «Lo logré», se actualiza el avance del nivel. */
+prac.addEventListener('click', e=>{ if(e.target.closest('.prac-si')) setTimeout(pintarNiveles, 0); });
+
+const pedido = +((location.hash.match(/^#nivel-(\d)$/) || [])[1] || 0);
+const primero = (NIV.find(v=> cuantos(v.n) < EJ[v.n].length) || NIV[0]).n;
+abrir(EJ[pedido] ? pedido : primero, false);
+Curso.montar('digitacion', INSTR, art);
+</script>
+</body>
+</html>

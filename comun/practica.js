@@ -15,6 +15,18 @@
   function hechos(){ try{ return JSON.parse(localStorage.getItem(CLAVE) || '{}'); }catch(e){ return {}; } }
   function marcar(id){ try{ const h = hechos(); h[id] = 1; localStorage.setItem(CLAVE, JSON.stringify(h)); }catch(e){} }
 
+  /* Velocidad ajustable (ejercicios de digitación): se guarda la última que
+     usó el alumno y la más rápida a la que marcó «Lo logré». */
+  const CLAVE_VEL = 'tma.practica.vel';
+  function vels(){ try{ return JSON.parse(localStorage.getItem(CLAVE_VEL) || '{}'); }catch(e){ return {}; } }
+  function guardarVel(id, campo, v){ try{ const t = vels(); t[id] = Object.assign(t[id] || {}, {[campo]: v}); localStorage.setItem(CLAVE_VEL, JSON.stringify(t)); }catch(e){} }
+  const record = id => (vels()[id] || {}).record || 0;
+  function velDe(id, ej){
+    if(!ej.ajustable) return ej.bpm || 60;
+    const u = (vels()[id] || {}).ultima;
+    return u ? Math.max(ej.ajustable.min, Math.min(ej.ajustable.max, u)) : ej.bpm || 60;
+  }
+
   let timers = [], metro = null;
   function cortar(){
     timers.forEach(clearTimeout); timers = [];
@@ -64,6 +76,7 @@
         if(n.ms) n.ms.forEach((m, k)=> Sonido.toca(m, t + k * .03, n.dur || Math.min(d * 1.05, 2.4), n.v || .3));   // acorde: varias notas juntas (rasgueo)
         else if(n.m === undefined) Sonido.golpe(t, 'figura', n.v ? n.v * 2.2 : 1.4);
         else Sonido.toca(n.m, t, n.dur || Math.min(d * 1.05, 2.4), n.v || .5);
+        if(n.izq) Sonido.toca(n.izq.m, t, n.dur || Math.min(d * 1.05, 2.4), n.v || .45);   // la otra mano, a la vez
       }
       const ti = t;
       timers.push(setTimeout(()=>{
@@ -71,7 +84,7 @@
         if(chips[i]) chips[i].classList.add('suena');
         caja.querySelectorAll('[data-k].suena').forEach(c=> c.classList.remove('suena'));
         const k = caja._claves && caja._claves[i];
-        if(k) caja.querySelectorAll(`[data-k="${k}"]`).forEach(c=> c.classList.add('suena'));
+        if(k) [].concat(k).forEach(kk=> caja.querySelectorAll(`[data-k="${kk}"]`).forEach(c=> c.classList.add('suena')));
       }, ti * 1000));
       t += d;
     });
@@ -137,7 +150,7 @@
   }
 
   /* Mástil de lado: la cuerda más aguda arriba, como en una tablatura. */
-  function mastil(ps, inst){
+  function mastil(ps, inst, conDedos){
     const C = CUERDAS[inst], NC = C.midi.length;
     const pis = ps.filter(p=> p.f > 0).map(p=> p.f);
     const lo = pis.length ? Math.min(...pis) : 1, hi = pis.length ? Math.max(...pis) : 3;
@@ -162,10 +175,10 @@
     }
     ps.forEach(p=>{
       const x = p.f === 0 && !p.harm ? 40 + AIRE_W/2 - 2 : X0 + (p.f - desde + .5)*FW;
-      s += punto(p.k, x, yDe(p.c), 14, VERDE, p.nombre, p.harm);
+      s += punto(p.k, x, yDe(p.c), 14, VERDE, conDedos ? (p.dedo || (p.f === 0 ? '0' : '')) : p.nombre, p.harm);
     });
     return `<div class="prac-dib">${svgDe(W, H, s, W, `style="width:100%; max-width:${W}px; min-width:${Math.round(Math.min(W*.72, 330))}px"`)}
-      <p class="prac-dib-pie">Las líneas son las cuerdas (${C.nombre[NC-1]} aguda arriba) y los números de abajo, los trastes.${ps.some(p=> p.harm) ? ' Círculo hueco: armónico (apoya el dedo sin apretar).' : ''}</p></div>`;
+      <p class="prac-dib-pie">Las líneas son las cuerdas (${C.nombre[NC-1]} aguda arriba) y los números de abajo, los trastes.${conDedos ? ' El número en cada punto es el dedo de la mano izquierda: 1 índice, 2 medio, 3 anular, 4 meñique (0 = cuerda al aire).' : ''}${ps.some(p=> p.harm) ? ' Círculo hueco: armónico (apoya el dedo sin apretar).' : ''}</p></div>`;
   }
 
   /* Teclado con el número de dedo sobre cada tecla. */
@@ -195,7 +208,7 @@
       const negra = !BL.includes(pcDe(p.m));
       const x = negra ? xB(p.m - 1) + KW : xB(p.m) + KW/2;
       const y = negra ? Y0 + BH - (compacto ? 13 : 17) : Y0 + KH - (compacto ? 30 : 38);
-      s += punto(p.k, x, y, negra ? (compacto ? 9 : 11.5) : (compacto ? 10 : 13), p.izq ? AZUL : VERDE, p.dedo || '', false);
+      s += punto(p.k, x, y, negra ? (compacto ? 9 : 11.5) : (compacto ? 10 : 13), p.ambas ? '#c9bdb0' : p.izq ? AZUL : VERDE, p.dedo || '', false);
       s += `<text x="${x}" y="${Y0 + KH + 16}" text-anchor="middle" font-size="${compacto ? 9.5 : 11}" fill="#f3ebe0" ${FUENTE}>${esc(p.nombre)}</text>`;
     });
     return svgDe(W, H, s, W, `style="width:100%; max-width:${W}px; min-width:${Math.round(blancas.length*(compacto ? 12 : 22))}px"`);
@@ -266,10 +279,18 @@
     notas.forEach((n, i)=>{
       if(n.sil || n.m === undefined) return;
       let p;
-      if(inst === 'teclado'){ const d = dedoTeclado(n.t); p = {m:n.m, dedo:d.n, izq:d.izq, k:'m' + n.m}; }
-      else{ p = posicion(n, inst); if(!p) return; p.k = 'p' + p.c + '-' + p.f + (p.harm ? 'h' : ''); }
+      if(inst === 'teclado'){ const d = dedoTeclado(n.t); p = {m:n.m, dedo:n.dedo || d.n, izq:d.izq, k:'m' + n.m}; }
+      else{ p = posicion(n, inst); if(!p) return; p.k = 'p' + p.c + '-' + p.f + (p.harm ? 'h' : ''); p.dedo = n.dedo; }
       claves[i] = p.k;
       if(!ps.some(q=> q.k === p.k)) ps.push(Object.assign(p, {nombre: esNota(n.nombre) ? n.nombre : NOM[pcDe(n.m)]}));
+      /* Teclado con las dos manos a la vez: la nota de la izquierda se marca junto. */
+      if(inst === 'teclado' && n.izq){
+        const ki = 'm' + n.izq.m;
+        claves[i] = [p.k, ki];
+        const ya = ps.find(q=> q.k === ki);
+        if(!ya) ps.push({m:n.izq.m, dedo:n.izq.dedo, izq:true, k:ki, nombre:NOM[pcDe(n.izq.m)]});
+        else if(!ya.izq) ya.ambas = true;   // la misma tecla la usan las dos manos, en distinto momento
+      }
     });
     if(!ps.length) return null;
     /* Una sola tecla sin dedo en las notas (ejercicios de ritmo): el dedo que dicen los pasos. */
@@ -278,12 +299,12 @@
     }
     if(inst === 'teclado'){
       const izq = ps.some(p=> p.izq), der = ps.some(p=> !p.izq);
-      const pie = izq && der ? 'Verde: mano derecha. Azul: mano izquierda. El número es el dedo (1 = pulgar, 5 = meñique).'
+      const pie = izq && der ? 'Verde: mano derecha. Azul: mano izquierda.' + (ps.some(p=> p.ambas) ? ' Gris: la tocan las dos manos, en distinto momento.' : '') + ' El número es el dedo (1 = pulgar, 5 = meñique).'
                 : izq ? 'Mano izquierda. El número es el dedo (1 = pulgar, 5 = meñique).'
                 : ps.some(p=> p.dedo) ? 'El número es el dedo de la mano derecha: 1 = pulgar, 5 = meñique.' : '';
       return {html:`<div class="prac-dib">${teclado(ps)}${pie ? `<p class="prac-dib-pie">${pie}</p>` : ''}</div>`, claves};
     }
-    return {html:mastil(ps, inst), claves};
+    return {html:mastil(ps, inst, notas.some(n=> n.dedo > 0)), claves};
   }
 
   function montar(el, ejercicios, opts){
@@ -297,8 +318,8 @@
     const primero = ejercicios.findIndex((_, k)=> !h[pref + '.' + k]);
     let alcanzado = primero < 0 ? total - 1 : primero;   // hasta dónde se puede ir
     let actual = alcanzado;
-    let html = `<h3 class="prac-tit">Ahora en tu instrumento</h3>
-      <p class="prac-intro">Toma ${esc(opts.articulo || 'tu instrumento')} de verdad. Escucha primero cómo debe sonar, después tócalo tú con el metrónomo. Ve lento: tocar bien despacio vale más que tocar rápido con errores.${total > 1 ? ` Son ${total} ejercicios: cuando marques «Lo logré» pasas al siguiente.` : ''}</p>`;
+    let html = `<h3 class="prac-tit">${esc(opts.titulo || 'Ahora en tu instrumento')}</h3>
+      <p class="prac-intro">${opts.intro || `Toma ${esc(opts.articulo || 'tu instrumento')} de verdad. Escucha primero cómo debe sonar, después tócalo tú con el metrónomo. Ve lento: tocar bien despacio vale más que tocar rápido con errores.`}${total > 1 ? ` Son ${total} ejercicios: cuando marques «Lo logré» pasas al siguiente.` : ''}</p>`;
     if(total > 1) html += `<nav class="prac-pasos-nav" aria-label="Ejercicios">${ejercicios.map((ej, k)=>
       `<button type="button" class="prac-paso" data-k="${k}" aria-label="Ejercicio ${k + 1}: ${esc(ej.titulo)}"><span>${k + 1}</span></button>`).join('<i class="prac-paso-linea"></i>')}</nav>`;
     html += `<div class="prac-pista">`;
@@ -314,17 +335,24 @@
          ejercicio es de ritmo (cuenta «1 y 2…» o palmadas), se dejan las cajitas. */
       const ritmo = notas.some(n=> n.m === undefined || n.sil || !esNota(n.nombre) && !n.ms);
       const fila = !notas.length ? '' : dib && !ritmo
-        ? `<div class="prac-notas prac-orden"><span class="prac-orden-t">Orden:</span>${notas.map(n=> `<span class="prac-nota">${esc(n.nombre || '')}${extra(n.t) ? ` <small>${esc(n.t)}</small>` : ''}</span>`).join('')}</div>`
+        ? `<div class="prac-notas prac-orden"><span class="prac-orden-t">Orden:</span>${notas.map(n=> `<span class="prac-nota">${esc(n.nombre || '')}${extra(n.t) ? ` <small>${esc(n.t)}</small>` : ''}${n.sub ? ` <small class="prac-sub">${esc(n.sub)}</small>` : ''}</span>`).join('')}</div>`
         : `<div class="prac-notas">${notas.map(n=> `<span class="prac-nota"><b>${esc(n.nombre || '')}</b><small>${esc(n.t || '')}</small></span>`).join('')}</div>`;
       html += `<div class="prac-ej${listo ? ' listo' : ''}" data-k="${k}"${k !== actual ? ' hidden' : ''}>
-        <div class="prac-cab"><span class="prac-n">${listo ? '✓' : k + 1}</span><h4>${ej.titulo}</h4>${total > 1 ? `<span class="prac-de">${k + 1} de ${total}</span>` : ''}</div>
+        <div class="prac-cab"><span class="prac-n">${listo ? '✓' : k + 1}</span><h4>${ej.titulo}${ej.mano ? ` <span class="prac-mano">${esc(ej.mano)}</span>` : ''}</h4>${total > 1 ? `<span class="prac-de">${k + 1} de ${total}</span>` : ''}</div>
         <ol class="prac-pasos">${ej.pasos.map(p=> `<li>${p}</li>`).join('')}</ol>
         ${dib ? `<div class="prac-dibujo">${dib.html}</div>` : ''}
         ${fila}
         <div class="prac-botones">
           ${notas.length ? `<button class="btn prac-escuchar" type="button">▶ Escuchar cómo suena</button>` : ''}
-          <button class="btn prac-metro" type="button" aria-pressed="false">Metrónomo · ${ej.bpm || 60}</button>
+          <button class="btn prac-metro" type="button" aria-pressed="false">Metrónomo · ${velDe(id, ej)}</button>
         </div>
+        ${ej.ajustable ? `<div class="prac-vel">
+          <span>Velocidad:</span>
+          <button class="btn prac-menos" type="button" aria-label="Más lento">− lento</button>
+          <b class="prac-bpm" aria-live="polite">${velDe(id, ej)}</b>
+          <button class="btn prac-mas" type="button" aria-label="Más rápido">rápido +</button>
+          <small class="prac-record">${record(id) ? `Tu récord: ${record(id)}` : `Meta: ${ej.ajustable.meta}`}</small>
+        </div>` : ''}
         <div class="prac-autoeval">
           <span>¿Te salió?</span>
           <button class="btn prac-si" type="button">Lo logré</button>
@@ -386,8 +414,25 @@
       const k = +caja.dataset.k, ej = ejercicios[k], id = pref + '.' + k;
       caja._claves = dibujos[k] ? dibujos[k].claves : null;
       const consejo = caja.querySelector('.prac-consejo');
-      const b1 = caja.querySelector('.prac-escuchar'); if(b1) b1.addEventListener('click', ()=> escuchar(ej, caja));
-      caja.querySelector('.prac-metro').addEventListener('click', e=> metronomo(e.currentTarget, ej.bpm || 60, ej.compas || 4));
+      let bpm = velDe(id, ej);
+      const bMetro = caja.querySelector('.prac-metro');
+      const b1 = caja.querySelector('.prac-escuchar'); if(b1) b1.addEventListener('click', ()=> escuchar(Object.assign({}, ej, {bpm}), caja));
+      bMetro.addEventListener('click', e=> metronomo(e.currentTarget, bpm, ej.compas || 4));
+      if(ej.ajustable){
+        const A = ej.ajustable, salto = A.paso || 5, rot = caja.querySelector('.prac-bpm');
+        const cambiar = d=>{
+          bpm = Math.max(A.min, Math.min(A.max, bpm + d));
+          rot.textContent = bpm; if(d) guardarVel(id, 'ultima', bpm);
+          const sonaba = metro && metro.btn === bMetro;
+          cortar(); bMetro.textContent = 'Metrónomo · ' + bpm;
+          if(sonaba) metronomo(bMetro, bpm, ej.compas || 4);
+          caja.querySelector('.prac-menos').disabled = bpm <= A.min;
+          caja.querySelector('.prac-mas').disabled = bpm >= A.max;
+        };
+        caja.querySelector('.prac-menos').addEventListener('click', ()=> cambiar(-salto));
+        caja.querySelector('.prac-mas').addEventListener('click', ()=> cambiar(salto));
+        cambiar(0);
+      }
       const siguiente = espera=>{
         if(k + 1 >= total) return false;
         alcanzado = Math.max(alcanzado, k + 1); pintarPasos();
@@ -398,10 +443,17 @@
         cortar();
         const ya = !!hechos()[id];
         marcar(id); caja.classList.add('listo'); caja.querySelector('.prac-n').textContent = '✓';
+        let nuevoRecord = false;
+        if(ej.ajustable && bpm > record(id)){
+          nuevoRecord = !!record(id); guardarVel(id, 'record', bpm);
+          caja.querySelector('.prac-record').textContent = 'Tu récord: ' + bpm;
+        }
         const sig = siguiente(1500);
         consejo.hidden = false;
-        consejo.innerHTML = (ya ? '¡Otra vez bien! Repetir es lo que hace que los dedos lo aprendan.'
-                                : '¡Muy bien! Repítelo un par de veces más, y cuando te salga sin pensar, súbele un poco al metrónomo.')
+        consejo.innerHTML = (nuevoRecord ? `¡Nuevo récord: ${bpm}! Mañana intenta empezar un poco más lento y llegar más lejos.`
+          : ya ? '¡Otra vez bien! Repetir es lo que hace que los dedos lo aprendan.'
+          : ej.ajustable ? '¡Muy bien! Cuando te salga tres veces seguidas sin errores, sube la velocidad con «rápido +».'
+          : '¡Muy bien! Repítelo un par de veces más, y cuando te salga sin pensar, súbele un poco al metrónomo.')
           + (sig ? ' <b>Ahora vamos con el siguiente…</b>' : k === total - 1 && !ya ? ' <b>¡Terminaste la práctica de esta lección!</b>' : '');
         if(window.Logro) Logro.bien(ya ? {chico:true, texto:'¡Bien tocado!'} : {texto:'¡Bien tocado!'});
       });
